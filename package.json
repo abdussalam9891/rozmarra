@@ -9,7 +9,12 @@
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "db:new": "supabase migration new",
+    "db:push": "supabase db push --remote",
+    "db:test": "supabase test db --remote",
+    "db:test:remote": "node scripts/db-test-remote.mjs",
+    "db:types": "supabase gen types --lang typescript --remote --schema public > lib/database.types.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -32,6 +37,7 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.0",
+    "supabase": "^3.5.0",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
     "vitest": "^5.1.2"

@@ -44,6 +44,29 @@ proxy.ts                Next 16 proxy (formerly middleware) — refreshes the au
 supabase/migrations/    SQL migrations (Phase 2)
 ```
 
+## Database (Supabase CLI)
+
+The CLI is a dev dependency, so use it through `npx supabase` or the npm scripts.
+
+```bash
+npx supabase login                                   # once per machine
+npx supabase link --project-ref <your-project-ref>   # once per clone; asks for the DB password
+npm run db:push    # apply supabase/migrations to the linked project
+npm run db:test    # pgTAP RLS tests via `supabase test db` (needs Docker)
+npm run db:test:remote   # same tests, no Docker: one aborted transaction, leaves no data
+npm run db:types   # regenerate lib/database.types.ts
+npm run db:new -- <name>   # new migration; never edit one that's already applied
+```
+
+| Migration | What |
+|---|---|
+| `…_core_schema` | tables, constraints, indexes, integrity triggers |
+| `…_rls_and_rpcs` | RLS + column grants, `create_space`, `join_space`, `save_bill` |
+| `…_seed_globals` | 11 global categories, 40 starter items (read-only) |
+| `…_read_functions` | `item_last_price` view, `space_categories`, `space_items`, `get_month_insights` |
+
+Tests: `supabase/tests/database/rls.test.sql` has 73 assertions. Users A and B are in separate spaces, and C joins A's space as a member.
+
 ## Rules
 
 1. Money is stored and handled as integer **paise** (`bigint` in Postgres). Use `parseRupeesToPaise` for input and `formatINR` for display.

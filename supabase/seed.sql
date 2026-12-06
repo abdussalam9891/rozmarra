@@ -1,0 +1,3 @@
+-- Local development seed (runs only on `supabase db reset` against the local stack).
+-- Global categories and starter items are NOT here: they are reference data and
+-- ship as a migration (20261206183144_seed_globals.sql) so `db push` applies them.
