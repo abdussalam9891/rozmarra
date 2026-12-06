@@ -1,0 +1,152 @@
+/**
+ * Date helpers. Hard rule: every "which day does this belong to" question is
+ * answered in Asia/Kolkata (IST, UTC+5:30, no DST). An entry at 00:30 IST
+ * belongs to that IST day even though it is still "yesterday" in UTC.
+ *
+ * Calendar dates are passed around as ISO strings "YYYY-MM-DD" (`ISODate`),
+ * matching Postgres `date`. Month keys are "YYYY-MM".
+ */
+
+export const IST_TIME_ZONE = "Asia/Kolkata";
+
+/** "YYYY-MM-DD" */
+export type ISODate = string;
+/** "YYYY-MM" */
+export type MonthKey = string;
+
+const ISO_DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
+const MONTH_KEY_RE = /^(\d{4})-(\d{2})$/;
+
+const istPartsFormatter = new Intl.DateTimeFormat("en-US", {
+  timeZone: IST_TIME_ZONE,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+/** The IST calendar date of an instant. */
+export function toISTDate(instant: Date | string | number): ISODate {
+  const d = instant instanceof Date ? instant : new Date(instant);
+  if (Number.isNaN(d.getTime())) throw new Error(`Invalid instant: ${String(instant)}`);
+  const parts = istPartsFormatter.formatToParts(d);
+  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
+  return `${get("year")}-${get("month")}-${get("day")}`;
+}
+
+/**
+ * THE helper for "today". Use this everywhere — never `new Date().toISOString().slice(0, 10)`,
+ * which gives the UTC date and is wrong between 00:00 and 05:30 IST.
+ */
+export function todayIST(now: Date = new Date()): ISODate {
+  return toISTDate(now);
+}
+
+export function isISODate(value: string): value is ISODate {
+  const m = ISO_DATE_RE.exec(value);
+  if (!m) return false;
+  const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const dt = new Date(Date.UTC(y, mo - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === mo - 1 && dt.getUTCDate() === d;
+}
+
+/** Parse an ISODate to a UTC-midnight Date (for pure calendar arithmetic). */
+function parseISODate(date: ISODate): Date {
+  if (!isISODate(date)) throw new Error(`Invalid ISO date: ${date}`);
+  const [y, m, d] = date.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d));
+}
+
+function formatUTCDate(d: Date): ISODate {
+  return d.toISOString().slice(0, 10); // safe: d is UTC midnight of a calendar date
+}
+
+/** Calendar arithmetic on an ISODate (timezone-free). */
+export function addDays(date: ISODate, days: number): ISODate {
+  const d = parseISODate(date);
+  d.setUTCDate(d.getUTCDate() + days);
+  return formatUTCDate(d);
+}
+
+export function yesterdayIST(now: Date = new Date()): ISODate {
+  return addDays(todayIST(now), -1);
+}
+
+// Fixed names instead of Intl: ICU output (commas, abbreviations) varies across
+// browsers/Android versions, and these labels must be identical everywhere.
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
+const MONTHS_SHORT = [
+  "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+] as const;
+const MONTHS_LONG = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
+] as const;
+
+/** History day header label: "Aaj", "Kal", "Sat, 5 Dec", or "Fri, 5 Dec 2025" for other years. */
+export function dayLabel(date: ISODate, today: ISODate = todayIST()): string {
+  if (date === today) return "Aaj";
+  if (date === addDays(today, -1)) return "Kal";
+  const d = parseISODate(date);
+  const label = `${WEEKDAYS[d.getUTCDay()]}, ${d.getUTCDate()} ${MONTHS_SHORT[d.getUTCMonth()]}`;
+  return date.slice(0, 4) === today.slice(0, 4) ? label : `${label} ${d.getUTCFullYear()}`;
+}
+
+const timeFormatter = new Intl.DateTimeFormat("en-IN", {
+  timeZone: IST_TIME_ZONE,
+  hour: "numeric",
+  minute: "2-digit",
+  hour12: true,
+});
+
+/** Time of an instant in IST, e.g. "4:05 pm". */
+export function formatTimeIST(instant: Date | string | number): string {
+  const d = instant instanceof Date ? instant : new Date(instant);
+  return timeFormatter.format(d);
+}
+
+// ---------- Months ----------
+
+export function monthKeyOf(date: ISODate): MonthKey {
+  if (!isISODate(date)) throw new Error(`Invalid ISO date: ${date}`);
+  return date.slice(0, 7);
+}
+
+export function currentMonthIST(now: Date = new Date()): MonthKey {
+  return monthKeyOf(todayIST(now));
+}
+
+export function isMonthKey(value: string): value is MonthKey {
+  const m = MONTH_KEY_RE.exec(value);
+  return Boolean(m) && Number(m![2]) >= 1 && Number(m![2]) <= 12;
+}
+
+/** Move a month key by n months: shiftMonth("2026-01", -1) → "2025-12". */
+export function shiftMonth(month: MonthKey, n: number): MonthKey {
+  if (!isMonthKey(month)) throw new Error(`Invalid month key: ${month}`);
+  const [y, m] = month.split("-").map(Number);
+  const idx = y * 12 + (m - 1) + n;
+  const ny = Math.floor(idx / 12);
+  const nm = (idx % 12) + 1;
+  return `${String(ny).padStart(4, "0")}-${String(nm).padStart(2, "0")}`;
+}
+
+/**
+ * Date range of a month for SQL: `spent_on >= start AND spent_on < endExclusive`.
+ * Also returns the inclusive last day for display.
+ */
+export function monthRange(month: MonthKey): {
+  start: ISODate;
+  endExclusive: ISODate;
+  lastDay: ISODate;
+} {
+  const start = `${month}-01`;
+  const endExclusive = `${shiftMonth(month, 1)}-01`;
+  return { start, endExclusive, lastDay: addDays(endExclusive, -1) };
+}
+
+/** "December 2026" */
+export function monthLabel(month: MonthKey): string {
+  if (!isMonthKey(month)) throw new Error(`Invalid month key: ${month}`);
+  const [y, m] = month.split("-").map(Number);
+  return `${MONTHS_LONG[m - 1]} ${y}`;
+}

@@ -1,0 +1,51 @@
+# CLAUDE.md — Rozmarra
+
+Rozmarra ("roz ka hisaab") is a mobile-first PWA for a family to log household spending and see where money goes. First users: my own family (3–5 people on cheap Android phones and iPhones, comfortable with WhatsApp, not with complex apps). The full v1 spec is in `rozmarra-v1-prompt.md` — read it before starting any new phase.
+
+## Stack
+- Next.js (App Router) + TypeScript (strict)
+- Tailwind CSS + shadcn/ui
+- Supabase (Postgres, Auth, RLS)
+- PWA (manifest + service worker), deployed on Vercel
+- Vitest for unit tests, Zod for validation
+
+## Commands
+- `npm run dev` — local dev server
+- `npm run build` — production build (must pass before finishing any phase)
+- `npm run lint` — ESLint
+- `npm run test` — Vitest
+- `npx supabase db push` / `npx supabase migration new <name>` — migrations
+(Update this list if the scripts change.)
+
+## Non-negotiable rules
+1. **Money = integer paise (`bigint`).** ₹70 → `7000`. Never floats. All formatting goes through `lib/money.ts`.
+2. **Dates = IST (`Asia/Kolkata`).** `spent_on` is a `date` computed in IST. Use the helpers in `lib/dates.ts`; never call `new Date().toISOString().slice(0,10)` for a day.
+3. **Every data table has `space_id` and RLS.** No table without RLS policies. Never trust a `space_id` sent from the client — membership is enforced in the database.
+4. **The bill total is the truth.** Items and item prices are optional. `total_paise` may be null only for "price missing" entries.
+5. **Soft delete** bills (`deleted_at`); all queries exclude deleted rows.
+6. **Aggregates in SQL** (functions/RPC), not by fetching all rows to the client.
+7. **Schema changes only through new migration files** in `supabase/migrations/`. Never edit an applied migration.
+8. Never commit secrets. Every env var is listed in `.env.example`.
+
+## UX rules
+- Speed first: logging an expense must take under 5 seconds on the fast path. Don't add taps to it.
+- Design at 360px width first. Tap targets ≥ 48px. Numeric inputs use `inputmode="numeric"`.
+- 3 bottom tabs only: Add · History · Insights. Settings is a sheet, not a tab.
+- Plain Hinglish copy ("Kitna kharcha hua?", "Aaj", "Kal"). Every icon has a text label.
+- Chips, not dropdowns. No "Are you sure?" dialogs — use a toast with Undo.
+- Empty states and loading skeletons on every list.
+
+## Code conventions
+- Server Components by default; `"use client"` only where needed.
+- Folders: `app/(auth)`, `app/(app)/{add,history,insights}`, `components/`, `lib/`, `supabase/migrations/`, `supabase/seed.sql`.
+- Zod-validate every write (server actions or route handlers).
+- Supabase types generated into `lib/database.types.ts`; don't hand-write DB types.
+- Small, focused components. No new dependency without asking me first.
+
+## Workflow
+- Work phase by phase as listed in `rozmarra-v1-prompt.md`. After each phase: run build, lint and tests; summarise what changed; list any manual steps for me (Supabase dashboard, env vars); then **stop and wait for "go"**.
+- If something in the spec is unclear or seems wrong, ask instead of guessing.
+- When fixing a bug, explain the cause in one or two lines before changing code.
+
+## Out of scope for now (do not build or scaffold)
+Payments/subscriptions, landing page, WhatsApp/Telegram bot, LLM parsing, receipt scanning, SMS reading, budgets, student-mode UI, dark mode, push notifications, native app. Keep `spaces.type` in the schema so student mode can come later.
