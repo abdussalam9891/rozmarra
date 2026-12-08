@@ -6,6 +6,7 @@ import { Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { UNDO_TOAST_MS } from "@/lib/toast";
 import { ItemVisual } from "@/components/add/item-visual";
+import { useT } from "@/components/i18n/i18n-provider";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -30,6 +31,7 @@ type Props = {
 
 export function BillDetailSheet({ bill, today, backHref, onClose }: Props) {
   const [deleting, setDeleting] = useState(false);
+  const t = useT();
 
   async function remove(b: HistoryBill) {
     setDeleting(true);
@@ -41,12 +43,12 @@ export function BillDetailSheet({ bill, today, backHref, onClose }: Props) {
       }
       onClose();
       // No "Are you sure?": the toast's Undo brings it back.
-      toast("Hata diya", {
-        action: { label: "Undo", onClick: () => restore(b.id) },
+      toast(t.common.deleted, {
+        action: { label: t.common.undo, onClick: () => restore(b.id) },
         duration: UNDO_TOAST_MS,
       });
     } catch {
-      toast.error("Internet nahi hai. Delete nahi hua.");
+      toast.error(t.history.deleteOffline);
     } finally {
       setDeleting(false);
     }
@@ -55,10 +57,10 @@ export function BillDetailSheet({ bill, today, backHref, onClose }: Props) {
   function restore(id: string) {
     void restoreBillAction(id)
       .then((res) => {
-        if (res.ok) toast.success("Wapas aa gaya");
+        if (res.ok) toast.success(t.history.restored);
         else toast.error(res.error);
       })
-      .catch(() => toast.error("Internet nahi hai. Wapas nahi aaya."));
+      .catch(() => toast.error(t.history.restoreOffline));
   }
 
   const itemsTotal = bill?.items.reduce((sum, i) => sum + (i.price_paise ?? 0), 0) ?? 0;
@@ -82,21 +84,21 @@ export function BillDetailSheet({ bill, today, backHref, onClose }: Props) {
             </SheetHeader>
 
             <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 px-4 text-base">
-              <dt className="text-muted-foreground">Kab</dt>
+              <dt className="text-muted-foreground">{t.history.when}</dt>
               <dd>
-                {dayLabel(bill.spent_on, today)}
+                {dayLabel(bill.spent_on, today, { today: t.common.today, yesterday: t.common.yesterday })}
                 <span className="text-muted-foreground">
                   {" "}
-                  · likha {formatTimeIST(bill.created_at)}
+                  · {t.history.loggedAt(formatTimeIST(bill.created_at))}
                 </span>
               </dd>
-              <dt className="text-muted-foreground">Kisne</dt>
-              <dd>{firstName(bill.added_by_name)}</dd>
-              <dt className="text-muted-foreground">Kaise</dt>
+              <dt className="text-muted-foreground">{t.history.by}</dt>
+              <dd>{firstName(bill.added_by_name, t.common.someone)}</dd>
+              <dt className="text-muted-foreground">{t.history.paidVia}</dt>
               <dd>{PAYMENT_LABELS[bill.payment_mode] ?? bill.payment_mode}</dd>
               {bill.note && (
                 <>
-                  <dt className="text-muted-foreground">Note</dt>
+                  <dt className="text-muted-foreground">{t.history.note}</dt>
                   <dd className="break-words">{bill.note}</dd>
                 </>
               )}
@@ -104,7 +106,7 @@ export function BillDetailSheet({ bill, today, backHref, onClose }: Props) {
 
             {bill.items.length > 0 && (
               <section className="px-4">
-                <h3 className="pb-1 text-sm text-muted-foreground">Items</h3>
+                <h3 className="pb-1 text-sm text-muted-foreground">{t.history.items}</h3>
                 <ul className="divide-y rounded-xl border">
                   {bill.items.map((i, idx) => (
                     <li key={`${i.item_id}-${idx}`} className="flex items-center gap-2 px-3 py-2">
@@ -121,7 +123,7 @@ export function BillDetailSheet({ bill, today, backHref, onClose }: Props) {
                 </ul>
                 {bill.total_paise !== null && itemsTotal > 0 && itemsTotal !== bill.total_paise && (
                   <p className="pt-1 text-sm text-muted-foreground">
-                    Items ka total {formatINR(itemsTotal)}
+                    {t.add.itemsTotal(formatINR(itemsTotal))}
                   </p>
                 )}
               </section>
@@ -134,7 +136,7 @@ export function BillDetailSheet({ bill, today, backHref, onClose }: Props) {
                   className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border text-base font-medium active:bg-muted"
                 >
                   <Pencil className="size-5" aria-hidden />
-                  {bill.total_paise === null ? "Amount daalo" : "Edit"}
+                  {bill.total_paise === null ? t.history.addAmount : t.history.edit}
                 </Link>
                 <Button
                   type="button"
@@ -144,12 +146,12 @@ export function BillDetailSheet({ bill, today, backHref, onClose }: Props) {
                   className="h-12 gap-2 rounded-xl text-base"
                 >
                   <Trash2 className="size-5" aria-hidden />
-                  {deleting ? "Hata rahe hain…" : "Delete"}
+                  {deleting ? t.history.deleting : t.history.delete}
                 </Button>
               </div>
             ) : (
               <p className="px-4 pt-2 text-sm text-muted-foreground">
-                Sirf {firstName(bill.added_by_name)} ya ghar ka owner ise badal sakta hai.
+                {t.history.onlyOwner(firstName(bill.added_by_name, t.common.someone))}
               </p>
             )}
           </>

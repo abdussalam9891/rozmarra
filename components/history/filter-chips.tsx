@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { MonthKey } from "@/lib/dates";
+import { getT } from "@/lib/i18n/server";
 import { firstName, historyHref, type HistoryFeed, type HistoryFilters } from "@/lib/history";
 import type { SpaceMember } from "@/lib/spaces";
 import { cn } from "@/lib/utils";
@@ -14,7 +15,7 @@ const off = "border-border bg-background active:bg-muted";
  * combine; tapping an active chip clears it. Plain links, so they work
  * before JS loads and the URL can be shared.
  */
-export function FilterChips({
+export async function FilterChips({
   filters,
   currentMonth,
   members,
@@ -27,17 +28,18 @@ export function FilterChips({
   categories: HistoryFeed["categories"];
   myId: string;
 }) {
+  const t = await getT();
   const none = !filters.member && !filters.category;
   const showMembers = members.length > 1;
 
   return (
-    <div className="flex gap-2 overflow-x-auto px-4 [scrollbar-width:none]" aria-label="Filter">
+    <div className="flex gap-2 overflow-x-auto px-4 [scrollbar-width:none]" aria-label={t.history.filterAria}>
       <Link
         href={historyHref(filters, currentMonth, { member: null, category: null })}
         aria-current={none ? "true" : undefined}
         className={cn(chip, none ? on : off)}
       >
-        Sab
+        {t.history.all}
       </Link>
 
       {showMembers &&
@@ -50,7 +52,7 @@ export function FilterChips({
               aria-current={active ? "true" : undefined}
               className={cn(chip, active ? on : off)}
             >
-              {m.userId === myId ? "Main" : firstName(m.displayName)}
+              {m.userId === myId ? t.history.me : firstName(m.displayName, t.common.someone)}
             </Link>
           );
         })}

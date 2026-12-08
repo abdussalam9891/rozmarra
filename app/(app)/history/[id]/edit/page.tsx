@@ -8,6 +8,7 @@ import { safeNext } from "@/lib/auth/safe-next";
 import { getBill } from "@/lib/bill-data";
 import { billToDraft } from "@/lib/bill-draft";
 import { todayIST, yesterdayIST } from "@/lib/dates";
+import { getT } from "@/lib/i18n/server";
 import { getCurrentContext } from "@/lib/spaces";
 import { spaceIdSchema } from "@/lib/validation/spaces";
 
@@ -25,9 +26,10 @@ export default async function EditBillPage({
   if (!ctx.space) redirect("/welcome");
   if (!spaceIdSchema.safeParse(id).success) notFound();
 
-  const [bill, data] = await Promise.all([
+  const [bill, data, t] = await Promise.all([
     getBill(ctx.space.id, id),
     getAddScreenData(ctx.space.id),
+    getT(),
   ]);
   if (!bill) notFound();
 
@@ -45,9 +47,9 @@ export default async function EditBillPage({
           className="inline-flex h-12 items-center gap-2 rounded-lg px-2 text-base text-muted-foreground hover:bg-muted"
         >
           <ArrowLeft className="size-5" aria-hidden />
-          Wapas
+          {t.common.back}
         </Link>
-        <h1 className="text-lg font-semibold">Kharcha badlo</h1>
+        <h1 className="text-lg font-semibold">{t.add.editTitle}</h1>
       </div>
       <AddBillForm
         key={bill.id}

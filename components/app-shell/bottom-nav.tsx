@@ -3,24 +3,26 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChartPie, History, Plus } from "lucide-react";
+import { useT } from "@/components/i18n/i18n-provider";
 import { cn } from "@/lib/utils";
 
 const TABS = [
-  { href: "/add", label: "Add", Icon: Plus },
-  { href: "/history", label: "History", Icon: History },
-  { href: "/insights", label: "Insights", Icon: ChartPie },
+  { href: "/add", key: "add", Icon: Plus },
+  { href: "/history", key: "history", Icon: History },
+  { href: "/insights", key: "insights", Icon: ChartPie },
 ] as const;
 
 export function BottomNav() {
   const pathname = usePathname();
+  const t = useT();
 
   return (
     <nav
-      aria-label="Main"
+      aria-label={t.nav.aria}
       className="fixed inset-x-0 bottom-0 z-30 border-t bg-background pb-[env(safe-area-inset-bottom)]"
     >
       <ul className="mx-auto grid h-16 w-full max-w-md grid-cols-3">
-        {TABS.map(({ href, label, Icon }) => {
+        {TABS.map(({ href, key, Icon }) => {
           const active = pathname === href || pathname.startsWith(`${href}/`);
           return (
             <li key={href}>
@@ -33,7 +35,7 @@ export function BottomNav() {
                 )}
               >
                 <Icon className="size-6" aria-hidden />
-                {label}
+                {t.nav[key]}
               </Link>
             </li>
           );

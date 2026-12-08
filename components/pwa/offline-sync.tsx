@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "
 import { useRouter } from "next/navigation";
 import { CloudOff, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
+import { useT } from "@/components/i18n/i18n-provider";
 import { formatINR } from "@/lib/money";
 import { QUEUE_CHANGED_EVENT } from "@/lib/offline/idb-store";
 import { pendingCount, runSync } from "@/lib/offline/client";
@@ -26,6 +27,7 @@ function subscribeOnline(cb: () => void) {
  */
 export function OfflineSync() {
   const router = useRouter();
+  const t = useT();
   const online = useSyncExternalStore(
     subscribeOnline,
     () => navigator.onLine,
@@ -44,23 +46,19 @@ export function OfflineSync() {
     const res = await runSync();
 
     if (res.synced.length > 0) {
-      toast.success(
-        res.synced.length === 1
-          ? "1 offline entry sync ho gayi"
-          : `${res.synced.length} offline entries sync ho gayi`,
-      );
+      toast.success(t.pwa.synced(res.synced.length));
       router.refresh();
     }
     for (const { bill, error } of res.rejected) {
-      const amount = bill.input.totalPaise ? formatINR(bill.input.totalPaise) : "Price missing";
-      toast.error(`${amount} wali offline entry save nahi hui: ${error}`, { duration: 15_000 });
+      const amount = bill.input.totalPaise ? formatINR(bill.input.totalPaise) : t.common.priceMissing;
+      toast.error(t.pwa.rejected(amount, error), { duration: 15_000 });
     }
     if (res.stopped === "auth" && !authToastShown.current) {
       authToastShown.current = true;
-      toast.error("Offline entries sync karne ke liye dobara login karo.");
+      toast.error(t.pwa.loginToSync);
     }
     refreshCount();
-  }, [refreshCount, router]);
+  }, [refreshCount, router, t]);
 
   useEffect(() => {
     refreshCount();
@@ -98,22 +96,21 @@ export function OfflineSync() {
         <>
           <RefreshCw className="size-4 shrink-0" aria-hidden />
           <span className="flex-1">
-            {pending === 1 ? "1 entry" : `${pending} entries`} sync baaki
+            {t.pwa.pending(t.common.entries(pending))}
           </span>
           <button
             type="button"
             onClick={() => void sync()}
-            className="-my-1.5 h-10 rounded-md px-2 font-medium underline underline-offset-4"
+            className="-my-3 h-12 rounded-md px-2 font-medium underline underline-offset-4"
           >
-            Abhi sync karo
+            {t.pwa.syncNow}
           </button>
         </>
       ) : (
         <>
           <CloudOff className="size-4 shrink-0" aria-hidden />
           <span className="flex-1">
-            Offline ho. Entries phone pe save hongi
-            {pending > 0 && ` (${pending} baaki)`}.
+            {t.pwa.offline(pending)}
           </span>
         </>
       )}

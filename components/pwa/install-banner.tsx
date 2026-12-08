@@ -2,6 +2,7 @@
 
 import { useState, useSyncExternalStore } from "react";
 import { Download, Share, SquarePlus, X } from "lucide-react";
+import { useT } from "@/components/i18n/i18n-provider";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -67,6 +68,7 @@ function getMode(): InstallMode {
 export function InstallBanner() {
   const mode = useSyncExternalStore(subscribe, getMode, () => "hidden" as InstallMode);
   const [guideOpen, setGuideOpen] = useState(false);
+  const t = useT();
 
   if (mode === "hidden") return null;
 
@@ -93,21 +95,21 @@ export function InstallBanner() {
     <>
       <div className="mx-auto mt-2 flex w-[calc(100%-2rem)] max-w-[calc(28rem-2rem)] items-center gap-2 rounded-xl bg-primary/10 py-1 pr-1 pl-3">
         <Download className="size-5 shrink-0 text-primary" aria-hidden />
-        <p className="flex-1 text-sm leading-tight">Rozmarra ko phone pe app ki tarah rakho</p>
+        <p className="flex-1 text-sm leading-tight">{t.pwa.banner}</p>
         <Button
           type="button"
           onClick={mode === "prompt" ? install : () => setGuideOpen(true)}
-          className="h-10 rounded-lg px-3 text-sm"
+          className="h-12 rounded-lg px-3 text-sm"
         >
-          {mode === "prompt" ? "Install karo" : "Kaise?"}
+          {mode === "prompt" ? t.pwa.install : t.pwa.how}
         </Button>
         <button
           type="button"
           onClick={dismiss}
-          className="flex size-10 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-primary/10"
+          className="flex size-12 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-primary/10"
         >
           <X className="size-5" aria-hidden />
-          <span className="sr-only">Baad mein</span>
+          <span className="sr-only">{t.pwa.later}</span>
         </button>
       </div>
 
@@ -118,22 +120,22 @@ export function InstallBanner() {
             className="mx-auto w-full max-w-md rounded-t-2xl pb-[calc(1.5rem+env(safe-area-inset-bottom))]"
           >
             <SheetHeader className="pb-0">
-              <SheetTitle className="text-xl">iPhone pe install karo</SheetTitle>
-              <SheetDescription>Safari mein yeh 3 steps:</SheetDescription>
+              <SheetTitle className="text-xl">{t.pwa.iosTitle}</SheetTitle>
+              <SheetDescription>{t.pwa.iosSteps}</SheetDescription>
             </SheetHeader>
             <ol className="flex flex-col gap-3 px-4">
               <Step n={1} icon={<Share className="size-6 text-[#007aff]" aria-hidden />}>
-                Neeche (ya upar) <strong>Share</strong> button dabao
+                <Rich parts={t.pwa.step1} />
               </Step>
               <Step n={2} icon={<SquarePlus className="size-6" aria-hidden />}>
-                Neeche scroll karke <strong>Add to Home Screen</strong> chuno
+                <Rich parts={t.pwa.step2} />
               </Step>
               <Step n={3} icon={<span className="font-semibold text-[#007aff]">Add</span>}>
-                Upar right mein <strong>Add</strong> dabao
+                <Rich parts={t.pwa.step3} />
               </Step>
             </ol>
             <p className="px-4 text-sm text-muted-foreground">
-              Phir home screen pe Rozmarra ka icon aa jayega. Wahan se kholo.
+              {t.pwa.iosAfter}
             </p>
             <div className="px-4">
               <Button
@@ -145,12 +147,24 @@ export function InstallBanner() {
                 }}
                 className="h-12 w-full rounded-xl text-base"
               >
-                Ho gaya
+                {t.pwa.done}
               </Button>
             </div>
           </SheetContent>
         </Sheet>
       )}
+    </>
+  );
+}
+
+/** [before, bold, after] → before <strong>bold</strong> after */
+function Rich({ parts }: { parts: string[] }) {
+  const [before, bold, after] = parts;
+  return (
+    <>
+      {before}
+      <strong>{bold}</strong>
+      {after}
     </>
   );
 }

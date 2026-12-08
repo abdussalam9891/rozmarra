@@ -3,6 +3,7 @@ import {
   MAX_PAISE,
   formatINR,
   isValidPaise,
+  paiseToDecimal,
   paiseToInputValue,
   parseRupeesToPaise,
   percentChange,
@@ -124,5 +125,18 @@ describe("percentChange", () => {
 
   it("returns null without a previous amount", () => {
     expect(percentChange(100, 0)).toBeNull();
+  });
+});
+
+describe("paiseToDecimal", () => {
+  it.each([
+    [7000, "70.00"],
+    [7050, "70.50"],
+    [5, "0.05"],
+    [0, "0.00"],
+    [123456700, "1234567.00"],
+    ["999", "9.99"],
+  ])("%s → %s", (paise, expected) => {
+    expect(paiseToDecimal(paise)).toBe(expected);
   });
 });

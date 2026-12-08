@@ -71,6 +71,12 @@ export function paiseToInputValue(value: PaiseLike): string {
   return frac === "00" ? `${sign}${rupees}` : `${sign}${rupees}.${frac}`;
 }
 
+/** Plain decimal for spreadsheets (no ₹, no commas): 7000 → "70.00", 7050 → "70.50". */
+export function paiseToDecimal(value: PaiseLike): string {
+  const { sign, rupees, frac } = splitPaise(toPaise(value));
+  return `${sign}${rupees}.${frac}`;
+}
+
 const inrWhole = new Intl.NumberFormat("en-IN", {
   style: "currency",
   currency: "INR",

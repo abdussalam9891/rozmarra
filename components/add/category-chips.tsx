@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/components/i18n/i18n-provider";
 import type { AddCategory } from "@/lib/add-data";
 import { cn } from "@/lib/utils";
 
@@ -12,10 +13,11 @@ type Props = {
 
 /** Two rows of chips that scroll sideways; most-used first (column by column). */
 export function CategoryChips({ categories, value, onChange, invalid }: Props) {
+  const t = useT();
   return (
     <fieldset className="min-w-0">
       <legend className="mb-2 px-4 text-sm font-medium text-muted-foreground">
-        Kis cheez pe?
+        {t.add.categoryLegend}
       </legend>
       <div
         role="radiogroup"

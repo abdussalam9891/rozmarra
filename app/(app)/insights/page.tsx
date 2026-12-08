@@ -11,9 +11,9 @@ import {
   headlineCategory,
   honestyNotes,
   memberBars,
-  timesLabel,
   variableCategoryBars,
 } from "@/lib/insights";
+import { getT } from "@/lib/i18n/server";
 import { getMonthInsights } from "@/lib/insights-data";
 import { formatINR } from "@/lib/money";
 import { getCurrentContext } from "@/lib/spaces";
@@ -33,9 +33,9 @@ export default async function InsightsPage({ searchParams }: PageProps<"/insight
   const asked = typeof query.month === "string" ? query.month : null;
   const month = asked && isMonthKey(asked) && asked <= currentMonth ? asked : currentMonth;
 
-  const data = await getMonthInsights(ctx.space.id, month);
+  const [data, t] = await Promise.all([getMonthInsights(ctx.space.id, month), getT()]);
   const isCurrent = month === currentMonth;
-  const monthWord = isCurrent ? "Is mahine" : "Us mahine";
+  const change = (c: number | null) => changeLabel(c, t.insights.same);
 
   const headline = headlineCategory(data.categories);
   const bars = variableCategoryBars(data.categories);
@@ -57,13 +57,13 @@ export default async function InsightsPage({ searchParams }: PageProps<"/insight
             📊
           </p>
           <p className="text-base">
-            {isCurrent ? "Is mahine abhi kuch nahi — ➕ dabao" : "Us mahine kuch nahi likha gaya."}
+            {isCurrent ? t.insights.emptyCurrent : t.insights.emptyPast}
           </p>
           <Link
             href="/add"
             className="inline-flex h-12 items-center rounded-xl bg-primary px-5 text-base font-medium text-primary-foreground"
           >
-            Kharcha add karo
+            {t.common.addExpense}
           </Link>
         </div>
       ) : (
@@ -71,11 +71,11 @@ export default async function InsightsPage({ searchParams }: PageProps<"/insight
           {/* 1. The sentence */}
           {headline && (
             <p className="text-xl leading-snug font-semibold">
-              {monthWord} sabse zyada: {headline.name} {formatINR(headline.total)}
+              {t.insights.top(isCurrent)} {headline.name} {formatINR(headline.total)}
               {headline.change !== null && (
                 <span className="font-normal text-muted-foreground">
                   {" "}
-                  (pichle mahine se {changeLabel(headline.change)})
+                  {t.insights.vsLastMonth(change(headline.change) ?? "")}
                 </span>
               )}
             </p>
@@ -84,27 +84,27 @@ export default async function InsightsPage({ searchParams }: PageProps<"/insight
           {/* 2. Totals */}
           <section aria-labelledby="totals" className="flex flex-col gap-3">
             <h2 id="totals" className="sr-only">
-              Total
+              {t.insights.totalAria}
             </h2>
             <div>
-              <p className="text-sm text-muted-foreground">{monthWord} ka total</p>
+              <p className="text-sm text-muted-foreground">{t.insights.monthTotal(isCurrent)}</p>
               <p className="text-4xl font-bold tabular-nums">{formatINR(data.total_paise)}</p>
               {data.prev_total_paise > 0 && (
                 <p className="text-sm text-muted-foreground">
-                  Pichla mahina {formatINR(data.prev_total_paise)}
+                  {t.insights.prevMonth(formatINR(data.prev_total_paise))}
                 </p>
               )}
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div className="rounded-xl bg-muted p-3">
-                <p className="text-sm text-muted-foreground">Fixed</p>
+                <p className="text-sm text-muted-foreground">{t.insights.fixed}</p>
                 <p className="text-xl font-semibold tabular-nums">{formatINR(data.fixed_paise)}</p>
-                <p className="text-xs text-muted-foreground">Rent, bills, fees</p>
+                <p className="text-xs text-muted-foreground">{t.insights.fixedHint}</p>
               </div>
               <div className="rounded-xl bg-muted p-3">
-                <p className="text-sm text-muted-foreground">Variable</p>
+                <p className="text-sm text-muted-foreground">{t.insights.variable}</p>
                 <p className="text-xl font-semibold tabular-nums">{formatINR(data.variable_paise)}</p>
-                <p className="text-xs text-muted-foreground">Roz ka kharcha</p>
+                <p className="text-xs text-muted-foreground">{t.insights.variableHint}</p>
               </div>
             </div>
           </section>
@@ -113,7 +113,7 @@ export default async function InsightsPage({ searchParams }: PageProps<"/insight
           {bars.length > 0 && (
             <section aria-labelledby="by-category" className="flex flex-col gap-3">
               <h2 id="by-category" className="text-base font-semibold">
-                Roz ka kharcha, category se
+                {t.insights.byCategory}
               </h2>
               <ul className="flex flex-col gap-4">
                 {bars.map((b) => (
@@ -126,12 +126,12 @@ export default async function InsightsPage({ searchParams }: PageProps<"/insight
                       </>
                     }
                     value={formatINR(b.total_paise)}
-                    note={b.change === null ? "naya" : changeLabel(b.change)}
+                    note={b.change === null ? t.insights.isNew : change(b.change)}
                     widthPct={b.widthPct}
                   />
                 ))}
               </ul>
-              <p className="text-xs text-muted-foreground">↑ / ↓ pichle mahine ke muqable</p>
+              <p className="text-xs text-muted-foreground">{t.insights.vsLegend}</p>
             </section>
           )}
 
@@ -139,7 +139,7 @@ export default async function InsightsPage({ searchParams }: PageProps<"/insight
           {items.length > 0 && (
             <section aria-labelledby="top-items" className="flex flex-col gap-2">
               <h2 id="top-items" className="text-base font-semibold">
-                Sabse zyada liye gaye items
+                {t.insights.topItems}
               </h2>
               <ul className="divide-y rounded-xl border">
                 {items.map((i) => (
@@ -147,7 +147,7 @@ export default async function InsightsPage({ searchParams }: PageProps<"/insight
                     <ItemVisual emoji={i.emoji} imageUrl={i.image_url} className="w-8 shrink-0 text-center" />
                     <span className="min-w-0 flex-1 truncate text-base">{i.name}</span>
                     <span className="shrink-0 text-sm text-muted-foreground tabular-nums">
-                      {timesLabel(i.times)}
+                      {t.insights.times(i.times)}
                       {i.total_paise > 0 && (
                         <>
                           {" · "}
@@ -165,15 +165,19 @@ export default async function InsightsPage({ searchParams }: PageProps<"/insight
           {members.length > 1 && (
             <section aria-labelledby="members" className="flex flex-col gap-3">
               <h2 id="members" className="text-base font-semibold">
-                Kisne kitna likha
+                {t.insights.byMember}
               </h2>
               <ul className="flex flex-col gap-4">
                 {members.map((m) => (
                   <BarRow
                     key={m.user_id}
-                    label={m.user_id === ctx.user.id ? `${firstName(m.display_name)} (aap)` : firstName(m.display_name)}
+                    label={
+                      m.user_id === ctx.user.id
+                        ? `${firstName(m.display_name, t.common.someone)} ${t.common.you}`
+                        : firstName(m.display_name, t.common.someone)
+                    }
                     value={formatINR(m.total_paise)}
-                    note={m.bill_count === 1 ? "1 entry" : `${m.bill_count} entries`}
+                    note={t.common.entries(m.bill_count)}
                     widthPct={m.widthPct}
                   />
                 ))}
@@ -184,27 +188,27 @@ export default async function InsightsPage({ searchParams }: PageProps<"/insight
           {/* 6. Data honesty */}
           <section aria-labelledby="honesty" className="flex flex-col gap-1.5 rounded-xl bg-muted p-3 text-sm">
             <h2 id="honesty" className="sr-only">
-              Data kitna pakka hai
+              {t.insights.honestyAria}
             </h2>
             {notes.itemised && (
               <p>
-                {notes.itemised.name} ka {notes.itemised.pct}% itemised hai.
+                {t.insights.itemised(notes.itemised.name, notes.itemised.pct)}
               </p>
             )}
-            <p>Other: {notes.otherPct}% of spend.</p>
+            <p>{t.insights.other(notes.otherPct)}</p>
             {notes.otherHint && (
               <p className="text-muted-foreground">
-                Tip: “Other” mein zyada kharcha hai. Sahi category chunoge to insights behtar honge.
+                {t.insights.otherTip}
               </p>
             )}
             {data.price_missing_count > 0 && (
               <p>
                 <span className="font-medium text-orange-800">
-                  {data.price_missing_count} entries mein price missing hai
+                  {t.insights.priceMissing(data.price_missing_count)}
                 </span>{" "}
-                — ye total mein nahi gine.{" "}
+                {t.insights.notCounted}{" "}
                 <Link href={historyHref} className="text-primary underline underline-offset-4">
-                  History mein amount daalo
+                  {t.insights.addInHistory}
                 </Link>
               </p>
             )}

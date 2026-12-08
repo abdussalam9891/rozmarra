@@ -4,6 +4,7 @@ import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { UNDO_TOAST_MS } from "@/lib/toast";
+import { useT } from "@/components/i18n/i18n-provider";
 import { Button } from "@/components/ui/button";
 import { deleteBillAction, saveBillAction } from "@/lib/actions/bills";
 import type { AddItem, AddScreenData } from "@/lib/add-data";
@@ -45,6 +46,7 @@ type Props = {
 export function AddBillForm({ data, spaceId, initial, doneHref = "/history" }: Props) {
   const isEdit = initial !== undefined;
   const router = useRouter();
+  const t = useT();
   // Draft id: generated up front and kept until a save succeeds, so a retry
   // after a failed request updates the same bill instead of duplicating it.
   const [billId, setBillId] = useState(() => initial?.id ?? newId());
@@ -146,17 +148,17 @@ export function AddBillForm({ data, spaceId, initial, doneHref = "/history" }: P
 
   function undoOffline(id: string) {
     void undoQueuedBill(id)
-      .then((ok) => (ok ? toast("Hata diya") : toast.error("Undo nahi hua. History se delete karo.")))
-      .catch(() => toast.error("Undo nahi hua. Internet aane par History se delete karo."));
+      .then((ok) => (ok ? toast(t.common.deleted) : toast.error(t.add.undoFailed)))
+      .catch(() => toast.error(t.add.undoFailedOffline));
   }
 
   function undo(id: string) {
     void deleteBillAction(id)
       .then((res) => {
-        if (res.ok) toast("Hata diya");
+        if (res.ok) toast(t.common.deleted);
         else toast.error(res.error);
       })
-      .catch(() => toast.error("Undo nahi hua. Internet check karo."));
+      .catch(() => toast.error(t.add.undoFailedNet));
   }
 
   function save(e?: React.FormEvent) {
@@ -166,8 +168,10 @@ export function AddBillForm({ data, spaceId, initial, doneHref = "/history" }: P
     const problem = validateDraft({ amountText, categoryId, lines });
     if (problem) {
       setShowErrors(true);
-      toast.error(problem);
-      if (problem.includes("Amount")) amountRef.current?.focus();
+      toast.error(t.err[problem]);
+      if (problem === "amountFormat" || problem === "amountZero" || problem === "amountMissing") {
+        amountRef.current?.focus();
+      }
       return;
     }
 
@@ -199,9 +203,9 @@ export function AddBillForm({ data, spaceId, initial, doneHref = "/history" }: P
       await queueBill(input, spaceId);
       toast.success(
         totalPaise === null
-          ? "Offline save ho gaya · Price missing · net aate hi sync hoga"
-          : `Offline save ho gaya · ${formatINR(totalPaise)} · net aate hi sync hoga`,
-        { action: { label: "Undo", onClick: () => undoOffline(id) }, duration: UNDO_TOAST_MS },
+          ? t.add.savedOfflineNoPrice
+          : t.add.savedOffline(formatINR(totalPaise)),
+        { action: { label: t.common.undo, onClick: () => undoOffline(id) }, duration: UNDO_TOAST_MS },
       );
       reset();
     }
@@ -219,13 +223,13 @@ export function AddBillForm({ data, spaceId, initial, doneHref = "/history" }: P
           return;
         }
         if (isEdit) {
-          toast.success("Update ho gaya");
+          toast.success(t.add.updated);
           router.push(doneHref);
           return;
         }
         toast.success(
-          totalPaise === null ? "✓ Added · Price missing" : `✓ Added · ${formatINR(totalPaise)}`,
-          { action: { label: "Undo", onClick: () => undo(res.data.id) }, duration: UNDO_TOAST_MS },
+          totalPaise === null ? t.add.addedNoPrice : t.add.added(formatINR(totalPaise)),
+          { action: { label: t.common.undo, onClick: () => undo(res.data.id) }, duration: UNDO_TOAST_MS },
         );
         reset();
       } catch (err) {
@@ -240,8 +244,8 @@ export function AddBillForm({ data, spaceId, initial, doneHref = "/history" }: P
         // The draft (and its id) is kept, so tapping Save again is safe.
         toast.error(
           isEdit
-            ? "Internet nahi hai. Badlav ke liye net chahiye."
-            : "Save nahi hua. Dobara try karo.",
+            ? t.add.editNeedsNet
+            : t.add.saveFailed,
         );
       } finally {
         setSaving(false);
@@ -253,7 +257,7 @@ export function AddBillForm({ data, spaceId, initial, doneHref = "/history" }: P
     <form onSubmit={save} className="flex flex-1 flex-col gap-5 pt-4" noValidate>
       <div className="flex flex-col gap-1 px-4">
         <label htmlFor="amount" className="text-base font-medium text-muted-foreground">
-          Kitna kharcha hua?
+          {t.add.amountLabel}
         </label>
         <div className="relative">
           <span
@@ -280,7 +284,7 @@ export function AddBillForm({ data, spaceId, initial, doneHref = "/history" }: P
         </div>
         {amount.error && amountText.trim() !== "" && (
           <p id="amount_error" className="text-sm text-destructive">
-            {amount.error}
+            {t.err[amount.error]}
           </p>
         )}
       </div>
@@ -328,7 +332,7 @@ export function AddBillForm({ data, spaceId, initial, doneHref = "/history" }: P
       {/* Stays above the bottom tabs so Save is always one tap away. */}
       <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] mt-auto border-t bg-background/95 px-4 py-3 backdrop-blur">
         <Button type="submit" disabled={saving} className="h-14 w-full rounded-xl text-lg font-semibold">
-          {saving ? "Save ho raha hai…" : isEdit ? "Update karo" : "Save"}
+          {saving ? t.common.saving : isEdit ? t.common.update : t.common.save}
         </Button>
       </div>
     </form>

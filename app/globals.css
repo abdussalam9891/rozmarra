@@ -80,6 +80,40 @@
   --sidebar-ring: oklch(0.708 0 0);
 }
 
+/*
+ * Colour themes (Settings → Rang / Colour). Green is the default above.
+ * Each is the Tailwind 700 shade: dark enough for white text on buttons.
+ * Keep in sync with THEME_HEX in lib/prefs.ts.
+ */
+[data-theme="blue"] {
+  --primary: oklch(0.488 0.243 264.376);
+  --ring: oklch(0.488 0.243 264.376);
+}
+[data-theme="purple"] {
+  --primary: oklch(0.496 0.265 301.924);
+  --ring: oklch(0.496 0.265 301.924);
+}
+[data-theme="pink"] {
+  --primary: oklch(0.525 0.223 3.958);
+  --ring: oklch(0.525 0.223 3.958);
+}
+[data-theme="red"] {
+  --primary: oklch(0.505 0.213 27.518);
+  --ring: oklch(0.505 0.213 27.518);
+}
+[data-theme="orange"] {
+  --primary: oklch(0.553 0.195 38.402);
+  --ring: oklch(0.553 0.195 38.402);
+}
+[data-theme="teal"] {
+  --primary: oklch(0.511 0.096 186.391);
+  --ring: oklch(0.511 0.096 186.391);
+}
+[data-theme="indigo"] {
+  --primary: oklch(0.457 0.24 277.023);
+  --ring: oklch(0.457 0.24 277.023);
+}
+
 
 @layer base {
   * {

@@ -3,6 +3,7 @@
 import { useMemo, useState, useTransition } from "react";
 import { ChevronDown, Plus, Search } from "lucide-react";
 import { toast } from "sonner";
+import { useT } from "@/components/i18n/i18n-provider";
 import { Input } from "@/components/ui/input";
 import { createItemAction } from "@/lib/actions/bills";
 import type { AddItem } from "@/lib/add-data";
@@ -30,6 +31,7 @@ const normalise = (s: string) => s.toLowerCase().replace(/\s+/g, " ").trim();
 
 export function ItemsSection(props: Props) {
   const { open, items, lines } = props;
+  const t = useT();
   const [query, setQuery] = useState("");
   const [creating, startCreate] = useTransition();
 
@@ -52,7 +54,7 @@ export function ItemsSection(props: Props) {
         props.onItemCreated(res.data);
         setQuery("");
       } catch {
-        toast.error("Internet nahi hai. Item baad mein add karo.");
+        toast.error(t.add.itemOffline);
       }
     });
   }
@@ -67,7 +69,7 @@ export function ItemsSection(props: Props) {
         className="mx-4 flex h-12 items-center justify-between rounded-xl border border-dashed px-4 text-base active:bg-muted"
       >
         <span>
-          Items add karo
+          {t.add.items}
           {lines.length > 0 && (
             <span className="ml-2 rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground">
               {lines.length}
@@ -83,7 +85,7 @@ export function ItemsSection(props: Props) {
       {open && (
         <div id="items-panel" className="flex flex-col gap-3 px-4 pt-3">
           {lines.length > 0 && (
-            <ul className="divide-y rounded-xl border px-3" aria-label="Chune hue items">
+            <ul className="divide-y rounded-xl border px-3" aria-label={t.add.pickedItemsAria}>
               {lines.map((l) => {
                 const item = byId.get(l.itemId);
                 if (!item) return null;
@@ -108,20 +110,20 @@ export function ItemsSection(props: Props) {
               aria-hidden
             />
             <label htmlFor="item_search" className="sr-only">
-              Item dhoondo
+              {t.add.search}
             </label>
             <Input
               id="item_search"
               type="search"
               autoComplete="off"
-              placeholder="Item dhoondo (jaise: doodh)"
+              placeholder={t.add.searchPlaceholder}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               className="h-12 pl-10 text-base"
             />
           </div>
 
-          <ul className="grid grid-cols-3 gap-2" aria-label="Items">
+          <ul className="grid grid-cols-3 gap-2" aria-label={t.add.itemsAria}>
             {q !== "" && !exactMatch && (
               <li>
                 <button
@@ -132,7 +134,7 @@ export function ItemsSection(props: Props) {
                 >
                   <Plus className="size-6" aria-hidden />
                   <span className="line-clamp-2 text-xs font-medium break-all">
-                    {creating ? "Add ho raha hai…" : `Add “${query.trim()}”`}
+                    {creating ? t.add.adding : t.add.addNew(query.trim())}
                   </span>
                 </button>
               </li>
@@ -145,7 +147,7 @@ export function ItemsSection(props: Props) {
                     type="button"
                     onClick={() => props.onTapItem(item)}
                     aria-label={
-                      line ? `${item.name}, ${line.qty} ${UNIT_LABELS[line.unit]} liya` : item.name
+                      line ? t.add.itemPicked(item.name, `${line.qty} ${UNIT_LABELS[line.unit]}`) : item.name
                     }
                     className={cn(
                       "relative flex h-24 w-full flex-col items-center justify-center gap-1 rounded-xl border p-2 text-center transition-colors active:bg-muted",
@@ -167,7 +169,7 @@ export function ItemsSection(props: Props) {
 
           {visible.length === 0 && q === "" && (
             <p className="py-6 text-center text-sm text-muted-foreground">
-              Abhi koi item nahi. Upar naam likh ke add karo.
+              {t.add.noItems}
             </p>
           )}
         </div>

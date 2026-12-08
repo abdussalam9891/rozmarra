@@ -3,6 +3,7 @@
  * pre-fill, and reconciling the items total against the bill total.
  * All money is integer paise.
  */
+import type { ErrorCode } from "@/lib/i18n";
 import { paiseToInputValue, parseRupeesToPaise } from "@/lib/money";
 
 export const UNITS = ["pcs", "packet", "kg", "g", "l", "ml", "dozen"] as const;
@@ -116,41 +117,41 @@ export function reconcile(billTotal: number | null, linePrices: (number | null)[
   return { kind: "over", itemsTotal, billTotal, excess: itemsTotal - billTotal };
 }
 
-export type AmountResult = { paise: number | null; error: string | null };
+export type AmountResult = { paise: number | null; error: ErrorCode | null };
 
 /** Parses the big amount field. Blank is allowed here; validateDraft decides if it's OK. */
 export function parseAmount(text: string): AmountResult {
   if (text.trim() === "") return { paise: null, error: null };
   const paise = parseRupeesToPaise(text);
-  if (paise === null) return { paise: null, error: "Amount sahi likho, jaise 70 ya 70.50" };
-  if (paise === 0) return { paise: null, error: "Amount 0 se zyada hona chahiye" };
+  if (paise === null) return { paise: null, error: "amountFormat" };
+  if (paise === 0) return { paise: null, error: "amountZero" };
   return { paise, error: null };
 }
 
 /**
- * Returns the first problem that blocks saving, or null.
+ * Returns the first problem that blocks saving (an error code for `t.err`), or null.
  * Order matters: it's the message the user sees.
  */
 export function validateDraft(draft: {
   amountText: string;
   categoryId: string | null;
   lines: DraftLine[];
-}): string | null {
+}): ErrorCode | null {
   const amount = parseAmount(draft.amountText);
   if (amount.error) return amount.error;
 
   const prices = draft.lines.map(linePrice);
-  if (prices.some((p) => p.invalid)) return "Item ka price sahi likho";
+  if (prices.some((p) => p.invalid)) return "itemPriceInvalid";
 
   if (amount.paise === null) {
-    if (draft.lines.length === 0) return "Kitna kharcha hua? Amount daalo";
+    if (draft.lines.length === 0) return "amountMissing";
     if (prices.some((p) => p.paise !== null)) {
-      return "Bill total daalo, ya “Items ka total use karo” dabao";
+      return "useItemsTotal";
     }
     // No total, no prices: allowed, saved as price missing.
   }
 
-  if (!draft.categoryId) return "Category chuno";
+  if (!draft.categoryId) return "categoryRequired";
   return null;
 }
 

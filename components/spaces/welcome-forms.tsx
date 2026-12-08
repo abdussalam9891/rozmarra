@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useT } from "@/components/i18n/i18n-provider";
 import { createSpaceAction, joinSpaceAction, type ActionState } from "@/lib/actions/spaces";
 
 const initial: ActionState = {};
@@ -25,6 +26,7 @@ const createSpace = withErrorToast(createSpaceAction);
 const joinSpace = withErrorToast(joinSpaceAction);
 
 export function WelcomeForms({ defaultName }: { defaultName: string }) {
+  const t = useT();
   // Shared between both forms so the user types it once.
   const [displayName, setDisplayName] = useState(defaultName);
   // Controlled: React resets uncontrolled fields after every form action,
@@ -39,42 +41,42 @@ export function WelcomeForms({ defaultName }: { defaultName: string }) {
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
         <Label htmlFor="display_name" className="text-base">
-          Aapka naam
+          {t.welcome.yourName}
         </Label>
         <Input
           id="display_name"
           autoComplete="name"
           maxLength={40}
-          placeholder="Jaise: Ammi, Abbu, Salam"
+          placeholder={t.welcome.namePlaceholder}
           value={displayName}
           onChange={(e) => setDisplayName(e.target.value)}
           className="h-12 text-base"
         />
-        <p className="text-sm text-muted-foreground">Ghar wale aapko is naam se dekhenge.</p>
+        <p className="text-sm text-muted-foreground">{t.welcome.nameHint}</p>
       </div>
 
       <section className="flex flex-col gap-3 rounded-2xl border p-4">
         <h2 className="flex items-center gap-2 text-lg font-semibold">
           <Home className="size-5 text-primary" aria-hidden />
-          Naya ghar banao
+          {t.welcome.createTitle}
         </h2>
         <form action={createAction} className="flex flex-col gap-3">
           <input type="hidden" name="display_name" value={displayName} />
           <Label htmlFor="space_name" className="text-base">
-            Ghar ka naam
+            {t.welcome.homeName}
           </Label>
           <Input
             id="space_name"
             name="name"
             required
             maxLength={60}
-            placeholder="Jaise: Salam Family"
+            placeholder={t.welcome.homePlaceholder}
             value={spaceName}
             onChange={(e) => setSpaceName(e.target.value)}
             className="h-12 text-base"
           />
           <Button type="submit" disabled={busy} className="h-12 w-full rounded-xl text-base">
-            {creating ? "Bana rahe hain…" : "Ghar banao"}
+            {creating ? t.welcome.creating : t.welcome.create}
           </Button>
         </form>
       </section>
@@ -82,12 +84,12 @@ export function WelcomeForms({ defaultName }: { defaultName: string }) {
       <section className="flex flex-col gap-3 rounded-2xl border p-4">
         <h2 className="flex items-center gap-2 text-lg font-semibold">
           <KeyRound className="size-5 text-primary" aria-hidden />
-          Invite code daalo
+          {t.welcome.joinTitle}
         </h2>
         <form action={joinAction} className="flex flex-col gap-3">
           <input type="hidden" name="display_name" value={displayName} />
           <Label htmlFor="invite_code" className="text-base">
-            6 letter ka code (ghar wale se lo)
+            {t.welcome.codeLabel}
           </Label>
           <Input
             id="invite_code"
@@ -109,7 +111,7 @@ export function WelcomeForms({ defaultName }: { defaultName: string }) {
             disabled={busy}
             className="h-12 w-full rounded-xl text-base"
           >
-            {joining ? "Join kar rahe hain…" : "Ghar join karo"}
+            {joining ? t.welcome.joining : t.welcome.join}
           </Button>
         </form>
       </section>

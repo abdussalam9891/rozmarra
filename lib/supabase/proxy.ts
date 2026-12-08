@@ -2,10 +2,26 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "@/lib/database.types";
 import { getPublicEnv, hasSupabaseEnv } from "@/lib/env";
+import { LANG_COOKIE } from "@/lib/prefs";
 
 /** Paths reachable while signed out. */
 function isPublicPath(pathname: string): boolean {
-  return pathname === "/login" || pathname.startsWith("/auth/");
+  return pathname === "/login" || pathname === "/start" || pathname.startsWith("/auth/");
+}
+
+/**
+ * First visit on this phone (no language chosen yet): a full page load goes to
+ * /start to pick language and colour. Only real page loads, never server
+ * actions, data fetches or the CSV download, so background work (offline
+ * sync) is never redirected.
+ */
+function needsStart(request: NextRequest): boolean {
+  if (request.cookies.has(LANG_COOKIE)) return false;
+  if (request.method !== "GET") return false;
+  if (request.headers.get("sec-fetch-mode") !== "navigate") return false;
+  if (request.headers.has("rsc") || request.headers.has("next-action")) return false;
+  const { pathname } = request.nextUrl;
+  return pathname !== "/start" && pathname !== "/export" && !pathname.startsWith("/auth/");
 }
 
 /**
@@ -51,6 +67,14 @@ export async function updateSession(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
   const signedIn = Boolean(data?.claims?.sub);
   const { pathname, search } = request.nextUrl;
+
+  if (needsStart(request)) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/start";
+    url.search = "";
+    if (pathname !== "/" && pathname !== "/login") url.searchParams.set("next", pathname + search);
+    return redirectKeepingCookies(url, response);
+  }
 
   if (!signedIn && !isPublicPath(pathname)) {
     const url = request.nextUrl.clone();

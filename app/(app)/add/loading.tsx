@@ -1,10 +1,13 @@
+import { getT } from "@/lib/i18n/server";
+
 /** Skeleton shaped like the Add screen, so nothing jumps when it loads. */
-export default function AddLoading() {
+export default async function AddLoading() {
+  const t = await getT();
   return (
     <main
       className="mx-auto flex w-full max-w-md flex-1 flex-col gap-5 px-4 pt-4"
       aria-busy="true"
-      aria-label="Load ho raha hai"
+      aria-label={t.common.loading}
     >
       <div className="flex flex-col gap-2">
         <div className="h-5 w-40 animate-pulse rounded bg-muted" />

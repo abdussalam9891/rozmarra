@@ -7,6 +7,8 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useT } from "@/components/i18n/i18n-provider";
+import { errText } from "@/lib/i18n";
 import { createClient } from "@/lib/supabase/client";
 import { emailSchema, otpSchema } from "@/lib/validation/spaces";
 import { GoogleIcon } from "./google-icon";
@@ -17,6 +19,7 @@ type Step = "start" | "email" | "code";
 
 export function LoginForm({ next }: { next: string }) {
   const router = useRouter();
+  const t = useT();
   const [step, setStep] = useState<Step>("start");
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
@@ -41,7 +44,7 @@ export function LoginForm({ next }: { next: string }) {
     // On success the browser is already navigating to Google.
     if (error) {
       setBusy(null);
-      toast.error("Google login shuru nahi hua. Internet check karke dobara try karo.");
+      toast.error(t.login.googleFailed);
     }
   }
 
@@ -49,7 +52,7 @@ export function LoginForm({ next }: { next: string }) {
     e?.preventDefault();
     const parsed = emailSchema.safeParse(email);
     if (!parsed.success) {
-      toast.error(parsed.error.issues[0].message);
+      toast.error(errText(t, parsed.error.issues[0].message));
       return;
     }
 
@@ -67,8 +70,8 @@ export function LoginForm({ next }: { next: string }) {
     if (error) {
       toast.error(
         error.status === 429
-          ? "Bahut zyada try ho gaye. Thodi der baad dobara karo."
-          : "Email nahi gaya. Dobara try karo ya Google se login karo.",
+          ? t.login.tooManyTries
+          : t.login.emailFailed,
       );
       return;
     }
@@ -82,7 +85,7 @@ export function LoginForm({ next }: { next: string }) {
     e.preventDefault();
     const parsed = otpSchema.safeParse(code);
     if (!parsed.success) {
-      toast.error(parsed.error.issues[0].message);
+      toast.error(errText(t, parsed.error.issues[0].message));
       return;
     }
 
@@ -95,7 +98,7 @@ export function LoginForm({ next }: { next: string }) {
     });
     if (error) {
       setBusy(null);
-      toast.error("Code galat hai ya expire ho gaya. Dobara check karo.");
+      toast.error(t.login.codeWrong);
       return;
     }
     router.replace(next);
@@ -114,12 +117,12 @@ export function LoginForm({ next }: { next: string }) {
         <span className="flex size-7 items-center justify-center rounded-full bg-white">
           <GoogleIcon className="size-5" />
         </span>
-        {busy === "google" ? "Google khul raha hai…" : "Google se login karo"}
+        {busy === "google" ? t.login.googleOpening : t.login.google}
       </Button>
 
       <div className="flex items-center gap-3 text-sm text-muted-foreground" aria-hidden>
         <span className="h-px flex-1 bg-border" />
-        ya
+        {t.login.or}
         <span className="h-px flex-1 bg-border" />
       </div>
 
@@ -134,14 +137,14 @@ export function LoginForm({ next }: { next: string }) {
           className="h-12 w-full gap-2 rounded-xl text-base"
         >
           <Mail className="size-5" />
-          Email se login karo
+          {t.login.withEmail}
         </Button>
       )}
 
       {step === "email" && (
         <form onSubmit={sendLink} className="flex flex-col gap-3" noValidate>
           <Label htmlFor="email" className="text-base">
-            Aapka email
+            {t.login.yourEmail}
           </Label>
           <Input
             id="email"
@@ -150,7 +153,7 @@ export function LoginForm({ next }: { next: string }) {
             autoComplete="email"
             autoCapitalize="none"
             autoFocus
-            placeholder="naam@gmail.com"
+            placeholder={t.login.emailPlaceholder}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             className="h-12 text-base"
@@ -161,7 +164,7 @@ export function LoginForm({ next }: { next: string }) {
             disabled={busy !== null}
             className="h-12 w-full rounded-xl text-base"
           >
-            {busy === "send" ? "Bhej rahe hain…" : "Login link bhejo"}
+            {busy === "send" ? t.login.sending : t.login.sendLink}
           </Button>
         </form>
       )}
@@ -169,11 +172,13 @@ export function LoginForm({ next }: { next: string }) {
       {step === "code" && (
         <form onSubmit={verifyCode} className="flex flex-col gap-3" noValidate>
           <p className="text-base">
-            <strong className="break-all">{email}</strong> pe email bheja hai. Usme link pe tap
-            karo, <span className="whitespace-nowrap">ya code yahan daalo:</span>
+            {t.login.sentBefore}
+            <strong className="break-all">{email}</strong>
+            {t.login.sentAfter}
+            <span className="whitespace-nowrap">{t.login.sentCodeHint}</span>
           </p>
           <Label htmlFor="otp" className="sr-only">
-            Email wala code
+            {t.login.codeLabel}
           </Label>
           <Input
             id="otp"
@@ -192,7 +197,7 @@ export function LoginForm({ next }: { next: string }) {
             disabled={busy !== null}
             className="h-12 w-full rounded-xl text-base"
           >
-            {busy === "verify" ? "Check kar rahe hain…" : "Login karo"}
+            {busy === "verify" ? t.login.checking : t.login.login}
           </Button>
           <div className="flex items-center justify-between gap-2">
             <Button
@@ -203,7 +208,7 @@ export function LoginForm({ next }: { next: string }) {
                 setStep("email");
               }}
             >
-              Email badlo
+              {t.login.changeEmail}
             </Button>
             <Button
               type="button"
@@ -212,7 +217,7 @@ export function LoginForm({ next }: { next: string }) {
               disabled={cooldown > 0 || busy !== null}
               onClick={() => sendLink()}
             >
-              {cooldown > 0 ? `Dobara bhejo (${cooldown}s)` : "Dobara bhejo"}
+              {cooldown > 0 ? t.login.resendIn(cooldown) : t.login.resend}
             </Button>
           </div>
         </form>

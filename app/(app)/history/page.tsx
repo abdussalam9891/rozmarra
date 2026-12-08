@@ -6,6 +6,7 @@ import { MonthSwitcher } from "@/components/month-switcher";
 import { currentMonthIST, isMonthKey, todayIST } from "@/lib/dates";
 import { historyHref, type HistoryFilters } from "@/lib/history";
 import { getHistory } from "@/lib/history-data";
+import { getT } from "@/lib/i18n/server";
 import { formatINR } from "@/lib/money";
 import { getCurrentContext, getSpaceMembers } from "@/lib/spaces";
 import { spaceIdSchema } from "@/lib/validation/spaces";
@@ -35,7 +36,7 @@ export default async function HistoryPage({ searchParams }: PageProps<"/history"
     category: category && spaceIdSchema.safeParse(category).success ? category : null,
   };
 
-  const feed = await getHistory(ctx.space.id, filters);
+  const [feed, t] = await Promise.all([getHistory(ctx.space.id, filters), getT()]);
   const filtered = filters.member !== null || filters.category !== null;
   const here = historyHref(filters, currentMonth);
 
@@ -59,7 +60,7 @@ export default async function HistoryPage({ searchParams }: PageProps<"/history"
       </div>
 
       <p className="px-4 pt-3 text-sm text-muted-foreground">
-        {filtered ? "Is filter mein" : "Is mahine"}:{" "}
+        {filtered ? t.history.filteredTotal : t.history.monthTotal}:{" "}
         <strong className="text-base text-foreground">{formatINR(feed.month_total_paise)}</strong>
       </p>
 

@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import type { PostgrestError } from "@supabase/supabase-js";
+import { errText, type Dict } from "@/lib/i18n";
+import { getT } from "@/lib/i18n/server";
 import { CURRENT_SPACE_COOKIE, currentSpaceCookieOptions } from "@/lib/spaces";
 import { createClient } from "@/lib/supabase/server";
 import {
@@ -16,21 +18,19 @@ import {
 
 export type ActionState = { error?: string; ok?: boolean };
 
-const GENERIC_ERROR = "Kuch gadbad ho gayi. Internet check karke dobara try karo.";
-
 function field(formData: FormData, name: string): string {
   const v = formData.get(name);
   return typeof v === "string" ? v : "";
 }
 
-/** Turns errors raised by the space RPCs into Hinglish. */
-function rpcError(error: PostgrestError): string {
+/** Turns errors raised by the space RPCs into the user's language. */
+function rpcError(t: Dict, error: PostgrestError): string {
   const msg = error.message ?? "";
-  if (msg.includes("Too many wrong codes")) return "Bahut baar galat code daala. Ek ghante baad try karo.";
-  if (msg.includes("space is full")) return "Is ghar mein 20 log ho chuke hain.";
-  if (msg.includes("at most 5 spaces")) return "Aap 5 se zyada ghar nahi bana sakte.";
-  if (msg.includes("Login required")) return "Dobara login karo.";
-  return GENERIC_ERROR;
+  if (msg.includes("Too many wrong codes")) return t.err.tooManyWrongCodes;
+  if (msg.includes("space is full")) return t.err.spaceFull;
+  if (msg.includes("at most 5 spaces")) return t.err.maxSpaces;
+  if (msg.includes("Login required")) return t.err.loginAgain;
+  return t.err.generic;
 }
 
 async function setCurrentSpace(spaceId: string) {
@@ -41,18 +41,19 @@ export async function createSpaceAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  const t = await getT();
   const name = spaceNameSchema.safeParse(field(formData, "name"));
-  if (!name.success) return { error: name.error.issues[0].message };
+  if (!name.success) return { error: errText(t, name.error.issues[0].message) };
   const displayName = optionalDisplayNameSchema.safeParse(field(formData, "display_name"));
-  if (!displayName.success) return { error: displayName.error.issues[0].message };
+  if (!displayName.success) return { error: errText(t, displayName.error.issues[0].message) };
 
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("create_space", {
     p_name: name.data,
     p_display_name: displayName.data,
   });
-  if (error) return { error: rpcError(error) };
-  if (!data?.id) return { error: GENERIC_ERROR };
+  if (error) return { error: rpcError(t, error) };
+  if (!data?.id) return { error: t.err.generic };
 
   await setCurrentSpace(data.id);
   revalidatePath("/", "layout");
@@ -63,19 +64,20 @@ export async function joinSpaceAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  const t = await getT();
   const code = inviteCodeSchema.safeParse(field(formData, "code"));
-  if (!code.success) return { error: code.error.issues[0].message };
+  if (!code.success) return { error: errText(t, code.error.issues[0].message) };
   const displayName = optionalDisplayNameSchema.safeParse(field(formData, "display_name"));
-  if (!displayName.success) return { error: displayName.error.issues[0].message };
+  if (!displayName.success) return { error: errText(t, displayName.error.issues[0].message) };
 
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("join_space", {
     p_code: code.data,
     p_display_name: displayName.data,
   });
-  if (error) return { error: rpcError(error) };
+  if (error) return { error: rpcError(t, error) };
   // A wrong code returns NULL (so the attempt is counted for rate limiting).
-  if (!data?.id) return { error: "Yeh code nahi mila. Ghar wale se code dobara check karo." };
+  if (!data?.id) return { error: t.err.codeNotFound };
 
   await setCurrentSpace(data.id);
   revalidatePath("/", "layout");
@@ -86,10 +88,11 @@ export async function renameSpaceAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  const t = await getT();
   const spaceId = spaceIdSchema.safeParse(field(formData, "space_id"));
-  if (!spaceId.success) return { error: GENERIC_ERROR };
+  if (!spaceId.success) return { error: t.err.generic };
   const name = spaceNameSchema.safeParse(field(formData, "name"));
-  if (!name.success) return { error: name.error.issues[0].message };
+  if (!name.success) return { error: errText(t, name.error.issues[0].message) };
 
   const supabase = await createClient();
   // RLS only lets owners rename; zero rows back means "not allowed".
@@ -98,8 +101,8 @@ export async function renameSpaceAction(
     .update({ name: name.data })
     .eq("id", spaceId.data)
     .select("id");
-  if (error) return { error: GENERIC_ERROR };
-  if (!data?.length) return { error: "Sirf ghar ka owner naam badal sakta hai." };
+  if (error) return { error: t.err.generic };
+  if (!data?.length) return { error: t.err.onlyOwnerRename };
 
   revalidatePath("/", "layout");
   return { ok: true };
@@ -109,15 +112,16 @@ export async function updateDisplayNameAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  const t = await getT();
   const spaceId = spaceIdSchema.safeParse(field(formData, "space_id"));
-  if (!spaceId.success) return { error: GENERIC_ERROR };
+  if (!spaceId.success) return { error: t.err.generic };
   const name = displayNameSchema.safeParse(field(formData, "display_name"));
-  if (!name.success) return { error: name.error.issues[0].message };
+  if (!name.success) return { error: errText(t, name.error.issues[0].message) };
 
   const supabase = await createClient();
   const { data: claims } = await supabase.auth.getClaims();
   const userId = claims?.claims?.sub;
-  if (!userId) return { error: "Dobara login karo." };
+  if (!userId) return { error: t.err.loginAgain };
 
   // RLS also restricts this to the caller's own membership row.
   const { data, error } = await supabase
@@ -126,7 +130,7 @@ export async function updateDisplayNameAction(
     .eq("space_id", spaceId.data)
     .eq("user_id", userId)
     .select("user_id");
-  if (error || !data?.length) return { error: GENERIC_ERROR };
+  if (error || !data?.length) return { error: t.err.generic };
 
   revalidatePath("/", "layout");
   return { ok: true };

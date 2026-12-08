@@ -3,14 +3,14 @@
 import { revalidatePath } from "next/cache";
 import type { AddItem } from "@/lib/add-data";
 import { isUnit } from "@/lib/bill-draft";
+import { errText } from "@/lib/i18n";
+import { getT } from "@/lib/i18n/server";
 import { getCurrentContext } from "@/lib/spaces";
 import { createClient } from "@/lib/supabase/server";
 import { createItemSchema, saveBillSchema, type SaveBillInput } from "@/lib/validation/bills";
 import { z } from "zod";
 
 type Result<T = undefined> = { ok: true; data: T } | { ok: false; error: string };
-
-const GENERIC_ERROR = "Save nahi hua. Internet check karke dobara try karo.";
 
 /** The space every write goes to: from the user's membership, never from the client. */
 async function currentSpaceId(): Promise<string | null> {
@@ -42,17 +42,20 @@ function isPermanentDbError(code: string | undefined): boolean {
  * and the database checks membership again (RLS) either way.
  */
 export async function saveBillAction(input: SaveBillInput, spaceId?: string): Promise<SaveResult> {
+  const t = await getT();
   const parsed = saveBillSchema().safeParse(input);
-  if (!parsed.success) return { ok: false, code: "invalid", error: parsed.error.issues[0].message };
+  if (!parsed.success) {
+    return { ok: false, code: "invalid", error: errText(t, parsed.error.issues[0].message) };
+  }
   const bill = parsed.data;
 
   const ctx = await getCurrentContext();
-  if (!ctx) return { ok: false, code: "auth", error: "Dobara login karo." };
+  if (!ctx) return { ok: false, code: "auth", error: t.err.loginAgain };
   const targetSpace = spaceId ? ctx.spaces.find((s) => s.id === spaceId)?.id : ctx.space?.id;
   if (!targetSpace) {
     return spaceId
-      ? { ok: false, code: "invalid", error: "Aap ab us ghar ke member nahi ho." }
-      : { ok: false, code: "auth", error: "Dobara login karo." };
+      ? { ok: false, code: "invalid", error: t.err.notMemberAnymore }
+      : { ok: false, code: "auth", error: t.err.loginAgain };
   }
 
   const supabase = await createClient();
@@ -76,8 +79,8 @@ export async function saveBillAction(input: SaveBillInput, spaceId?: string): Pr
   if (error || !data) {
     console.error("save_bill failed", error);
     return isPermanentDbError(error?.code)
-      ? { ok: false, code: "invalid", error: "Yeh entry save nahi ho sakti (category ya item badal gaya)." }
-      : { ok: false, code: "server", error: GENERIC_ERROR };
+      ? { ok: false, code: "invalid", error: t.err.cannotSave }
+      : { ok: false, code: "server", error: t.err.saveGeneric };
   }
 
   revalidatePath("/add");
@@ -118,14 +121,14 @@ async function setBillDeleted(billId: string, deleted: boolean): Promise<boolean
 export async function deleteBillAction(billId: string): Promise<Result> {
   return (await setBillDeleted(billId, true))
     ? { ok: true, data: undefined }
-    : { ok: false, error: "Delete nahi hua. Sirf jisne add kiya ya ghar ka owner delete kar sakta hai." };
+    : { ok: false, error: (await getT()).err.deleteNotAllowed };
 }
 
 /** Undo for "Hata diya". */
 export async function restoreBillAction(billId: string): Promise<Result> {
   return (await setBillDeleted(billId, false))
     ? { ok: true, data: undefined }
-    : { ok: false, error: "Wapas nahi aaya. Dobara try karo." };
+    : { ok: false, error: (await getT()).err.restoreFailed };
 }
 
 /** "＋ Add '<text>'" in the item search: a new item for this space only. */
@@ -133,11 +136,12 @@ export async function createItemAction(input: {
   name: string;
   categoryId: string | null;
 }): Promise<Result<AddItem>> {
+  const t = await getT();
   const parsed = createItemSchema.safeParse(input);
-  if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
+  if (!parsed.success) return { ok: false, error: errText(t, parsed.error.issues[0].message) };
 
   const spaceId = await currentSpaceId();
-  if (!spaceId) return { ok: false, error: "Dobara login karo." };
+  if (!spaceId) return { ok: false, error: t.err.loginAgain };
 
   const supabase = await createClient();
   const columns = "id, name, emoji, image_url, default_unit, category_id";
@@ -161,7 +165,7 @@ export async function createItemAction(input: {
 
   if (error || !data) {
     console.error("create item failed", error);
-    return { ok: false, error: "Item add nahi hua. Dobara try karo." };
+    return { ok: false, error: t.err.itemAddFailed };
   }
 
   revalidatePath("/add");

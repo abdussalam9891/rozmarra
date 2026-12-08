@@ -1,6 +1,7 @@
 "use client";
 
 import { Minus, Plus } from "lucide-react";
+import { useT } from "@/components/i18n/i18n-provider";
 import { Input } from "@/components/ui/input";
 import type { AddItem } from "@/lib/add-data";
 import { UNIT_LABELS, linePrice, type DraftLine } from "@/lib/bill-draft";
@@ -19,6 +20,7 @@ type Props = {
  *           Price ₹[ 35 ]
  */
 export function ItemLine({ item, line, onStep, onPriceChange }: Props) {
+  const t = useT();
   const invalid = linePrice(line).invalid;
   const qtyText = `${line.qty} ${UNIT_LABELS[line.unit]}`;
   const priceId = `price_${item.id}`;
@@ -33,7 +35,7 @@ export function ItemLine({ item, line, onStep, onPriceChange }: Props) {
           <button
             type="button"
             onClick={() => onStep(-1)}
-            aria-label={`${item.name} kam karo`}
+            aria-label={t.add.decrease(item.name)}
             className="flex size-12 items-center justify-center rounded-l-full active:bg-muted"
           >
             <Minus className="size-4" aria-hidden />
@@ -44,7 +46,7 @@ export function ItemLine({ item, line, onStep, onPriceChange }: Props) {
           <button
             type="button"
             onClick={() => onStep(1)}
-            aria-label={`${item.name} badhao`}
+            aria-label={t.add.increase(item.name)}
             className="flex size-12 items-center justify-center rounded-r-full active:bg-muted"
           >
             <Plus className="size-4" aria-hidden />
@@ -54,7 +56,7 @@ export function ItemLine({ item, line, onStep, onPriceChange }: Props) {
 
       <div className="flex items-center gap-2 pl-10">
         <label htmlFor={priceId} className="text-sm text-muted-foreground">
-          Price
+          {t.add.price}
         </label>
         <div className="relative w-28">
           <span
@@ -67,7 +69,7 @@ export function ItemLine({ item, line, onStep, onPriceChange }: Props) {
             id={priceId}
             inputMode="numeric"
             autoComplete="off"
-            placeholder="optional"
+            placeholder={t.add.priceOptional}
             value={line.priceText}
             onChange={(e) => onPriceChange(e.target.value)}
             aria-invalid={invalid || undefined}
@@ -76,7 +78,7 @@ export function ItemLine({ item, line, onStep, onPriceChange }: Props) {
         </div>
         {invalid && (
           <span role="alert" className="text-sm text-destructive">
-            Sahi price likho
+            {t.add.priceInvalid}
           </span>
         )}
       </div>

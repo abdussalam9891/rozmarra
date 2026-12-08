@@ -1,9 +1,13 @@
-/** WhatsApp "share" link with a ready-to-send invite message. */
-export function whatsAppInviteUrl(spaceName: string, code: string, origin: string): string {
-  const text =
-    `Rozmarra pe hamare ghar "${spaceName}" ka kharcha saath mein likhte hain.\n` +
-    `1. Yeh link kholo: ${origin}/login\n` +
-    `2. Login karo\n` +
-    `3. Invite code daalo: ${code}`;
+import { getDict } from "@/lib/i18n";
+import { DEFAULT_LANG, type Lang } from "@/lib/prefs";
+
+/** WhatsApp "share" link with a ready-to-send invite message in the sender's language. */
+export function whatsAppInviteUrl(
+  spaceName: string,
+  code: string,
+  origin: string,
+  lang: Lang = DEFAULT_LANG,
+): string {
+  const text = getDict(lang).invite.whatsapp(spaceName, `${origin}/login`, code);
   return `https://wa.me/?text=${encodeURIComponent(text)}`;
 }

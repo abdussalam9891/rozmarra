@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useT } from "@/components/i18n/i18n-provider";
 import { dayLabel, type ISODate } from "@/lib/dates";
 import { billTitle, firstName, type HistoryBill, type HistoryDay } from "@/lib/history";
 import { formatINR } from "@/lib/money";
@@ -19,6 +20,7 @@ type Props = {
 
 export function HistoryFeedView({ days, today, filtered, clearFiltersHref, backHref }: Props) {
   const [openBill, setOpenBill] = useState<HistoryBill | null>(null);
+  const t = useT();
 
   if (days.length === 0) {
     return (
@@ -28,22 +30,22 @@ export function HistoryFeedView({ days, today, filtered, clearFiltersHref, backH
         </p>
         {filtered ? (
           <>
-            <p className="text-base">Is filter mein kuch nahi mila.</p>
+            <p className="text-base">{t.history.emptyFiltered}</p>
             <Link
               href={clearFiltersHref}
               className="inline-flex h-12 items-center rounded-xl border px-5 text-base"
             >
-              Sab dikhao
+              {t.history.showAll}
             </Link>
           </>
         ) : (
           <>
-            <p className="text-base">Abhi tak kuch nahi — ➕ dabao</p>
+            <p className="text-base">{t.history.empty}</p>
             <Link
               href="/add"
               className="inline-flex h-12 items-center rounded-xl bg-primary px-5 text-base font-medium text-primary-foreground"
             >
-              Kharcha add karo
+              {t.common.addExpense}
             </Link>
           </>
         )}
@@ -61,11 +63,12 @@ export function HistoryFeedView({ days, today, filtered, clearFiltersHref, backH
               className="flex items-baseline justify-between px-4 pb-1 text-sm font-semibold text-muted-foreground"
             >
               <span>
-                {dayLabel(d.day, today)} · {formatINR(d.total_paise)}
+                {dayLabel(d.day, today, { today: t.common.today, yesterday: t.common.yesterday })} ·{" "}
+                {formatINR(d.total_paise)}
               </span>
               {d.price_missing_count > 0 && (
                 <span className="text-xs font-medium text-orange-700">
-                  {d.price_missing_count} price missing
+                  {t.history.priceMissingCount(d.price_missing_count)}
                 </span>
               )}
             </h2>
@@ -91,9 +94,10 @@ export function HistoryFeedView({ days, today, filtered, clearFiltersHref, backH
 }
 
 function BillRow({ bill, onOpen }: { bill: HistoryBill; onOpen: () => void }) {
+  const t = useT();
   const title = billTitle(bill);
   const itemised = bill.items.length > 0;
-  const who = firstName(bill.added_by_name);
+  const who = firstName(bill.added_by_name, t.common.someone);
 
   return (
     <button

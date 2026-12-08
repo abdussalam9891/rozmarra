@@ -3,6 +3,7 @@ import { BottomNav } from "@/components/app-shell/bottom-nav";
 import { InstallBanner } from "@/components/pwa/install-banner";
 import { OfflineSync } from "@/components/pwa/offline-sync";
 import { SettingsSheet } from "@/components/settings/settings-sheet";
+import { getPrefs } from "@/lib/i18n/server";
 import { getCurrentContext, getSpaceMembers } from "@/lib/spaces";
 
 export default async function AppLayout({ children }: LayoutProps<"/">) {
@@ -11,7 +12,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   const { user, spaces, space } = ctx;
   if (!space) redirect("/welcome");
 
-  const members = await getSpaceMembers(space.id);
+  const [members, { theme }] = await Promise.all([getSpaceMembers(space.id), getPrefs()]);
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -24,6 +25,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
             space={space}
             spaces={spaces}
             members={members}
+            theme={theme}
           />
         </div>
         <OfflineSync />

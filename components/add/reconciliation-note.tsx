@@ -1,4 +1,7 @@
+"use client";
+
 import { AlertTriangle } from "lucide-react";
+import { useT } from "@/components/i18n/i18n-provider";
 import { Button } from "@/components/ui/button";
 import type { Reconciliation } from "@/lib/bill-draft";
 import { formatINR } from "@/lib/money";
@@ -11,6 +14,8 @@ export function ReconciliationNote({
   rec: Reconciliation;
   onUseItemsTotal: () => void;
 }) {
+  const t = useT();
+
   switch (rec.kind) {
     case "none":
     case "unpriced_items":
@@ -20,9 +25,9 @@ export function ReconciliationNote({
       return (
         <p className="rounded-xl bg-orange-50 p-3 text-sm text-orange-800">
           <span className="mr-1.5 rounded-full bg-orange-100 px-2 py-0.5 text-xs font-semibold">
-            Price missing
+            {t.common.priceMissing}
           </span>
-          Bina amount ke save hoga. Baad mein History se amount daal sakte ho.
+          {t.add.priceMissingNote}
         </p>
       );
 
@@ -30,7 +35,7 @@ export function ReconciliationNote({
       return (
         <div className="flex flex-col gap-2 rounded-xl bg-muted p-3">
           <p className="text-sm">
-            Items ka total <strong>{formatINR(rec.itemsTotal)}</strong> · Bill total khali hai
+            {t.add.itemsTotal(formatINR(rec.itemsTotal))} · {t.add.billTotalEmpty}
           </p>
           <Button
             type="button"
@@ -38,7 +43,7 @@ export function ReconciliationNote({
             onClick={onUseItemsTotal}
             className="h-12 rounded-lg bg-background text-base"
           >
-            {formatINR(rec.itemsTotal)} ko bill total banao
+            {t.add.useAsTotal(formatINR(rec.itemsTotal))}
           </Button>
         </div>
       );
@@ -46,18 +51,16 @@ export function ReconciliationNote({
     case "match":
       return (
         <p className="rounded-xl bg-muted p-3 text-sm">
-          Items ka total {formatINR(rec.itemsTotal)} · Bill total {formatINR(rec.billTotal)} ✓
+          {t.add.itemsTotal(formatINR(rec.itemsTotal))} · {t.add.billTotal(formatINR(rec.billTotal))} ✓
         </p>
       );
 
     case "under":
       return (
         <p className="rounded-xl bg-muted p-3 text-sm">
-          Items ka total {formatINR(rec.itemsTotal)} · Bill total {formatINR(rec.billTotal)}
+          {t.add.itemsTotal(formatINR(rec.itemsTotal))} · {t.add.billTotal(formatINR(rec.billTotal))}
           <br />
-          <span className="text-muted-foreground">
-            {formatINR(rec.unaccounted)} ka hisaab items mein nahi hai (chalega)
-          </span>
+          <span className="text-muted-foreground">{t.add.unaccounted(formatINR(rec.unaccounted))}</span>
         </p>
       );
 
@@ -66,9 +69,9 @@ export function ReconciliationNote({
         <p className="flex gap-2 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
           <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
           <span>
-            Items ka total {formatINR(rec.itemsTotal)} · Bill total {formatINR(rec.billTotal)}
+            {t.add.itemsTotal(formatINR(rec.itemsTotal))} · {t.add.billTotal(formatINR(rec.billTotal))}
             <br />
-            Items ka total bill se {formatINR(rec.excess)} zyada hai. Check kar lo.
+            {t.add.excess(formatINR(rec.excess))}
           </span>
         </p>
       );

@@ -97,7 +97,8 @@ const OFFLINE_HTML = `<!doctype html><html lang="en-IN"><head><meta charset="utf
 a{display:inline-block;margin-top:16px;padding:14px 20px;border-radius:12px;background:#15803d;color:#fff;text-decoration:none;font-weight:600}</style>
 </head><body><div><p style="font-size:40px;margin:0">📶</p>
 <p style="font-size:18px">Internet nahi hai.<br>Yeh page abhi offline nahi khulta.</p>
-<a href="/add">Kharcha add karo</a></div></body></html>`;
+<p style="font-size:15px;color:#737373">You're offline. This page isn't available offline yet.</p>
+<a href="/add">Kharcha add karo · Add expense</a></div></body></html>`;
 
 async function networkFirstPage(request, key) {
   try {
@@ -133,6 +134,7 @@ self.addEventListener("fetch", (event) => {
   // when they fail offline, Next falls back to a full load, which lands here.
   if (request.mode === "navigate") {
     if (url.pathname.startsWith("/auth/") || url.pathname === "/login") return;
+    if (url.pathname === "/export") return; // CSV download: always fresh, never cached
     event.respondWith(networkFirstPage(request, pageKey(url)));
   }
 });

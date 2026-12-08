@@ -1,10 +1,13 @@
+import { getT } from "@/lib/i18n/server";
+
 /** Skeleton shaped like the History feed. */
-export default function HistoryLoading() {
+export default async function HistoryLoading() {
+  const t = await getT();
   return (
     <main
       className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 pt-3"
       aria-busy="true"
-      aria-label="Load ho raha hai"
+      aria-label={t.common.loading}
     >
       <div className="mx-auto h-6 w-36 animate-pulse rounded bg-muted" />
       <div className="flex gap-2 px-4">

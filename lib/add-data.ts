@@ -1,4 +1,6 @@
 import { isUnit, lastPriceKey, type Unit } from "@/lib/bill-draft";
+import { displayName } from "@/lib/i18n";
+import { getT } from "@/lib/i18n/server";
 import { toPaise } from "@/lib/money";
 import { createClient } from "@/lib/supabase/server";
 
@@ -29,7 +31,7 @@ export type AddScreenData = {
 
 /** Everything the Add screen needs, in parallel. All queries run under the caller's RLS. */
 export async function getAddScreenData(spaceId: string): Promise<AddScreenData> {
-  const supabase = await createClient();
+  const [supabase, t] = await Promise.all([createClient(), getT()]);
 
   const [cats, items, prices] = await Promise.all([
     supabase.rpc("space_categories", { p_space_id: spaceId }),
@@ -53,13 +55,13 @@ export async function getAddScreenData(spaceId: string): Promise<AddScreenData> 
   return {
     categories: (cats.data ?? []).map((c) => ({
       id: c.id,
-      name: c.name,
+      name: displayName(t, c.name),
       emoji: c.emoji,
       isFixed: c.is_fixed,
     })),
     items: (items.data ?? []).map((i) => ({
       id: i.id,
-      name: i.name,
+      name: displayName(t, i.name),
       emoji: i.emoji,
       imageUrl: i.image_url,
       unit: isUnit(i.default_unit) ? i.default_unit : "pcs",

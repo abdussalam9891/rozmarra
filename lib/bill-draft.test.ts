@@ -129,17 +129,17 @@ describe("validateDraft", () => {
   });
 
   it("needs an amount when there are no items", () => {
-    expect(validateDraft({ amountText: "", categoryId: cat, lines: [] })).toMatch(/Amount daalo/);
+    expect(validateDraft({ amountText: "", categoryId: cat, lines: [] })).toBe("amountMissing");
   });
 
   it("needs a category", () => {
-    expect(validateDraft({ amountText: "70", categoryId: null, lines: [] })).toBe("Category chuno");
+    expect(validateDraft({ amountText: "70", categoryId: null, lines: [] })).toBe("categoryRequired");
   });
 
   it("asks for a total when items have prices but the bill total is empty", () => {
     expect(
       validateDraft({ amountText: "", categoryId: cat, lines: [line({ priceText: "35" })] }),
-    ).toMatch(/Bill total daalo/);
+    ).toBe("useItemsTotal");
   });
 
   it("allows price missing: items, no prices, no total", () => {
@@ -149,7 +149,7 @@ describe("validateDraft", () => {
   it("rejects a bad item price", () => {
     expect(
       validateDraft({ amountText: "70", categoryId: cat, lines: [line({ priceText: "x" })] }),
-    ).toBe("Item ka price sahi likho");
+    ).toBe("itemPriceInvalid");
   });
 
   it("allows items over or under the bill total", () => {

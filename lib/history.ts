@@ -52,10 +52,10 @@ export type HistoryFilters = {
   category: string | null;
 };
 
-/** "Asha Khan" → "Asha". Unknown adder (account deleted) → "Koi". */
-export function firstName(name: string | null | undefined): string {
+/** "Asha Khan" → "Asha". Unknown adder (account deleted) → `fallback` ("Koi" / "Someone"). */
+export function firstName(name: string | null | undefined, fallback = "Koi"): string {
   const first = name?.trim().split(/\s+/)[0];
-  return first || "Koi";
+  return first || fallback;
 }
 
 /**

@@ -99,10 +99,10 @@ export function shortCategoryName(name: string): string {
   return name.split(/\s*[/(]\s*/)[0].trim() || name;
 }
 
-/** "↑18%" / "↓5%" / "same" / null (no comparison possible). */
-export function changeLabel(change: number | null): string | null {
+/** "↑18%" / "↓5%" / `same` (e.g. "utna hi") / null (no comparison possible). */
+export function changeLabel(change: number | null, same = "utna hi"): string | null {
   if (change === null) return null;
-  if (change === 0) return "utna hi";
+  if (change === 0) return same;
   return change > 0 ? `↑${change}%` : `↓${Math.abs(change)}%`;
 }
 
@@ -139,9 +139,4 @@ export function memberBars(members: InsightMember[]): (InsightMember & { widthPc
     ...m,
     widthPct: max > 0 && m.total_paise > 0 ? Math.max(2, Math.round((m.total_paise * 100) / max)) : 0,
   }));
-}
-
-/** "1 baar" / "34 baar". Quantities are not summed for display: one item can be bought in different units. */
-export function timesLabel(times: number): string {
-  return times === 1 ? "1 baar" : `${times} baar`;
 }
