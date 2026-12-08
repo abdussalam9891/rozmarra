@@ -1,0 +1,64 @@
+"use client";
+
+import { useActionState, useState } from "react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import type { ActionState } from "@/lib/actions/spaces";
+
+type Props = {
+  id: string;
+  label: string;
+  /** Form field name the action reads. */
+  name: string;
+  spaceId: string;
+  initialValue: string;
+  maxLength: number;
+  action: (prev: ActionState, formData: FormData) => Promise<ActionState>;
+};
+
+/** One text field + Save, used for "Ghar ka naam" and "Mera naam". */
+export function InlineNameForm({ id, label, name, spaceId, initialValue, maxLength, action }: Props) {
+  const [value, setValue] = useState(initialValue);
+
+  const [, formAction, pending] = useActionState(
+    async (prev: ActionState, formData: FormData) => {
+      const result = await action(prev, formData);
+      if (result?.error) toast.error(result.error);
+      else if (result?.ok) toast.success("Save ho gaya");
+      return result ?? prev;
+    },
+    {},
+  );
+
+  const unchanged = value.trim() === initialValue.trim();
+
+  return (
+    <form action={formAction} className="flex flex-col gap-2">
+      <input type="hidden" name="space_id" value={spaceId} />
+      <Label htmlFor={id} className="text-sm text-muted-foreground">
+        {label}
+      </Label>
+      <div className="flex gap-2">
+        <Input
+          id={id}
+          name={name}
+          required
+          maxLength={maxLength}
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          className="h-12 flex-1 text-base"
+        />
+        <Button
+          type="submit"
+          variant="outline"
+          disabled={pending || unchanged}
+          className="h-12 min-w-20 rounded-lg text-base"
+        >
+          {pending ? "…" : "Save"}
+        </Button>
+      </div>
+    </form>
+  );
+}

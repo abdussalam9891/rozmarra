@@ -1,11 +1,18 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import type { Database } from "@/lib/database.types";
 import { getPublicEnv, hasSupabaseEnv } from "@/lib/env";
+
+/** Paths reachable while signed out. */
+function isPublicPath(pathname: string): boolean {
+  return pathname === "/login" || pathname.startsWith("/auth/");
+}
 
 /**
  * Refreshes the Supabase auth session on every request so users
- * "log in once, stay logged in". Route protection (redirect to /login)
- * is added in Phase 3.
+ * "log in once, stay logged in", and keeps signed-out users on /login.
+ * (The "no space yet → /welcome" check needs a DB query, so it lives in
+ * the (app) layout instead of here.)
  */
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -14,7 +21,7 @@ export async function updateSession(request: NextRequest) {
   if (!hasSupabaseEnv()) return response;
 
   const env = getPublicEnv();
-  const supabase = createServerClient(
+  const supabase = createServerClient<Database>(
     env.NEXT_PUBLIC_SUPABASE_URL,
     env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
     {
@@ -41,7 +48,34 @@ export async function updateSession(request: NextRequest) {
 
   // Do not run code between createServerClient and getClaims():
   // getClaims() validates the JWT and triggers the refresh if needed.
-  await supabase.auth.getClaims();
+  const { data } = await supabase.auth.getClaims();
+  const signedIn = Boolean(data?.claims?.sub);
+  const { pathname, search } = request.nextUrl;
+
+  if (!signedIn && !isPublicPath(pathname)) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/login";
+    url.search = "";
+    if (pathname !== "/") url.searchParams.set("next", pathname + search);
+    return redirectKeepingCookies(url, response);
+  }
+
+  if (signedIn && pathname === "/login") {
+    const url = request.nextUrl.clone();
+    url.pathname = "/";
+    url.search = "";
+    return redirectKeepingCookies(url, response);
+  }
 
   return response;
+}
+
+/** A redirect that carries over any refreshed auth cookies (and cache headers). */
+function redirectKeepingCookies(url: URL, from: NextResponse): NextResponse {
+  const redirect = NextResponse.redirect(url);
+  from.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
+  from.headers.forEach((value, key) => {
+    if (key.toLowerCase() === "cache-control") redirect.headers.set(key, value);
+  });
+  return redirect;
 }

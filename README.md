@@ -2,7 +2,7 @@
 
 A mobile-first PWA for a family to log household expenses and see where money goes.
 
-> Status: Phase 1 (setup). Full Supabase and Vercel instructions come in Phase 8.
+> Status: Phase 3 (auth + spaces). Full Vercel instructions come in Phase 8.
 
 ## Stack
 
@@ -66,6 +66,30 @@ npm run db:new -- <name>   # new migration; never edit one that's already applie
 | `…_read_functions` | `item_last_price` view, `space_categories`, `space_items`, `get_month_insights` |
 
 Tests: `supabase/tests/database/rls.test.sql` has 73 assertions. Users A and B are in separate spaces, and C joins A's space as a member.
+
+## Auth setup (dashboards)
+
+Google is the main login. The email link + 6-digit code is the backup. No env vars are involved: the Google client secret lives only in Supabase.
+
+**Google Cloud Console** (project `Rozmarra`)
+1. Google Auth Platform → Get started: app name `Rozmarra`, audience **External**. Branding: **no logo** (a logo triggers verification). Authorized domains: `<project-ref>.supabase.co` (plus your Vercel domain later).
+2. Data access: only `openid`, `userinfo.email`, `userinfo.profile`.
+3. Audience → **Publish app** (otherwise only listed test users can log in).
+4. Clients → Create client → Web application. JS origins: `http://localhost:3000` (+ Vercel URL). Redirect URI: `https://<project-ref>.supabase.co/auth/v1/callback`. Copy the ID and secret (the secret is shown once).
+
+**Supabase dashboard**
+1. Authentication → Sign In / Providers → **Google**: enable, paste client ID + secret.
+2. Authentication → URL Configuration: Site URL `http://localhost:3000` (production URL at deploy). Redirect URLs: `http://localhost:3000/**`, `https://<your-app>.vercel.app/**`.
+3. Authentication → Emails → Templates → **Magic Link** *and* **Confirm signup**: set the body to
+   ```html
+   <h2>Rozmarra login</h2>
+   <p><a href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=email">Login karo</a></p>
+   <p>Ya app mein yeh code daalo: <strong>{{ .Token }}</strong></p>
+   ```
+   The app sends `RedirectTo` as exactly `<origin>/auth/confirm` (no query string). A token-hash link works in any browser (e.g. inside the Gmail app). The code is for iPhone home-screen apps, which don't share login with Safari.
+4. Email delivery: Supabase's built-in sender only delivers to your Supabase org's team members, a few emails an hour. Until custom SMTP is set up (Authentication → Emails → SMTP Settings), family members should use Google.
+
+**Flow:** `/login` → Google (`/auth/callback`) or email link (`/auth/confirm`) or code → `/` → no space yet → `/welcome` (create a space or join with a code) → `/add`. Settings is a bottom sheet in the header.
 
 ## Rules
 

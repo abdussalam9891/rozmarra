@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import type { Database } from "@/lib/database.types";
 import { getPublicEnv } from "@/lib/env";
 
 /**
@@ -8,10 +9,12 @@ import { getPublicEnv } from "@/lib/env";
  * All queries run as the logged-in user, so RLS applies.
  */
 export async function createClient() {
-  const env = getPublicEnv();
+  // Read cookies first: it marks the route as dynamic (per-user), so Next
+  // never tries to prerender it at build time.
   const cookieStore = await cookies();
+  const env = getPublicEnv();
 
-  return createServerClient(
+  return createServerClient<Database>(
     env.NEXT_PUBLIC_SUPABASE_URL,
     env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
     {
