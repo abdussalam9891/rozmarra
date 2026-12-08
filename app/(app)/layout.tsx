@@ -1,14 +1,12 @@
 import { redirect } from "next/navigation";
 import { BottomNav } from "@/components/app-shell/bottom-nav";
 import { SettingsSheet } from "@/components/settings/settings-sheet";
-import { getMySpaces, getSessionUser, getSpaceMembers, pickCurrentSpace } from "@/lib/spaces";
+import { getCurrentContext, getSpaceMembers } from "@/lib/spaces";
 
 export default async function AppLayout({ children }: LayoutProps<"/">) {
-  const user = await getSessionUser();
-  if (!user) redirect("/login");
-
-  const spaces = await getMySpaces(user.id);
-  const space = await pickCurrentSpace(spaces);
+  const ctx = await getCurrentContext();
+  if (!ctx) redirect("/login");
+  const { user, spaces, space } = ctx;
   if (!space) redirect("/welcome");
 
   const members = await getSpaceMembers(space.id);

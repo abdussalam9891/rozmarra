@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 
@@ -34,7 +35,7 @@ export type SpaceMember = {
 };
 
 /** The logged-in user, from the verified JWT. Null when signed out. */
-export async function getSessionUser(): Promise<SessionUser | null> {
+export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
   const claims = data?.claims;
@@ -50,10 +51,10 @@ export async function getSessionUser(): Promise<SessionUser | null> {
     email: typeof claims.email === "string" ? claims.email : null,
     fullName: name?.trim() ?? null,
   };
-}
+});
 
 /** Every space the user belongs to, oldest membership first. */
-export async function getMySpaces(userId: string): Promise<MySpace[]> {
+export const getMySpaces = cache(async (userId: string): Promise<MySpace[]> => {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("space_members")
@@ -70,7 +71,7 @@ export async function getMySpaces(userId: string): Promise<MySpace[]> {
     role: row.role === "owner" ? "owner" : "member",
     displayName: row.display_name,
   }));
-}
+});
 
 /** The space chosen via cookie if the user is still a member of it, else their first space. */
 export async function pickCurrentSpace(spaces: MySpace[]): Promise<MySpace | null> {
@@ -95,3 +96,16 @@ export async function getSpaceMembers(spaceId: string): Promise<SpaceMember[]> {
     role: m.role === "owner" ? "owner" : "member",
   }));
 }
+
+/**
+ * The signed-in user and the space they're working in, once per request.
+ * `space` is null when the user has no space yet. Membership comes from the
+ * database (RLS), never from anything the client sends.
+ */
+export const getCurrentContext = cache(async () => {
+  const user = await getSessionUser();
+  if (!user) return null;
+  const spaces = await getMySpaces(user.id);
+  const space = await pickCurrentSpace(spaces);
+  return { user, spaces, space };
+});
