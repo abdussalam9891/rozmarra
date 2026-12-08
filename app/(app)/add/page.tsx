@@ -17,7 +17,7 @@ export default async function AddPage() {
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col">
       <h1 className="sr-only">Kharcha add karo</h1>
       {/* key: switching space starts a fresh draft */}
-      <AddBillForm key={ctx.space.id} data={data} />
+      <AddBillForm key={ctx.space.id} data={data} spaceId={ctx.space.id} />
     </main>
   );
 }

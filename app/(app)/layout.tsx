@@ -1,5 +1,7 @@
 import { redirect } from "next/navigation";
 import { BottomNav } from "@/components/app-shell/bottom-nav";
+import { InstallBanner } from "@/components/pwa/install-banner";
+import { OfflineSync } from "@/components/pwa/offline-sync";
 import { SettingsSheet } from "@/components/settings/settings-sheet";
 import { getCurrentContext, getSpaceMembers } from "@/lib/spaces";
 
@@ -24,7 +26,10 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
             members={members}
           />
         </div>
+        <OfflineSync />
       </header>
+
+      <InstallBanner />
 
       <div className="flex flex-1 flex-col pb-[calc(4rem+env(safe-area-inset-bottom))]">
         {children}

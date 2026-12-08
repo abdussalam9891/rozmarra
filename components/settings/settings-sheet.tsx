@@ -20,6 +20,7 @@ import {
 } from "@/lib/actions/spaces";
 import type { MySpace, SpaceMember } from "@/lib/spaces";
 import { cn } from "@/lib/utils";
+import { clearOfflinePages } from "@/components/pwa/clear-offline-data";
 import { InlineNameForm } from "./inline-name-form";
 import { InviteCard } from "./invite-card";
 
@@ -139,7 +140,7 @@ export function SettingsSheet({ userId, email, space, spaces, members }: Props) 
             Naya ghar banao ya doosra code daalo
           </Link>
 
-          <form action={signOutAction}>
+          <form action={signOutAction} onSubmit={() => void clearOfflinePages()}>
             <Button
               type="submit"
               variant="destructive"

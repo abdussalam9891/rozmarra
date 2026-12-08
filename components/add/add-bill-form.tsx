@@ -23,6 +23,9 @@ import {
 } from "@/lib/bill-draft";
 import { todayIST, yesterdayIST } from "@/lib/dates";
 import { formatINR, paiseToInputValue } from "@/lib/money";
+import { queueBill, SAVE_TIMEOUT_MS, undoQueuedBill } from "@/lib/offline/client";
+import { isNetworkError, withTimeout } from "@/lib/offline/queue";
+import type { SaveBillInput } from "@/lib/validation/bills";
 import { BillMetaRow } from "./bill-meta-row";
 import { CategoryChips } from "./category-chips";
 import { ItemsSection } from "./items-section";
@@ -31,13 +34,15 @@ const newId = () => crypto.randomUUID();
 
 type Props = {
   data: AddScreenData;
+  /** The space this screen shows. Saved with the bill so offline entries sync to the right place. */
+  spaceId: string;
   /** Edit mode: the saved bill as a draft. Saving overwrites it (same id). */
   initial?: DraftInitial;
   /** Edit mode: where to go after saving. */
   doneHref?: string;
 };
 
-export function AddBillForm({ data, initial, doneHref = "/history" }: Props) {
+export function AddBillForm({ data, spaceId, initial, doneHref = "/history" }: Props) {
   const isEdit = initial !== undefined;
   const router = useRouter();
   // Draft id: generated up front and kept until a save succeeds, so a retry
@@ -139,6 +144,12 @@ export function AddBillForm({ data, initial, doneHref = "/history" }: Props) {
     amountRef.current?.focus();
   }
 
+  function undoOffline(id: string) {
+    void undoQueuedBill(id)
+      .then((ok) => (ok ? toast("Hata diya") : toast.error("Undo nahi hua. History se delete karo.")))
+      .catch(() => toast.error("Undo nahi hua. Internet aane par History se delete karo."));
+  }
+
   function undo(id: string) {
     void deleteBillAction(id)
       .then((res) => {
@@ -167,23 +178,42 @@ export function AddBillForm({ data, initial, doneHref = "/history" }: Props) {
 
     // Not a transition: a transition would keep "saving" on until the post-save
     // data refresh finishes, blocking a quick second entry.
+    const input: SaveBillInput = {
+      id,
+      spentOn,
+      totalPaise,
+      categoryId: categoryId!,
+      paymentMode,
+      note: noteOpen ? note : null,
+      items: lines.map((l) => ({
+        itemId: l.itemId,
+        qty: l.qty,
+        unit: l.unit,
+        pricePaise: linePrice(l).paise,
+      })),
+    };
+
+    // New bills survive a dead network: they go to the offline queue and sync later.
+    // Edits need the network (the screen came from the server anyway).
+    async function saveOffline() {
+      await queueBill(input, spaceId);
+      toast.success(
+        totalPaise === null
+          ? "Offline save ho gaya · Price missing · net aate hi sync hoga"
+          : `Offline save ho gaya · ${formatINR(totalPaise)} · net aate hi sync hoga`,
+        { action: { label: "Undo", onClick: () => undoOffline(id) }, duration: UNDO_TOAST_MS },
+      );
+      reset();
+    }
+
     setSaving(true);
     void (async () => {
       try {
-        const res = await saveBillAction({
-          id,
-          spentOn,
-          totalPaise,
-          categoryId: categoryId!,
-          paymentMode,
-          note: noteOpen ? note : null,
-          items: lines.map((l) => ({
-            itemId: l.itemId,
-            qty: l.qty,
-            unit: l.unit,
-            pricePaise: linePrice(l).paise,
-          })),
-        });
+        if (!isEdit && !navigator.onLine) {
+          await saveOffline();
+          return;
+        }
+        const res = await withTimeout(saveBillAction(input, spaceId), SAVE_TIMEOUT_MS);
         if (!res.ok) {
           toast.error(res.error);
           return;
@@ -198,10 +228,21 @@ export function AddBillForm({ data, initial, doneHref = "/history" }: Props) {
           { action: { label: "Undo", onClick: () => undo(res.data.id) }, duration: UNDO_TOAST_MS },
         );
         reset();
-      } catch {
-        // Network failure. The draft (and its id) is kept, so tapping Save again is safe.
-        // Phase 7 adds the offline queue.
-        toast.error("Internet nahi hai. Save nahi hua, dobara try karo.");
+      } catch (err) {
+        if (!isEdit && isNetworkError(err, navigator.onLine)) {
+          try {
+            await saveOffline();
+            return;
+          } catch {
+            // Couldn't even store it on the phone: fall through, the draft stays on screen.
+          }
+        }
+        // The draft (and its id) is kept, so tapping Save again is safe.
+        toast.error(
+          isEdit
+            ? "Internet nahi hai. Badlav ke liye net chahiye."
+            : "Save nahi hua. Dobara try karo.",
+        );
       } finally {
         setSaving(false);
       }

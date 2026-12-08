@@ -1,0 +1,138 @@
+/*
+ * Rozmarra service worker (hand-written, no build step).
+ *
+ * Goals: the Add screen opens without network, static assets load fast.
+ *   - /_next/static/*, /icons/*, manifest: cache-first (file names are content-hashed).
+ *   - App pages (/add, /history, /insights): network-first; on success the HTML is
+ *     kept so the page still opens offline. Never cached when the server redirected
+ *     (e.g. to /login), so a signed-out response never replaces a real page.
+ *   - Everything else (server actions, RSC fetches, auth, Supabase): network only.
+ *
+ * Privacy: cached pages contain the family's data. The app deletes the page cache
+ * on logout (see components/pwa/clear-offline-data.ts).
+ *
+ * Bump VERSION to drop all old caches on the next visit.
+ */
+const VERSION = "v1";
+const STATIC_CACHE = `rz-static-${VERSION}`;
+const PAGE_CACHE = `rz-pages-${VERSION}`;
+const APP_PAGES = ["/add", "/history", "/insights"];
+const STATIC_LIMIT = 300;
+
+const PRECACHE = [
+  "/manifest.webmanifest",
+  "/icons/icon-192.png",
+  "/icons/icon-512.png",
+  "/icons/apple-touch-icon.png",
+];
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches
+      .open(STATIC_CACHE)
+      .then((cache) => cache.addAll(PRECACHE))
+      .catch(() => undefined) // never block installing on an icon fetch
+      .then(() => self.skipWaiting()),
+  );
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter((k) => k.startsWith("rz-") && k !== STATIC_CACHE && k !== PAGE_CACHE)
+            .map((k) => caches.delete(k)),
+        ),
+      )
+      .then(() => self.clients.claim()),
+  );
+});
+
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "clear-pages") {
+    event.waitUntil(caches.delete(PAGE_CACHE));
+  }
+});
+
+function isStatic(url) {
+  return (
+    url.pathname.startsWith("/_next/static/") ||
+    url.pathname.startsWith("/icons/") ||
+    url.pathname === "/manifest.webmanifest"
+  );
+}
+
+/** Which cached page answers this navigation when offline. "/" redirects to /add. */
+function pageKey(url) {
+  if (url.pathname === "/") return "/add";
+  return APP_PAGES.find((p) => url.pathname === p) ?? null;
+}
+
+async function trim(cacheName, max) {
+  const cache = await caches.open(cacheName);
+  const keys = await cache.keys();
+  // Oldest first (insertion order); drop the overflow.
+  await Promise.all(keys.slice(0, Math.max(0, keys.length - max)).map((k) => cache.delete(k)));
+}
+
+async function cacheFirst(request) {
+  const cached = await caches.match(request);
+  if (cached) return cached;
+  const response = await fetch(request);
+  if (response.ok && response.type === "basic") {
+    const cache = await caches.open(STATIC_CACHE);
+    await cache.put(request, response.clone());
+    trim(STATIC_CACHE, STATIC_LIMIT);
+  }
+  return response;
+}
+
+const OFFLINE_HTML = `<!doctype html><html lang="en-IN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Offline · Rozmarra</title>
+<style>body{font-family:system-ui,sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0;padding:24px;text-align:center;color:#171717}
+a{display:inline-block;margin-top:16px;padding:14px 20px;border-radius:12px;background:#15803d;color:#fff;text-decoration:none;font-weight:600}</style>
+</head><body><div><p style="font-size:40px;margin:0">📶</p>
+<p style="font-size:18px">Internet nahi hai.<br>Yeh page abhi offline nahi khulta.</p>
+<a href="/add">Kharcha add karo</a></div></body></html>`;
+
+async function networkFirstPage(request, key) {
+  try {
+    const response = await fetch(request);
+    if (key && response.ok && !response.redirected && response.type === "basic") {
+      const cache = await caches.open(PAGE_CACHE);
+      await cache.put(key, response.clone());
+    }
+    return response;
+  } catch {
+    const cache = await caches.open(PAGE_CACHE);
+    const cached = (key && (await cache.match(key))) || (await cache.match("/add"));
+    if (cached) return cached;
+    return new Response(OFFLINE_HTML, {
+      status: 503,
+      headers: { "Content-Type": "text/html; charset=utf-8" },
+    });
+  }
+}
+
+self.addEventListener("fetch", (event) => {
+  const { request } = event;
+  if (request.method !== "GET") return;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+
+  if (isStatic(url)) {
+    event.respondWith(cacheFirst(request));
+    return;
+  }
+
+  // Full page loads only. Client-side navigations (RSC fetches) go to the network;
+  // when they fail offline, Next falls back to a full load, which lands here.
+  if (request.mode === "navigate") {
+    if (url.pathname.startsWith("/auth/") || url.pathname === "/login") return;
+    event.respondWith(networkFirstPage(request, pageKey(url)));
+  }
+});

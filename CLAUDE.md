@@ -1,6 +1,6 @@
 # CLAUDE.md — Rozmarra
 
-Rozmarra ("roz ka hisaab") is a mobile-first PWA for a family to log household spending and see where money goes. First users: my own family (3–5 people on cheap Android phones and iPhones, comfortable with WhatsApp, not with complex apps). The full v1 spec is in `rozmarra-v1-prompt.md` — read it before starting any new phase.
+Rozmarra ("roz ka hisaab") is a mobile-first PWA for a family to log household spending and see where money goes. First users: my own family (3–5 people on cheap Android phones and iPhones, comfortable with WhatsApp, not with complex apps). The full v1 spec is in `prompt.md` — read it before starting any new phase.
 
 ## Stack
 - Next.js (App Router) + TypeScript (strict)
@@ -43,7 +43,7 @@ Rozmarra ("roz ka hisaab") is a mobile-first PWA for a family to log household s
 - Small, focused components. No new dependency without asking me first.
 
 ## Workflow
-- Work phase by phase as listed in `rozmarra-v1-prompt.md`. After each phase: run build, lint and tests; summarise what changed; list any manual steps for me (Supabase dashboard, env vars); then **stop and wait for "go"**.
+- Work phase by phase as listed in `prompt.md`. After each phase: run build, lint and tests; summarise what changed; list any manual steps for me (Supabase dashboard, env vars); then **stop and wait for "go"**.
 - If something in the spec is unclear or seems wrong, ask instead of guessing.
 - When fixing a bug, explain the cause in one or two lines before changing code.
 

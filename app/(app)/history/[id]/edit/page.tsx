@@ -49,7 +49,13 @@ export default async function EditBillPage({
         </Link>
         <h1 className="text-lg font-semibold">Kharcha badlo</h1>
       </div>
-      <AddBillForm key={bill.id} data={data} initial={initial} doneHref={back} />
+      <AddBillForm
+        key={bill.id}
+        data={data}
+        spaceId={ctx.space.id}
+        initial={initial}
+        doneHref={back}
+      />
     </main>
   );
 }

@@ -19,21 +19,46 @@ async function currentSpaceId(): Promise<string | null> {
 }
 
 /**
+ * Why a save failed. The offline sync uses this: `invalid` will never succeed
+ * (drop it), `auth` and `server` might later (keep it queued).
+ */
+export type SaveErrorCode = "invalid" | "auth" | "server";
+
+type SaveResult = { ok: true; data: { id: string } } | { ok: false; code: SaveErrorCode; error: string };
+
+/** Postgres errors that mean "this bill can never be saved as is". */
+function isPermanentDbError(code: string | undefined): boolean {
+  if (!code) return false;
+  // 22xxx bad data, 23xxx constraint (e.g. category from another space), 42501 not allowed.
+  return code.startsWith("22") || code.startsWith("23") || code === "42501";
+}
+
+/**
  * Create (or, on retry with the same id, overwrite) a bill. Idempotent on
  * the client-generated id, so a double tap or a retry can't make duplicates.
+ *
+ * `spaceId`: the space the bill was logged in (offline entries sync later, maybe
+ * after a space switch). It is only accepted if the user is a member of it,
+ * and the database checks membership again (RLS) either way.
  */
-export async function saveBillAction(input: SaveBillInput): Promise<Result<{ id: string }>> {
+export async function saveBillAction(input: SaveBillInput, spaceId?: string): Promise<SaveResult> {
   const parsed = saveBillSchema().safeParse(input);
-  if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
+  if (!parsed.success) return { ok: false, code: "invalid", error: parsed.error.issues[0].message };
   const bill = parsed.data;
 
-  const spaceId = await currentSpaceId();
-  if (!spaceId) return { ok: false, error: "Dobara login karo." };
+  const ctx = await getCurrentContext();
+  if (!ctx) return { ok: false, code: "auth", error: "Dobara login karo." };
+  const targetSpace = spaceId ? ctx.spaces.find((s) => s.id === spaceId)?.id : ctx.space?.id;
+  if (!targetSpace) {
+    return spaceId
+      ? { ok: false, code: "invalid", error: "Aap ab us ghar ke member nahi ho." }
+      : { ok: false, code: "auth", error: "Dobara login karo." };
+  }
 
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("save_bill", {
     p_id: bill.id,
-    p_space_id: spaceId,
+    p_space_id: targetSpace,
     p_spent_on: bill.spentOn,
     // The SQL parameter accepts NULL ("price missing"); the generated type can't say so.
     p_total_paise: bill.totalPaise as number,
@@ -50,7 +75,9 @@ export async function saveBillAction(input: SaveBillInput): Promise<Result<{ id:
 
   if (error || !data) {
     console.error("save_bill failed", error);
-    return { ok: false, error: GENERIC_ERROR };
+    return isPermanentDbError(error?.code)
+      ? { ok: false, code: "invalid", error: "Yeh entry save nahi ho sakti (category ya item badal gaya)." }
+      : { ok: false, code: "server", error: GENERIC_ERROR };
   }
 
   revalidatePath("/add");
