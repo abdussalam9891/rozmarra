@@ -1,33 +1,33 @@
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { monthLabel, shiftMonth, type MonthKey } from "@/lib/dates";
-import { historyHref, type HistoryFilters } from "@/lib/history";
 
-/** ‹ December 2026 ›. No going past the current month. */
+/** ‹ Pichla · December 2026 · Agla ›. No going past the current month. */
 export function MonthSwitcher({
-  filters,
+  month,
   currentMonth,
+  hrefFor,
 }: {
-  filters: HistoryFilters;
+  month: MonthKey;
   currentMonth: MonthKey;
+  hrefFor: (month: MonthKey) => string;
 }) {
-  const prev = shiftMonth(filters.month, -1);
-  const next = shiftMonth(filters.month, 1);
+  const next = shiftMonth(month, 1);
   const hasNext = next <= currentMonth;
   const btn =
     "flex h-12 items-center gap-1 rounded-lg px-2 text-sm text-muted-foreground hover:bg-muted";
 
   return (
     <nav aria-label="Mahina" className="flex items-center justify-between px-2">
-      <Link href={historyHref(filters, currentMonth, { month: prev })} className={btn}>
+      <Link href={hrefFor(shiftMonth(month, -1))} className={btn}>
         <ChevronLeft className="size-5" aria-hidden />
         Pichla
       </Link>
       <p className="text-base font-semibold" aria-live="polite">
-        {monthLabel(filters.month)}
+        {monthLabel(month)}
       </p>
       {hasNext ? (
-        <Link href={historyHref(filters, currentMonth, { month: next })} className={btn}>
+        <Link href={hrefFor(next)} className={btn}>
           Agla
           <ChevronRight className="size-5" aria-hidden />
         </Link>

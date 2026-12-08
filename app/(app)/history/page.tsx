@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { FilterChips } from "@/components/history/filter-chips";
 import { HistoryFeedView } from "@/components/history/history-feed";
-import { MonthSwitcher } from "@/components/history/month-switcher";
+import { MonthSwitcher } from "@/components/month-switcher";
 import { currentMonthIST, isMonthKey, todayIST } from "@/lib/dates";
 import { historyHref, type HistoryFilters } from "@/lib/history";
 import { getHistory } from "@/lib/history-data";
@@ -44,7 +44,11 @@ export default async function HistoryPage({ searchParams }: PageProps<"/history"
       <h1 className="sr-only">History</h1>
 
       <div className="sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-20 flex flex-col gap-2 border-b bg-background/95 pt-2 pb-3 backdrop-blur">
-        <MonthSwitcher filters={filters} currentMonth={currentMonth} />
+        <MonthSwitcher
+          month={filters.month}
+          currentMonth={currentMonth}
+          hrefFor={(m) => historyHref(filters, currentMonth, { month: m })}
+        />
         <FilterChips
           filters={filters}
           currentMonth={currentMonth}
