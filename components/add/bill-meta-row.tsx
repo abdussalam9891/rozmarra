@@ -3,11 +3,16 @@
 import { useRef } from "react";
 import { CalendarDays, NotebookPen } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { PAYMENT_LABELS, PAYMENT_MODES, type PaymentMode } from "@/lib/bill-draft";
-import { dayLabel, todayIST, type ISODate } from "@/lib/dates";
+import {
+  PAYMENT_LABELS,
+  PAYMENT_MODES,
+  type DateChoice,
+  type PaymentMode,
+} from "@/lib/bill-draft";
+import { dayLabel, todayIST } from "@/lib/dates";
 import { Chip } from "./chip";
 
-export type DateChoice = { kind: "today" } | { kind: "yesterday" } | { kind: "date"; value: ISODate };
+export type { DateChoice };
 
 type Props = {
   date: DateChoice;

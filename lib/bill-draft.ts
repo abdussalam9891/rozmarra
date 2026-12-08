@@ -3,7 +3,7 @@
  * pre-fill, and reconciling the items total against the bill total.
  * All money is integer paise.
  */
-import { parseRupeesToPaise } from "@/lib/money";
+import { paiseToInputValue, parseRupeesToPaise } from "@/lib/money";
 
 export const UNITS = ["pcs", "packet", "kg", "g", "l", "ml", "dozen"] as const;
 export type Unit = (typeof UNITS)[number];
@@ -152,4 +152,76 @@ export function validateDraft(draft: {
 
   if (!draft.categoryId) return "Category chuno";
   return null;
+}
+
+export type DateChoice =
+  | { kind: "today" }
+  | { kind: "yesterday" }
+  | { kind: "date"; value: string };
+
+/** Picks the date chip for a stored date: "Aaj", "Kal", or the date itself. */
+export function dateChoiceFor(spentOn: string, today: string, yesterday: string): DateChoice {
+  if (spentOn === today) return { kind: "today" };
+  if (spentOn === yesterday) return { kind: "yesterday" };
+  return { kind: "date", value: spentOn };
+}
+
+export type DraftInitial = {
+  id: string;
+  amountText: string;
+  categoryId: string | null;
+  date: DateChoice;
+  paymentMode: PaymentMode;
+  note: string;
+  lines: DraftLine[];
+};
+
+export type StoredBill = {
+  id: string;
+  spent_on: string;
+  total_paise: number | null;
+  category_id: string;
+  payment_mode: string;
+  note: string | null;
+  items: { item_id: string; qty: number; unit: string; price_paise: number | null }[];
+};
+
+/**
+ * A saved bill as an editable draft. Stored prices count as typed by the user,
+ * so changing a quantity never overwrites what was actually paid.
+ * Duplicate lines for the same item (not created by this app) are merged.
+ */
+export function billToDraft(bill: StoredBill, today: string, yesterday: string): DraftInitial {
+  const lines: DraftLine[] = [];
+  const pricePaise = new Map<string, number | null>();
+
+  for (const it of bill.items) {
+    const unit: Unit = isUnit(it.unit) ? it.unit : "pcs";
+    const existing = lines.find((l) => l.itemId === it.item_id);
+    if (existing) {
+      existing.qty = Math.min(Math.round((existing.qty + Number(it.qty)) * 100) / 100, MAX_QTY);
+      const prev = pricePaise.get(it.item_id) ?? null;
+      const sum = prev === null && it.price_paise === null ? null : (prev ?? 0) + (it.price_paise ?? 0);
+      pricePaise.set(it.item_id, sum);
+      continue;
+    }
+    pricePaise.set(it.item_id, it.price_paise);
+    lines.push({ itemId: it.item_id, unit, qty: Number(it.qty), priceText: "", priceEdited: true });
+  }
+  for (const l of lines) {
+    const p = pricePaise.get(l.itemId);
+    l.priceText = p === null || p === undefined ? "" : paiseToInputValue(p);
+  }
+
+  return {
+    id: bill.id,
+    amountText: bill.total_paise === null ? "" : paiseToInputValue(bill.total_paise),
+    categoryId: bill.category_id,
+    date: dateChoiceFor(bill.spent_on, today, yesterday),
+    paymentMode: (PAYMENT_MODES as readonly string[]).includes(bill.payment_mode)
+      ? (bill.payment_mode as PaymentMode)
+      : "upi",
+    note: bill.note ?? "",
+    lines,
+  };
 }

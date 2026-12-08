@@ -59,29 +59,46 @@ export async function saveBillAction(input: SaveBillInput): Promise<Result<{ id:
   return { ok: true, data: { id: data } };
 }
 
-/** Undo for the "✓ Added" toast: soft-deletes the bill. RLS allows only the adder or the owner. */
-export async function undoAddBillAction(billId: string): Promise<Result> {
+/**
+ * Soft delete (deleted = true) or restore (Undo). RLS lets only the adder or
+ * the space owner do either; zero rows back means "not allowed" or "already done".
+ */
+async function setBillDeleted(billId: string, deleted: boolean): Promise<boolean> {
   const id = z.uuid().safeParse(billId);
-  if (!id.success) return { ok: false, error: GENERIC_ERROR };
+  if (!id.success) return false;
 
   const spaceId = await currentSpaceId();
-  if (!spaceId) return { ok: false, error: "Dobara login karo." };
+  if (!spaceId) return false;
 
   const supabase = await createClient();
-  const { data, error } = await supabase
+  let query = supabase
     .from("bills")
-    .update({ deleted_at: new Date().toISOString() })
+    .update({ deleted_at: deleted ? new Date().toISOString() : null })
     .eq("id", id.data)
-    .eq("space_id", spaceId)
-    .is("deleted_at", null)
-    .select("id");
+    .eq("space_id", spaceId);
+  query = deleted ? query.is("deleted_at", null) : query.not("deleted_at", "is", null);
+  const { data, error } = await query.select("id");
 
-  if (error || !data?.length) return { ok: false, error: "Undo nahi hua. History se delete karo." };
+  if (error || !data?.length) return false;
 
   revalidatePath("/add");
   revalidatePath("/history");
   revalidatePath("/insights");
-  return { ok: true, data: undefined };
+  return true;
+}
+
+/** Delete from History, and Undo for the "✓ Added" toast. */
+export async function deleteBillAction(billId: string): Promise<Result> {
+  return (await setBillDeleted(billId, true))
+    ? { ok: true, data: undefined }
+    : { ok: false, error: "Delete nahi hua. Sirf jisne add kiya ya ghar ka owner delete kar sakta hai." };
+}
+
+/** Undo for "Hata diya". */
+export async function restoreBillAction(billId: string): Promise<Result> {
+  return (await setBillDeleted(billId, false))
+    ? { ok: true, data: undefined }
+    : { ok: false, error: "Wapas nahi aaya. Dobara try karo." };
 }
 
 /** "＋ Add '<text>'" in the item search: a new item for this space only. */

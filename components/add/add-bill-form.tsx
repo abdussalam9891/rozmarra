@@ -1,9 +1,11 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { UNDO_TOAST_MS } from "@/lib/toast";
 import { Button } from "@/components/ui/button";
-import { saveBillAction, undoAddBillAction } from "@/lib/actions/bills";
+import { deleteBillAction, saveBillAction } from "@/lib/actions/bills";
 import type { AddItem, AddScreenData } from "@/lib/add-data";
 import {
   initialQty,
@@ -14,29 +16,41 @@ import {
   reconcile,
   stepQty,
   validateDraft,
+  type DateChoice,
+  type DraftInitial,
   type DraftLine,
   type PaymentMode,
 } from "@/lib/bill-draft";
 import { todayIST, yesterdayIST } from "@/lib/dates";
 import { formatINR, paiseToInputValue } from "@/lib/money";
-import { BillMetaRow, type DateChoice } from "./bill-meta-row";
+import { BillMetaRow } from "./bill-meta-row";
 import { CategoryChips } from "./category-chips";
 import { ItemsSection } from "./items-section";
 
 const newId = () => crypto.randomUUID();
 
-export function AddBillForm({ data }: { data: AddScreenData }) {
+type Props = {
+  data: AddScreenData;
+  /** Edit mode: the saved bill as a draft. Saving overwrites it (same id). */
+  initial?: DraftInitial;
+  /** Edit mode: where to go after saving. */
+  doneHref?: string;
+};
+
+export function AddBillForm({ data, initial, doneHref = "/history" }: Props) {
+  const isEdit = initial !== undefined;
+  const router = useRouter();
   // Draft id: generated up front and kept until a save succeeds, so a retry
   // after a failed request updates the same bill instead of duplicating it.
-  const [billId, setBillId] = useState(newId);
-  const [amountText, setAmountText] = useState("");
-  const [categoryId, setCategoryId] = useState<string | null>(null);
-  const [date, setDate] = useState<DateChoice>({ kind: "today" });
-  const [paymentMode, setPaymentMode] = useState<PaymentMode>("upi");
-  const [note, setNote] = useState("");
-  const [noteOpen, setNoteOpen] = useState(false);
-  const [lines, setLines] = useState<DraftLine[]>([]);
-  const [itemsOpen, setItemsOpen] = useState(false);
+  const [billId, setBillId] = useState(() => initial?.id ?? newId());
+  const [amountText, setAmountText] = useState(initial?.amountText ?? "");
+  const [categoryId, setCategoryId] = useState<string | null>(initial?.categoryId ?? null);
+  const [date, setDate] = useState<DateChoice>(initial?.date ?? { kind: "today" });
+  const [paymentMode, setPaymentMode] = useState<PaymentMode>(initial?.paymentMode ?? "upi");
+  const [note, setNote] = useState(initial?.note ?? "");
+  const [noteOpen, setNoteOpen] = useState(Boolean(initial?.note));
+  const [lines, setLines] = useState<DraftLine[]>(initial?.lines ?? []);
+  const [itemsOpen, setItemsOpen] = useState((initial?.lines.length ?? 0) > 0);
   const [newItems, setNewItems] = useState<AddItem[]>([]);
   const [showErrors, setShowErrors] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -126,7 +140,7 @@ export function AddBillForm({ data }: { data: AddScreenData }) {
   }
 
   function undo(id: string) {
-    void undoAddBillAction(id)
+    void deleteBillAction(id)
       .then((res) => {
         if (res.ok) toast("Hata diya");
         else toast.error(res.error);
@@ -174,9 +188,14 @@ export function AddBillForm({ data }: { data: AddScreenData }) {
           toast.error(res.error);
           return;
         }
+        if (isEdit) {
+          toast.success("Update ho gaya");
+          router.push(doneHref);
+          return;
+        }
         toast.success(
           totalPaise === null ? "✓ Added · Price missing" : `✓ Added · ${formatINR(totalPaise)}`,
-          { action: { label: "Undo", onClick: () => undo(res.data.id) }, duration: 6000 },
+          { action: { label: "Undo", onClick: () => undo(res.data.id) }, duration: UNDO_TOAST_MS },
         );
         reset();
       } catch {
@@ -208,7 +227,7 @@ export function AddBillForm({ data }: { data: AddScreenData }) {
             name="amount"
             inputMode="numeric"
             autoComplete="off"
-            autoFocus
+            autoFocus={!isEdit}
             enterKeyHint="done"
             placeholder="0"
             value={amountText}
@@ -268,7 +287,7 @@ export function AddBillForm({ data }: { data: AddScreenData }) {
       {/* Stays above the bottom tabs so Save is always one tap away. */}
       <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] mt-auto border-t bg-background/95 px-4 py-3 backdrop-blur">
         <Button type="submit" disabled={saving} className="h-14 w-full rounded-xl text-lg font-semibold">
-          {saving ? "Save ho raha hai…" : "Save"}
+          {saving ? "Save ho raha hai…" : isEdit ? "Update karo" : "Save"}
         </Button>
       </div>
     </form>

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  billToDraft,
   initialQty,
   linePrice,
   parseAmount,
@@ -155,5 +156,74 @@ describe("validateDraft", () => {
     const lines = [line({ priceText: "100" })];
     expect(validateDraft({ amountText: "70", categoryId: cat, lines })).toBeNull();
     expect(validateDraft({ amountText: "700", categoryId: cat, lines })).toBeNull();
+  });
+});
+
+describe("billToDraft", () => {
+  const TODAY = "2026-12-08";
+  const YESTERDAY = "2026-12-07";
+  const MILK = "11111111-1111-4111-8111-111111111111";
+  const stored = {
+    id: "33333333-3333-4333-8333-333333333333",
+    spent_on: TODAY,
+    total_paise: 7050,
+    category_id: "22222222-2222-4222-8222-222222222222",
+    payment_mode: "cash",
+    note: "dukaan",
+    items: [{ item_id: MILK, qty: 2, unit: "packet", price_paise: 6600 }],
+  };
+
+  it("turns a stored bill into an editable draft", () => {
+    const d = billToDraft(stored, TODAY, YESTERDAY);
+    expect(d.amountText).toBe("70.50");
+    expect(d.date).toEqual({ kind: "today" });
+    expect(d.paymentMode).toBe("cash");
+    expect(d.note).toBe("dukaan");
+    expect(d.lines).toEqual([
+      { itemId: MILK, unit: "packet", qty: 2, priceText: "66", priceEdited: true },
+    ]);
+  });
+
+  it("maps dates to Kal or a picked date", () => {
+    expect(billToDraft({ ...stored, spent_on: YESTERDAY }, TODAY, YESTERDAY).date).toEqual({
+      kind: "yesterday",
+    });
+    expect(billToDraft({ ...stored, spent_on: "2026-11-30" }, TODAY, YESTERDAY).date).toEqual({
+      kind: "date",
+      value: "2026-11-30",
+    });
+  });
+
+  it("keeps price-missing bills blank", () => {
+    const d = billToDraft(
+      { ...stored, total_paise: null, items: [{ ...stored.items[0], price_paise: null }] },
+      TODAY,
+      YESTERDAY,
+    );
+    expect(d.amountText).toBe("");
+    expect(d.lines[0].priceText).toBe("");
+  });
+
+  it("merges duplicate lines for the same item", () => {
+    const d = billToDraft(
+      {
+        ...stored,
+        items: [
+          { item_id: MILK, qty: 1, unit: "packet", price_paise: 3300 },
+          { item_id: MILK, qty: 1.5, unit: "packet", price_paise: null },
+        ],
+      },
+      TODAY,
+      YESTERDAY,
+    );
+    expect(d.lines).toHaveLength(1);
+    expect(d.lines[0].qty).toBe(2.5);
+    expect(d.lines[0].priceText).toBe("33");
+  });
+
+  it("falls back to UPI for an unknown payment mode", () => {
+    expect(billToDraft({ ...stored, payment_mode: "cheque" }, TODAY, YESTERDAY).paymentMode).toBe(
+      "upi",
+    );
   });
 });

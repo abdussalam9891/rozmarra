@@ -1,0 +1,60 @@
+import { describe, expect, it } from "vitest";
+import { billTitle, firstName, historyHref, type HistoryItem } from "./history";
+
+const item = (name: string): HistoryItem => ({
+  item_id: name,
+  name,
+  emoji: "🛒",
+  image_url: null,
+  qty: 1,
+  unit: "pcs",
+  price_paise: null,
+});
+
+describe("firstName", () => {
+  it("takes the first word", () => {
+    expect(firstName("Asha Khan")).toBe("Asha");
+    expect(firstName("  Ammi ")).toBe("Ammi");
+  });
+  it("falls back for unknown adders", () => {
+    expect(firstName(null)).toBe("Koi");
+    expect(firstName("   ")).toBe("Koi");
+  });
+});
+
+describe("billTitle", () => {
+  it("uses the category when there are no items", () => {
+    expect(billTitle({ category_name: "Doodh & Dairy", items: [] })).toBe("Doodh & Dairy");
+  });
+  it("lists up to two items, then +N", () => {
+    expect(billTitle({ category_name: "x", items: [item("Milk")] })).toBe("Milk");
+    expect(billTitle({ category_name: "x", items: [item("Milk"), item("Bread")] })).toBe(
+      "Milk, Bread",
+    );
+    expect(
+      billTitle({
+        category_name: "x",
+        items: [item("Milk"), item("Bread"), item("Eggs"), item("Butter")],
+      }),
+    ).toBe("Milk, Bread +2");
+  });
+});
+
+describe("historyHref", () => {
+  const base = { month: "2026-12", member: null, category: null };
+
+  it("is bare for the current month with no filters", () => {
+    expect(historyHref(base, "2026-12")).toBe("/history");
+  });
+  it("adds the month only when it isn't the current one", () => {
+    expect(historyHref(base, "2026-12", { month: "2026-11" })).toBe("/history?month=2026-11");
+  });
+  it("keeps filters and lets a patch clear them", () => {
+    const f = { ...base, member: "m1", category: "c1" };
+    expect(historyHref(f, "2026-12")).toBe("/history?member=m1&category=c1");
+    expect(historyHref(f, "2026-12", { member: null, category: null })).toBe("/history");
+    expect(historyHref(f, "2026-12", { month: "2026-11" })).toBe(
+      "/history?month=2026-11&member=m1&category=c1",
+    );
+  });
+});

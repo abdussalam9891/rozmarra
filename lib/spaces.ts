@@ -80,7 +80,7 @@ export async function pickCurrentSpace(spaces: MySpace[]): Promise<MySpace | nul
   return spaces.find((s) => s.id === preferred) ?? spaces[0];
 }
 
-export async function getSpaceMembers(spaceId: string): Promise<SpaceMember[]> {
+export const getSpaceMembers = cache(async (spaceId: string): Promise<SpaceMember[]> => {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("space_members")
@@ -95,7 +95,7 @@ export async function getSpaceMembers(spaceId: string): Promise<SpaceMember[]> {
     displayName: m.display_name,
     role: m.role === "owner" ? "owner" : "member",
   }));
-}
+});
 
 /**
  * The signed-in user and the space they're working in, once per request.

@@ -372,6 +372,15 @@ export type Database = {
           use_count: number
         }[]
       }
+      space_history: {
+        Args: {
+          p_category?: string
+          p_member?: string
+          p_month: string
+          p_space_id: string
+        }
+        Returns: Json
+      }
       space_items: {
         Args: { p_space_id: string }
         Returns: {
