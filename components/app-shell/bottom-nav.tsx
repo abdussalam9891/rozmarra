@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import { ChartPie, History, Plus } from "lucide-react";
 import { useT } from "@/components/i18n/i18n-provider";
@@ -30,17 +30,37 @@ export function BottomNav() {
                 href={href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex h-full flex-col items-center justify-center gap-0.5 text-xs font-medium outline-none focus-visible:bg-muted",
+                  "group flex h-full flex-col items-center justify-center gap-0.5 text-xs font-medium outline-none transition-colors focus-visible:bg-muted active:bg-muted",
                   active ? "text-primary" : "text-muted-foreground",
                 )}
               >
-                <Icon className="size-6" aria-hidden />
-                {t.nav[key]}
+                <TabContent Icon={Icon} label={t.nav[key]} />
               </Link>
             </li>
           );
         })}
       </ul>
     </nav>
+  );
+}
+
+/**
+ * Inside the tab's Link, so it can see the navigation start: the tapped tab
+ * turns primary and its icon pops at once, before the next screen arrives.
+ */
+function TabContent({ Icon, label }: { Icon: (typeof TABS)[number]["Icon"]; label: string }) {
+  const { pending } = useLinkStatus();
+  return (
+    <>
+      <span
+        className={cn(
+          "flex h-8 w-14 items-center justify-center rounded-full transition-all group-active:scale-90",
+          pending && "bg-primary/10 text-primary",
+        )}
+      >
+        <Icon className={cn("size-6", pending && "animate-pulse")} aria-hidden />
+      </span>
+      <span className={cn(pending && "text-primary")}>{label}</span>
+    </>
   );
 }

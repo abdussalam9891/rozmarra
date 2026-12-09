@@ -1,6 +1,7 @@
 "use client";
 
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
+import { cn } from "@/lib/utils";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Settings } from "lucide-react";
 import { useT } from "@/components/i18n/i18n-provider";
@@ -30,10 +31,9 @@ export function SettingsButton() {
     <Link
       href={`/settings?back=${encodeURIComponent(here)}`}
       onClick={markOpenedFromApp}
-      className="inline-flex h-12 items-center gap-1.5 rounded-lg px-3 text-sm font-medium hover:bg-muted"
+      className={gearClass}
     >
-      <Settings className="size-5" aria-hidden />
-      {t.settings.open}
+      <GearContent label={t.settings.open} />
     </Link>
   );
 }
@@ -45,10 +45,23 @@ export function SettingsButtonFallback() {
     <Link
       href="/settings"
       onClick={markOpenedFromApp}
-      className="inline-flex h-12 items-center gap-1.5 rounded-lg px-3 text-sm font-medium hover:bg-muted"
+      className={gearClass}
     >
-      <Settings className="size-5" aria-hidden />
-      {t.settings.open}
+      <GearContent label={t.settings.open} />
     </Link>
+  );
+}
+
+const gearClass =
+  "inline-flex h-12 items-center gap-1.5 rounded-lg px-3 text-sm font-medium transition-all hover:bg-muted active:scale-95 active:bg-muted";
+
+/** The gear spins from the tap until Settings opens, so the tap is felt. */
+function GearContent({ label }: { label: string }) {
+  const { pending } = useLinkStatus();
+  return (
+    <>
+      <Settings className={cn("size-5", pending && "animate-spin text-primary")} aria-hidden />
+      {label}
+    </>
   );
 }
