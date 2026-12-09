@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" xmlns:c2pa="http://c2pa.org/manifest">
-  <rect width="512" height="512" rx="112" fill="#FCF9EE"/>
+
   <g fill="none" stroke="#14532d" stroke-width="46" stroke-linecap="round" stroke-linejoin="round">
     <path d="M178 395 V214"/>
     <path d="M122 236 L256 132 L322 182 C392 232 376 318 290 318 L190 318"/>
