@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
+import { LogoMark } from "@/components/logo-mark";
 import { WelcomeForms } from "@/components/spaces/welcome-forms";
 import { getT } from "@/lib/i18n/server";
 import { getMySpaces, getSessionUser } from "@/lib/spaces";
@@ -18,22 +19,25 @@ export default async function WelcomePage() {
   const firstName = user.fullName?.split(" ")[0];
 
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-5 py-8">
+    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-8 px-5 pt-[calc(1.5rem+env(safe-area-inset-top))] pb-[calc(2rem+env(safe-area-inset-bottom))]">
       {spaces.length > 0 && (
         <Link
           href="/add"
-          className="-ml-2 inline-flex h-12 w-fit items-center gap-2 rounded-lg px-2 text-sm text-muted-foreground hover:bg-muted"
+          className="group -mb-4 inline-flex h-12 w-fit items-center outline-none"
         >
-          <ArrowLeft className="size-5" />
-          {t.common.back}
+          <span className="inline-flex h-10 items-center gap-1.5 rounded-full bg-sunk pr-4 pl-3 text-[13px] font-medium text-ink group-focus-visible:ring-2 group-focus-visible:ring-ring">
+            <ArrowLeft className="size-[18px]" aria-hidden />
+            {t.common.back}
+          </span>
         </Link>
       )}
 
-      <header className="space-y-1">
-        <h1 className="text-2xl font-bold">
+      <header className="rz-enter flex flex-col gap-3">
+        <LogoMark size={48} />
+        <h1 className="font-display text-[40px] leading-[1.05]">
           {t.welcome.hello(firstName)}
         </h1>
-        <p className="text-base text-muted-foreground">
+        <p className="text-[15px] text-ink-2">
           {spaces.length > 0
             ? t.welcome.subtitleMore
             : t.welcome.subtitleFirst}

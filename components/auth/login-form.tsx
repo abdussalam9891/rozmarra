@@ -4,16 +4,23 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Mail } from "lucide-react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useT } from "@/components/i18n/i18n-provider";
+import { cn } from "@/lib/utils";
 import { errText } from "@/lib/i18n";
 import { createClient } from "@/lib/supabase/client";
 import { emailSchema, otpSchema } from "@/lib/validation/spaces";
 import { GoogleIcon } from "./google-icon";
 
 const RESEND_SECONDS = 60;
+
+const inkPill =
+  "flex h-14 w-full items-center justify-center gap-3 rounded-full bg-ink text-[17px] font-semibold text-paper outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:bg-sunk disabled:text-ink-3";
+const textButton =
+  "flex h-12 items-center justify-center gap-2 rounded-full px-3 text-[15px] font-medium text-ink-2 outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:text-ink-3";
+const well =
+  "h-12 rounded-[14px] border-transparent bg-surface px-4 text-base focus-visible:border-transparent";
 
 type Step = "start" | "email" | "code";
 
@@ -108,42 +115,35 @@ export function LoginForm({ next }: { next: string }) {
   return (
     <div className="flex flex-col gap-4">
       {/* Primary: Google */}
-      <Button
+      <button
         type="button"
         onClick={signInWithGoogle}
         disabled={busy !== null}
-        className="h-14 w-full gap-3 rounded-xl text-base"
+        className={inkPill}
       >
         <span className="flex size-7 items-center justify-center rounded-full bg-white">
-          <GoogleIcon className="size-5" />
+          <GoogleIcon className="size-[18px]" />
         </span>
         {busy === "google" ? t.login.googleOpening : t.login.google}
-      </Button>
+      </button>
 
-      <div className="flex items-center gap-3 text-sm text-muted-foreground" aria-hidden>
-        <span className="h-px flex-1 bg-border" />
-        {t.login.or}
-        <span className="h-px flex-1 bg-border" />
-      </div>
-
-      {/* Secondary: email link + code */}
+      {/* Secondary: email link + code, a quiet text button */}
       {step === "start" && (
-        <Button
+        <button
           type="button"
-          variant="outline"
           onClick={() => {
             setStep("email");
           }}
-          className="h-12 w-full gap-2 rounded-xl text-base"
+          className={cn(textButton, "w-full")}
         >
-          <Mail className="size-5" />
+          <Mail className="size-[18px]" aria-hidden />
           {t.login.withEmail}
-        </Button>
+        </button>
       )}
 
       {step === "email" && (
         <form onSubmit={sendLink} className="flex flex-col gap-3" noValidate>
-          <Label htmlFor="email" className="text-base">
+          <Label htmlFor="email" className="text-[13px] font-normal text-ink-2">
             {t.login.yourEmail}
           </Label>
           <Input
@@ -156,24 +156,19 @@ export function LoginForm({ next }: { next: string }) {
             placeholder={t.login.emailPlaceholder}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="h-12 text-base"
+            className={well}
           />
-          <Button
-            type="submit"
-            variant="outline"
-            disabled={busy !== null}
-            className="h-12 w-full rounded-xl text-base"
-          >
+          <button type="submit" disabled={busy !== null} className={cn(inkPill, "h-12 text-[15px]")}>
             {busy === "send" ? t.login.sending : t.login.sendLink}
-          </Button>
+          </button>
         </form>
       )}
 
       {step === "code" && (
         <form onSubmit={verifyCode} className="flex flex-col gap-3" noValidate>
-          <p className="text-base">
+          <p className="text-[15px] text-ink-2">
             {t.login.sentBefore}
-            <strong className="break-all">{email}</strong>
+            <strong className="font-semibold break-all text-ink">{email}</strong>
             {t.login.sentAfter}
             <span className="whitespace-nowrap">{t.login.sentCodeHint}</span>
           </p>
@@ -190,35 +185,29 @@ export function LoginForm({ next }: { next: string }) {
             placeholder="123456"
             value={code}
             onChange={(e) => setCode(e.target.value)}
-            className="h-14 text-center font-mono text-2xl tracking-[0.3em]"
+            className="h-16 rounded-[14px] border-transparent bg-sunk text-center font-mono text-[28px] tracking-[0.3em] focus-visible:border-transparent"
           />
-          <Button
-            type="submit"
-            disabled={busy !== null}
-            className="h-12 w-full rounded-xl text-base"
-          >
+          <button type="submit" disabled={busy !== null} className={inkPill}>
             {busy === "verify" ? t.login.checking : t.login.login}
-          </Button>
+          </button>
           <div className="flex items-center justify-between gap-2">
-            <Button
+            <button
               type="button"
-              variant="ghost"
-              className="h-12 px-3 text-sm"
+              className={cn(textButton, "-ml-3 text-[13px]")}
               onClick={() => {
                 setStep("email");
               }}
             >
               {t.login.changeEmail}
-            </Button>
-            <Button
+            </button>
+            <button
               type="button"
-              variant="ghost"
-              className="h-12 px-3 text-sm"
+              className={cn(textButton, "-mr-3 text-[13px]")}
               disabled={cooldown > 0 || busy !== null}
               onClick={() => sendLink()}
             >
               {cooldown > 0 ? t.login.resendIn(cooldown) : t.login.resend}
-            </Button>
+            </button>
           </div>
         </form>
       )}

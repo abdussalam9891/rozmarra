@@ -46,6 +46,10 @@ export const hinglish = {
 
   login: {
     tagline: "Roz ka hisaab, poore ghar ka.",
+    /** Login headline: two lines, the second in serif italic. */
+    headlineTop: "Roz ka hisaab,",
+    headlineEm: "ab saaf.",
+    subtitle: "Poore ghar ka kharcha, ek jagah.",
     errorGoogle: "Google login poora nahi hua. Dobara try karo.",
     errorLink: "Yeh link expire ho gaya ya pehle use ho chuka hai. Naya link mangao.",
     googleOpening: "Google khul raha hai…",
@@ -80,11 +84,13 @@ export const hinglish = {
     namePlaceholder: "Jaise: Ammi, Abbu, Salam",
     nameHint: "Ghar wale aapko is naam se dekhenge.",
     createTitle: "Naya ghar banao",
+    createHint: "Ghar ke sab log ek jagah likhenge.",
     homeName: "Ghar ka naam",
     homePlaceholder: "Jaise: Salam Family",
     creating: "Bana rahe hain…",
     create: "Ghar banao",
     joinTitle: "Invite code daalo",
+    joinHint: "Ghar mein kisi ne bana liya? Unka code daalo.",
     codeLabel: "6 letter ka code (ghar wale se lo)",
     joining: "Join kar rahe hain…",
     join: "Ghar join karo",

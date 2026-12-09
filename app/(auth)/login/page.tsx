@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { LoginForm } from "@/components/auth/login-form";
+import { LogoMark } from "@/components/logo-mark";
 import { safeNext } from "@/lib/auth/safe-next";
 import { getT } from "@/lib/i18n/server";
 
@@ -12,22 +13,31 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const error = errorKey ? (errorKey === "google" ? t.login.errorGoogle : t.login.errorLink) : null;
 
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-8 px-5 py-10">
-      <header className="space-y-2 text-center">
-        <h1 className="text-3xl font-bold tracking-tight text-primary">Rozmarra</h1>
-        <p className="text-base text-muted-foreground">{t.login.tagline}</p>
+    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-10 px-5 pt-[calc(3.5rem+env(safe-area-inset-top))] pb-[calc(2rem+env(safe-area-inset-bottom))]">
+      <header className="rz-enter flex flex-col gap-6">
+        <LogoMark size={64} label="Rozmarra" />
+        <div className="flex flex-col gap-3">
+          <h1 className="font-display text-[40px] leading-[1.05]">
+            {t.login.headlineTop}
+            <br />
+            <em className="italic">{t.login.headlineEm}</em>
+          </h1>
+          <p className="text-[17px] text-ink-2">{t.login.subtitle}</p>
+        </div>
       </header>
 
-      {error && (
-        <p
-          role="alert"
-          className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
-        >
-          {error}
-        </p>
-      )}
-
-      <LoginForm next={next} />
+      {/* Actions sit low, where the thumb is. */}
+      <div className="rz-enter rz-enter-2 mt-auto flex flex-col gap-4">
+        {error && (
+          <p
+            role="alert"
+            className="rounded-[14px] bg-[color-mix(in_srgb,var(--danger)_8%,transparent)] p-3 text-[13px] text-danger"
+          >
+            {error}
+          </p>
+        )}
+        <LoginForm next={next} />
+      </div>
     </main>
   );
 }

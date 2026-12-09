@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Button } from "@/components/ui/button";
 import { savePrefsAction } from "@/lib/actions/prefs";
 import { getDict } from "@/lib/i18n";
 import type { Lang } from "@/lib/prefs";
@@ -35,25 +34,26 @@ export function StartForm({
   }
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="rz-enter rz-enter-2 flex flex-1 flex-col gap-8">
       <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold">
+        <h2 className="text-[17px] font-semibold">
           {t.start.langHeading}
-          {lang === "hinglish" && <span className="font-normal text-muted-foreground"> · Choose language</span>}
+          {lang === "hinglish" && <span className="font-normal text-ink-2"> · Choose language</span>}
         </h2>
         <LangPicker value={lang} onChange={setLang} label={t.start.langHeading} />
       </section>
 
-      <div className="flex flex-col gap-2">
-        <Button
+      {/* Low on the screen, where the thumb is. */}
+      <div className="mt-auto flex flex-col gap-3">
+        <button
           type="button"
           onClick={go}
           disabled={pending}
-          className="h-14 w-full rounded-xl text-lg font-semibold"
+          className="flex h-14 w-full items-center justify-center rounded-full bg-ink text-[17px] font-semibold text-paper outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:bg-sunk disabled:text-ink-3"
         >
           {t.start.go}
-        </Button>
-        <p className="text-center text-sm text-muted-foreground">{t.start.hint}</p>
+        </button>
+        <p className="text-[13px] text-ink-2">{t.start.hint}</p>
       </div>
     </div>
   );

@@ -44,6 +44,9 @@ export const english: Dict = {
 
   login: {
     tagline: "Daily spending, for the whole family.",
+    headlineTop: "Daily spending,",
+    headlineEm: "made clear.",
+    subtitle: "The whole family's spending, in one place.",
     errorGoogle: "Google login didn't finish. Please try again.",
     errorLink: "This link has expired or was already used. Ask for a new one.",
     googleOpening: "Opening Google…",
@@ -78,11 +81,13 @@ export const english: Dict = {
     namePlaceholder: "e.g. Mom, Dad, Salam",
     nameHint: "Your family will see you by this name.",
     createTitle: "Create a new home",
+    createHint: "Everyone in the family logs to one place.",
     homeName: "Home name",
     homePlaceholder: "e.g. Salam Family",
     creating: "Creating…",
     create: "Create home",
     joinTitle: "Enter invite code",
+    joinHint: "Someone already made one? Use their code.",
     codeLabel: "6-letter code (ask your family)",
     joining: "Joining…",
     join: "Join home",
