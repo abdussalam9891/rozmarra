@@ -253,6 +253,24 @@ export const english: Dict = {
       `You're offline. Entries will be saved on this phone${pending > 0 ? ` (${pending} waiting)` : ""}.`,
   },
 
+  share: {
+    button: "Send summary on WhatsApp",
+    title: (spaceName, month) => `📊 *${spaceName} · ${month}*`,
+    soFar: "(so far)",
+    total: (amount) => `💰 *Total: ${amount}*`,
+    vsPrev: (change, amount) => `Last month was ${amount} (${change})`,
+    entries: (n) => (n === 1 ? "🧾 1 entry logged" : `🧾 ${n} entries logged`),
+    fixed: (amount) => `📌 Fixed (rent, bills, fees): ${amount}`,
+    variable: (amount) => `🛍️ Day-to-day: ${amount}`,
+    byCategory: "*By category:*",
+    more: (n) => `…and ${n} more categories`,
+    topItems: "*Most bought:*",
+    byMember: "*Who logged how much:*",
+    priceMissing: (n) =>
+      `⚠️ ${n === 1 ? "1 entry has" : `${n} entries have`} no price, so ${n === 1 ? "it isn't" : "they aren't"} in the total.`,
+    open: (url) => `See it all on Rozmarra: ${url}`,
+  },
+
   invite: {
     whatsapp: (spaceName, loginUrl, code) =>
       `Let's track our home "${spaceName}" spending together on Rozmarra.\n` +

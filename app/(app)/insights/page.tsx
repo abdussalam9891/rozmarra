@@ -4,6 +4,7 @@ import { Info, TriangleAlert } from "lucide-react";
 import { redirect } from "next/navigation";
 import { ItemVisual } from "@/components/add/item-visual";
 import { BarRow } from "@/components/insights/bar-row";
+import { ShareSummaryButton } from "@/components/insights/share-summary-button";
 import { MonthSwitcher } from "@/components/month-switcher";
 import {
   Avatar,
@@ -21,6 +22,7 @@ import {
 } from "@/lib/insights";
 import { getT } from "@/lib/i18n/server";
 import { getMonthInsights } from "@/lib/insights-data";
+import { monthSummaryText } from "@/lib/insights-share";
 import { formatINR, percentChange } from "@/lib/money";
 import { getCurrentContext } from "@/lib/spaces";
 
@@ -332,6 +334,12 @@ export default async function InsightsPage({
                 </div>
               </div>
             </section>
+
+            {/* 7. Send the month's summary to the family group */}
+            <ShareSummaryButton
+              summary={monthSummaryText(t, data, { spaceName: ctx.space.name, month, isCurrent })}
+              path={`/insights?month=${month}`}
+            />
           </div>
         )}
       </div>

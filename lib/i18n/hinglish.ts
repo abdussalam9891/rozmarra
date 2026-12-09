@@ -256,6 +256,25 @@ export const hinglish = {
       `Offline ho. Entries phone pe save hongi${pending > 0 ? ` (${pending} baaki)` : ""}.`,
   },
 
+  /** Month summary sent to WhatsApp from Insights. *bold* is WhatsApp formatting. */
+  share: {
+    button: "WhatsApp pe hisaab bhejo",
+    title: (spaceName: string, month: string) => `📊 *${spaceName} · ${month}*`,
+    soFar: "(aaj tak)",
+    total: (amount: string) => `💰 *Total: ${amount}*`,
+    vsPrev: (change: string, amount: string) => `Pichle mahine ${amount} tha (${change})`,
+    entries: (n: number): string => (n === 1 ? "🧾 1 entry likhi gayi" : `🧾 ${n} entries likhi gayi`),
+    fixed: (amount: string) => `📌 Fixed (rent, bills, fees): ${amount}`,
+    variable: (amount: string) => `🛍️ Roz ka kharcha: ${amount}`,
+    byCategory: "*Category se:*",
+    more: (n: number) => `…aur ${n} categories`,
+    topItems: "*Sabse zyada liye gaye:*",
+    byMember: "*Kisne kitna likha:*",
+    priceMissing: (n: number): string =>
+      `⚠️ ${n === 1 ? "1 entry" : `${n} entries`} mein price missing hai, ye total mein nahi gine.`,
+    open: (url: string) => `Poora hisaab Rozmarra pe dekho: ${url}`,
+  },
+
   invite: {
     whatsapp: (spaceName: string, loginUrl: string, code: string) =>
       `Rozmarra pe hamare ghar "${spaceName}" ka kharcha saath mein likhte hain.\n` +
