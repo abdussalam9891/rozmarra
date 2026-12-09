@@ -1,0 +1,72 @@
+/**
+ * Launch screen: the logo draws itself, the ₹ coin pops, "Rozmarra" rises in
+ * letter by letter, then the whole screen fades away (about 1.4 s in all).
+ *
+ * Pure CSS (styles in app/globals.css, `.rz-splash`), rendered on the server,
+ * so it is on screen from the first paint, before any JS runs. It starts on the
+ * same cream as the phone's own PWA splash (manifest background_color), so the
+ * hand-over from the OS splash is seamless. Shown once per app session: the
+ * inline script in app/layout.tsx hides it on later reloads, and it is skipped
+ * entirely for "reduce motion". The logo strokes use the theme's primary colour.
+ */
+const WORD = "Rozmarra";
+
+export function Splash({ tagline }: { tagline: string }) {
+  return (
+    <div className="rz-splash" aria-hidden>
+      <div className="rz-splash-inner">
+        <svg viewBox="96 110 304 330" className="rz-splash-logo">
+          <g
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="46"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path className="rz-draw rz-d1" pathLength={1} d="M178 395 V214" />
+            <path
+              className="rz-draw rz-d2"
+              pathLength={1}
+              d="M122 236 L256 132 L322 182 C392 232 376 318 290 318 L190 318"
+            />
+            <path className="rz-draw rz-d3" pathLength={1} d="M268 318 L374 404" />
+          </g>
+          <g className="rz-windows" fill="#F5B82E">
+            <rect x="236" y="188" width="18" height="18" rx="3" />
+            <rect x="258" y="188" width="18" height="18" rx="3" />
+            <rect x="236" y="210" width="18" height="18" rx="3" />
+            <rect x="258" y="210" width="18" height="18" rx="3" />
+          </g>
+          <g className="rz-coin">
+            <circle cx="170" cy="388" r="58" fill="#F5B82E" stroke="var(--rz-splash-bg)" strokeWidth="12" />
+            <g
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="9"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path className="rz-draw rz-d4" pathLength={1} d="M146 362 H194" />
+              <path className="rz-draw rz-d4" pathLength={1} d="M146 380 H194" />
+              <path className="rz-draw rz-d5" pathLength={1} d="M156 362 C192 362 192 400 156 400" />
+              <path className="rz-draw rz-d6" pathLength={1} d="M158 400 L190 424" />
+            </g>
+          </g>
+        </svg>
+
+        <p className="rz-splash-word">
+          {WORD.split("").map((ch, i) => (
+            <span key={i} style={{ animationDelay: `${430 + i * 38}ms` }}>
+              {ch}
+            </span>
+          ))}
+        </p>
+        <p className="rz-splash-tagline">{tagline}</p>
+      </div>
+    </div>
+  );
+}
+
+/** Runs before first paint: show the splash only on the first load of a session. */
+export const SPLASH_ONCE_SCRIPT =
+  "try{var s=sessionStorage;if(s.getItem('rz-splash'))document.documentElement.dataset.splash='off';else s.setItem('rz-splash','1')}catch(e){}";

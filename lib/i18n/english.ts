@@ -253,6 +253,10 @@ export const english: Dict = {
       `You're offline. Entries will be saved on this phone${pending > 0 ? ` (${pending} waiting)` : ""}.`,
   },
 
+  splash: {
+    tagline: "Everyday spending, sorted",
+  },
+
   share: {
     button: "Send summary on WhatsApp",
     title: (spaceName, month) => `📊 *${spaceName} · ${month}*`,

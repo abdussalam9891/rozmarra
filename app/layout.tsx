@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { I18nProvider } from "@/components/i18n/i18n-provider";
 import { ServiceWorkerRegister } from "@/components/pwa/service-worker-register";
+import { Splash, SPLASH_ONCE_SCRIPT } from "@/components/pwa/splash";
 import { Toaster } from "@/components/ui/toaster";
+import { getDict } from "@/lib/i18n";
 import { getPrefs } from "@/lib/i18n/server";
 import { THEME_HEX } from "@/lib/prefs";
 import "./globals.css";
@@ -60,8 +62,14 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       lang="en-IN"
       data-theme={theme}
       className="h-full antialiased"
+      // The splash script below may set data-splash before React hydrates.
+      suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: SPLASH_ONCE_SCRIPT }} />
+      </head>
       <body className="min-h-full flex flex-col">
+        <Splash tagline={getDict(lang).splash.tagline} />
         <I18nProvider lang={lang}>
           {children}
           <Toaster />

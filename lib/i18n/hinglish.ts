@@ -256,6 +256,11 @@ export const hinglish = {
       `Offline ho. Entries phone pe save hongi${pending > 0 ? ` (${pending} baaki)` : ""}.`,
   },
 
+  /** Launch screen, under the "Rozmarra" wordmark. */
+  splash: {
+    tagline: "Roz ka hisaab",
+  },
+
   /** Month summary sent to WhatsApp from Insights. *bold* is WhatsApp formatting. */
   share: {
     button: "WhatsApp pe hisaab bhejo",
