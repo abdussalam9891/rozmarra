@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
+import { CategoryIcon, categoryTone } from "@/components/category-icon";
 import { cn } from "@/lib/utils";
 
 export type SplitRow = {
@@ -43,29 +44,29 @@ export function FixedVariableSplit({
 
   return (
     <>
-      <div className="mt-3 grid grid-cols-2 gap-2">
+      <div className="mt-3 grid grid-cols-2 gap-3">
         {canOpen ? (
           <button
             type="button"
             aria-expanded={open}
             aria-controls="fixed-breakdown"
             onClick={() => setOpen((v) => !v)}
-            className={cn(statClass, open && "bg-muted")}
+            className={cn(statClass, open && "bg-sunk")}
           >
-            <StatBody dotClass="bg-primary" stat={fixed} chevron={open ? "up" : "down"} />
+            <StatBody dotClass="bg-ink" stat={fixed} chevron={open ? "up" : "down"} />
           </button>
         ) : (
           <div className={cn(statClass, "pointer-events-none")}>
-            <StatBody dotClass="bg-primary" stat={fixed} />
+            <StatBody dotClass="bg-ink" stat={fixed} />
           </div>
         )}
         {variableHref ? (
           <a href={variableHref} className={statClass}>
-            <StatBody dotClass="bg-primary/35" stat={variable} chevron="down" />
+            <StatBody dotClass="bg-brand" stat={variable} chevron="down" />
           </a>
         ) : (
           <div className={cn(statClass, "pointer-events-none")}>
-            <StatBody dotClass="bg-primary/35" stat={variable} />
+            <StatBody dotClass="bg-brand" stat={variable} />
           </div>
         )}
       </div>
@@ -74,29 +75,30 @@ export function FixedVariableSplit({
         <ul
           id="fixed-breakdown"
           aria-label={breakdownLabel}
-          className="mt-3 flex flex-col gap-3 rounded-xl bg-muted/60 p-3 animate-in fade-in slide-in-from-top-1 duration-200"
+          className="rz-enter mt-3 flex flex-col gap-3.5 rounded-[14px] bg-sunk/70 p-3"
         >
-          {fixedRows.map((r) => (
+          {fixedRows.map((r, i) => (
             <li key={r.id} className="flex items-center gap-3">
-              <span
-                className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-background text-lg"
-                aria-hidden
-              >
-                {r.emoji}
-              </span>
+              <CategoryIcon emoji={r.emoji} size={36} />
               <div className="flex min-w-0 flex-1 flex-col gap-1.5">
                 <div className="flex items-baseline justify-between gap-2">
-                  <span className="min-w-0 truncate text-sm">{r.name}</span>
-                  <span className="shrink-0 text-sm font-semibold tabular-nums">{r.value}</span>
+                  <span className="min-w-0 truncate text-[13px] font-medium">{r.name}</span>
+                  <span className="shrink-0 text-[13px] tabular-nums">{r.value}</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <div className="h-1.5 flex-1 rounded-full bg-background" aria-hidden>
+                  <div className="h-1.5 flex-1 rounded-full bg-surface" aria-hidden>
                     <div
-                      className="h-full rounded-full bg-primary"
-                      style={{ width: `${Math.max(2, r.sharePct)}%` }}
+                      className="rz-bar h-full rounded-full"
+                      style={
+                        {
+                          width: `${Math.max(2, r.sharePct)}%`,
+                          backgroundColor: categoryTone(r.emoji),
+                          "--i": i,
+                        } as React.CSSProperties
+                      }
                     />
                   </div>
-                  <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{r.note}</span>
+                  <span className="shrink-0 text-xs text-ink-2 tabular-nums">{r.note}</span>
                 </div>
               </div>
             </li>
@@ -108,7 +110,7 @@ export function FixedVariableSplit({
 }
 
 const statClass =
-  "-mx-1 flex min-h-12 flex-col rounded-lg px-1 py-1.5 text-left outline-none transition-colors focus-visible:bg-muted active:bg-muted";
+  "-mx-2 flex min-h-12 flex-col gap-0.5 rounded-[14px] px-2 py-1.5 text-left outline-none transition-colors duration-[var(--dur-state)] focus-visible:ring-2 focus-visible:ring-ring";
 
 function StatBody({
   dotClass,
@@ -121,7 +123,7 @@ function StatBody({
 }) {
   return (
     <>
-      <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
+      <span className="flex items-center gap-1.5 text-[13px] text-ink-2">
         <span className={`size-2 rounded-full ${dotClass}`} aria-hidden />
         {stat.label}
         {chevron && (
@@ -131,8 +133,8 @@ function StatBody({
           />
         )}
       </span>
-      <span className="text-xl font-semibold tabular-nums">{stat.value}</span>
-      <span className="text-xs text-muted-foreground">{stat.hint}</span>
+      <span className="text-[20px] font-medium tabular-nums">{stat.value}</span>
+      <span className="text-xs text-ink-2">{stat.hint}</span>
     </>
   );
 }

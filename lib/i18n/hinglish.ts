@@ -172,6 +172,9 @@ export const hinglish = {
 
   insights: {
     top: (isCurrent: boolean): string => (isCurrent ? "Is mahine sabse zyada" : "Us mahine sabse zyada"),
+    /** Summary sentence: lead + category name (serif italic) + tail. */
+    headlineLead: "Sabse zyada kharcha",
+    headlineTail: (pct: number): string => `pe hua — total ka ${pct}%.`,
     vsLastMonth: (change: string) => `pichle mahine se ${change}`,
     ofTotal: (pct: number) => `total ka ${pct}%`,
     monthTotal: (isCurrent: boolean): string => (isCurrent ? "Is mahine ka total" : "Us mahine ka total"),

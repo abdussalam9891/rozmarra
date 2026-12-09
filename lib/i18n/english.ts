@@ -169,6 +169,8 @@ export const english: Dict = {
 
   insights: {
     top: (isCurrent) => (isCurrent ? "Biggest this month" : "Biggest that month"),
+    headlineLead: "Most went on",
+    headlineTail: (pct) => `— ${pct}% of the total.`,
     vsLastMonth: (change) => `${change} vs last month`,
     ofTotal: (pct) => `${pct}% of total`,
     monthTotal: (isCurrent) => (isCurrent ? "This month's total" : "That month's total"),

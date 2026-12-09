@@ -19,10 +19,10 @@ export function ShareSummaryButton({ summary, path }: { summary: string; path: s
     <button
       type="button"
       onClick={share}
-      // WhatsApp green, darkened so white text stays readable (contrast ≥ 4.5:1), as on the invite card.
-      className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#0a7e45] px-4 text-base font-semibold text-white transition-colors hover:bg-[#086b3a] active:bg-[#086b3a]"
+      // Quiet surface pill: one accent per screen, so WhatsApp green stays on the icon only.
+      className="flex h-14 w-full items-center justify-center gap-2 rounded-full bg-surface px-4 text-[15px] font-semibold text-ink outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <WhatsAppIcon className="size-5" />
+      <WhatsAppIcon className="size-5 text-[#0a7e45]" />
       {t.share.button}
     </button>
   );
