@@ -154,7 +154,7 @@ export const english: Dict = {
     me: "Me",
     emptyFiltered: "Nothing matches this filter.",
     showAll: "Show all",
-    empty: "Nothing yet — tap ➕",
+    empty: "Nothing logged yet.",
     priceMissingCount: (n) => `${n} price missing`,
     when: "When",
     loggedAt: (time) => `added ${time}`,
@@ -200,7 +200,7 @@ export const english: Dict = {
     priceMissing: (n) => (n === 1 ? "1 entry has no price" : `${n} entries have no price`),
     notCounted: "— not counted in the total.",
     addInHistory: "Add amounts in History",
-    emptyCurrent: "Nothing this month yet — tap ➕",
+    emptyCurrent: "Nothing logged this month yet.",
     emptyPast: "Nothing was logged that month.",
   },
 

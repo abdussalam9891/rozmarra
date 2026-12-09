@@ -347,7 +347,7 @@ export function AddBillForm({ data, spaceId, initial, doneHref = "/history" }: P
       </div>
 
       {/* Stays above the floating tab bar so Save is always one tap away. */}
-      <div className="sticky bottom-[var(--tabbar-clear)] mt-auto bg-gradient-to-t from-background from-70% to-transparent px-5 pt-4 pb-3">
+      <div className="rz-save-bar sticky bottom-[var(--tabbar-clear)] mt-auto bg-gradient-to-t from-background from-70% to-transparent px-5 pt-4 pb-3">
         <button
           type="submit"
           disabled={saving}

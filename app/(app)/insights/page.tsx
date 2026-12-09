@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Info, TriangleAlert } from "lucide-react";
 import { redirect } from "next/navigation";
 import { CategoryIcon, categoryTone } from "@/components/category-icon";
+import { EmptyState } from "@/components/empty-state";
 import { BarRow } from "@/components/insights/bar-row";
 import { CountUp } from "@/components/insights/count-up";
 import { FixedVariableSplit } from "@/components/insights/fixed-variable-split";
@@ -82,20 +83,11 @@ export default async function InsightsPage({
       />
 
       {data.bill_count === 0 ? (
-        <div className="flex flex-1 flex-col items-center justify-center gap-4 p-8 text-center">
-          <p className="text-4xl" aria-hidden>
-            📊
-          </p>
-          <p className="text-base">
-            {isCurrent ? t.insights.emptyCurrent : t.insights.emptyPast}
-          </p>
-          <Link
-            href="/add"
-            className="inline-flex h-12 items-center rounded-full bg-ink px-6 text-[15px] font-semibold text-paper"
-          >
-            {t.common.addExpense}
-          </Link>
-        </div>
+        <EmptyState
+          line={isCurrent ? t.insights.emptyCurrent : t.insights.emptyPast}
+          href="/add"
+          action={t.common.addExpense}
+        />
       ) : (
         <div className="flex flex-col gap-8 px-5 pt-6 pb-6">
           {/* 1. Hero: the month's total, how it moved, the one-line story, the split */}

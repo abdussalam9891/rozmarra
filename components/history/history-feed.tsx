@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { CategoryIcon } from "@/components/category-icon";
+import { EmptyState } from "@/components/empty-state";
 import { useT } from "@/components/i18n/i18n-provider";
 import { PAYMENT_LABELS } from "@/lib/bill-draft";
 import { dayLabel, formatTimeIST, toISTDate, type ISODate } from "@/lib/dates";
@@ -34,33 +34,10 @@ export function HistoryFeedView({ days, today, filtered, clearFiltersHref, backH
   }, []);
 
   if (days.length === 0) {
-    return (
-      <div className="flex flex-1 flex-col items-center justify-center gap-4 p-8 text-center">
-        <p className="text-4xl" aria-hidden>
-          🧾
-        </p>
-        {filtered ? (
-          <>
-            <p className="text-base">{t.history.emptyFiltered}</p>
-            <Link
-              href={clearFiltersHref}
-              className="inline-flex h-12 items-center rounded-xl border px-5 text-base"
-            >
-              {t.history.showAll}
-            </Link>
-          </>
-        ) : (
-          <>
-            <p className="text-base">{t.history.empty}</p>
-            <Link
-              href="/add"
-              className="inline-flex h-12 items-center rounded-xl bg-primary px-5 text-base font-medium text-primary-foreground"
-            >
-              {t.common.addExpense}
-            </Link>
-          </>
-        )}
-      </div>
+    return filtered ? (
+      <EmptyState line={t.history.emptyFiltered} href={clearFiltersHref} action={t.history.showAll} quiet />
+    ) : (
+      <EmptyState line={t.history.empty} href="/add" action={t.common.addExpense} />
     );
   }
 

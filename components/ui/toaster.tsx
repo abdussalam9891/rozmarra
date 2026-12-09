@@ -4,42 +4,42 @@ import { CircleAlert, CircleCheck, Info, Loader2, TriangleAlert } from "lucide-r
 import { Toaster as Sonner } from "sonner";
 
 /**
- * App-wide toasts. Top-centre so they never cover the bottom tabs or the
- * Add screen's save button. Light theme only (no dark mode in v1).
+ * App-wide toasts: an ink pill with paper text, floating at the bottom above
+ * the tab bar, with Undo in gold. --toast-bottom (app/globals.css) lifts it
+ * above whatever is fixed at the bottom of the current screen: the tab bar,
+ * and on Add/Edit also the Save button, so a 10s Undo toast never covers
+ * Save and a quick second entry stays one tap away.
  *
- * Unstyled + our own classes, so toasts look like the app's white cards and
- * follow the colour theme (--primary) instead of sonner's fixed green/red.
- * No close button: toasts time out and can be swiped away, and the Undo
- * action gets a full 48px tap target.
+ * Unstyled + our own classes. No close button: toasts time out and can be
+ * swiped away, and the Undo action gets a full 48px tap target.
  */
 export function Toaster() {
   return (
     <Sonner
-      position="top-center"
+      position="bottom-center"
       theme="light"
-      offset={{ top: "calc(env(safe-area-inset-top) + 0.75rem)" }}
-      mobileOffset={{ top: "calc(env(safe-area-inset-top) + 0.75rem)", left: "0.75rem", right: "0.75rem" }}
+      offset={{ bottom: "var(--toast-bottom)" }}
+      mobileOffset={{ bottom: "var(--toast-bottom)", left: "0.75rem", right: "0.75rem" }}
       icons={{
-        success: <CircleCheck className="size-5 text-primary" aria-hidden />,
-        error: <CircleAlert className="size-5 text-destructive" aria-hidden />,
-        warning: <TriangleAlert className="size-5 text-orange-600" aria-hidden />,
-        info: <Info className="size-5 text-muted-foreground" aria-hidden />,
-        loading: <Loader2 className="size-5 animate-spin text-muted-foreground" aria-hidden />,
+        success: <CircleCheck className="size-5 text-gold" aria-hidden />,
+        error: <CircleAlert className="size-5 text-[#f4a99f]" aria-hidden />,
+        warning: <TriangleAlert className="size-5 text-gold" aria-hidden />,
+        info: <Info className="size-5 text-paper/70" aria-hidden />,
+        loading: <Loader2 className="size-5 animate-spin text-paper/70" aria-hidden />,
       }}
       toastOptions={{
         unstyled: true,
         classNames: {
           toast:
-            "flex w-full min-h-14 items-center gap-3 rounded-xl border bg-background px-4 py-1.5 text-base text-foreground shadow-lg",
-          content: "flex min-w-0 flex-1 flex-col gap-0.5 py-2",
+            "flex w-full min-h-[52px] items-center gap-3 rounded-[26px] bg-ink py-1 pr-1.5 pl-4 text-[15px] text-paper shadow-float",
+          content: "flex min-w-0 flex-1 flex-col gap-0.5 py-2.5",
           title: "font-medium leading-snug",
-          description: "text-sm text-muted-foreground",
+          description: "text-[13px] text-paper/70",
           icon: "flex size-5 shrink-0 items-center justify-center",
-          error: "border-destructive/30",
           actionButton:
-            "-mr-2.5 h-12 shrink-0 rounded-lg px-4 text-base font-semibold text-primary transition-colors hover:bg-primary/10 active:bg-primary/15",
+            "h-12 shrink-0 rounded-full px-4 text-[15px] font-semibold text-gold outline-none transition-colors hover:bg-paper/10 focus-visible:ring-2 focus-visible:ring-gold active:bg-paper/15",
           cancelButton:
-            "h-12 shrink-0 rounded-lg px-4 text-base text-muted-foreground active:bg-muted",
+            "h-12 shrink-0 rounded-full px-4 text-[15px] text-paper/70 active:bg-paper/10",
         },
       }}
     />

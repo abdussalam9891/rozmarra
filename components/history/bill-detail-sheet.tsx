@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { UNDO_TOAST_MS } from "@/lib/toast";
 import { ItemVisual } from "@/components/add/item-visual";
 import { useT } from "@/components/i18n/i18n-provider";
-import { Button } from "@/components/ui/button";
+import { CategoryIcon } from "@/components/category-icon";
 import {
   Sheet,
   SheetContent,
@@ -69,50 +69,57 @@ export function BillDetailSheet({ bill, today, backHref, onClose }: Props) {
     <Sheet open={bill !== null} onOpenChange={(open) => !open && onClose()}>
       <SheetContent
         side="bottom"
-        className="mx-auto max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-t-2xl pb-[calc(1.5rem+env(safe-area-inset-bottom))]"
+        className="mx-auto max-h-[90dvh] w-full max-w-md overflow-y-auto pb-[calc(1.5rem+env(safe-area-inset-bottom))]"
       >
         {bill && (
           <>
-            <SheetHeader className="pb-0">
-              <SheetTitle className="flex items-center gap-2 text-2xl tabular-nums">
-                {bill.total_paise === null ? <PriceMissingTag /> : formatINR(bill.total_paise)}
+            <SheetHeader className="gap-2 px-5 pt-4 pb-0">
+              <SheetTitle className="font-display text-[40px] font-normal tabular-nums">
+                {bill.total_paise === null ? (
+                  <PriceMissingTag />
+                ) : (
+                  <>
+                    <span className="rupee">₹</span>
+                    {formatINR(bill.total_paise).replace("₹", "")}
+                  </>
+                )}
               </SheetTitle>
-              <SheetDescription className="flex items-center gap-1.5 text-base text-foreground">
-                <span aria-hidden>{bill.category_emoji}</span>
+              <SheetDescription className="flex items-center gap-2.5 text-[15px] font-medium text-ink">
+                <CategoryIcon emoji={bill.category_emoji} size={32} />
                 {bill.category_name}
               </SheetDescription>
             </SheetHeader>
 
-            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 px-4 text-base">
-              <dt className="text-muted-foreground">{t.history.when}</dt>
+            <dl className="mx-5 grid grid-cols-[auto_1fr] gap-x-4 rounded-[18px] bg-sunk/60 px-4 py-1 text-[15px] [&>dd]:py-2.5 [&>dt]:py-2.5">
+              <dt className="text-ink-2">{t.history.when}</dt>
               <dd>
                 {dayLabel(bill.spent_on, today, { today: t.common.today, yesterday: t.common.yesterday })}
-                <span className="text-muted-foreground">
+                <span className="text-ink-2">
                   {" "}
                   · {t.history.loggedAt(formatTimeIST(bill.created_at))}
                 </span>
               </dd>
-              <dt className="text-muted-foreground">{t.history.by}</dt>
+              <dt className="text-ink-2">{t.history.by}</dt>
               <dd>{firstName(bill.added_by_name, t.common.someone)}</dd>
-              <dt className="text-muted-foreground">{t.history.paidVia}</dt>
+              <dt className="text-ink-2">{t.history.paidVia}</dt>
               <dd>{PAYMENT_LABELS[bill.payment_mode] ?? bill.payment_mode}</dd>
               {bill.note && (
                 <>
-                  <dt className="text-muted-foreground">{t.history.note}</dt>
+                  <dt className="text-ink-2">{t.history.note}</dt>
                   <dd className="break-words">{bill.note}</dd>
                 </>
               )}
             </dl>
 
             {bill.items.length > 0 && (
-              <section className="px-4">
-                <h3 className="pb-1 text-sm text-muted-foreground">{t.history.items}</h3>
-                <ul className="divide-y rounded-xl border">
+              <section className="px-5">
+                <h3 className="eyebrow px-1 pb-2.5">{t.history.items}</h3>
+                <ul className="divide-y divide-line rounded-[18px] bg-sunk/60">
                   {bill.items.map((i, idx) => (
-                    <li key={`${i.item_id}-${idx}`} className="flex items-center gap-2 px-3 py-2">
+                    <li key={`${i.item_id}-${idx}`} className="flex min-h-12 items-center gap-2.5 px-3.5 py-2 text-[15px]">
                       <ItemVisual emoji={i.emoji} imageUrl={i.image_url} className="w-7 text-center text-xl" />
                       <span className="min-w-0 flex-1 truncate">{i.name}</span>
-                      <span className="text-sm text-muted-foreground tabular-nums">
+                      <span className="text-[13px] text-ink-2 tabular-nums">
                         {i.qty} {UNIT_LABELS[i.unit] ?? i.unit}
                       </span>
                       <span className="w-16 text-right tabular-nums">
@@ -122,7 +129,7 @@ export function BillDetailSheet({ bill, today, backHref, onClose }: Props) {
                   ))}
                 </ul>
                 {bill.total_paise !== null && itemsTotal > 0 && itemsTotal !== bill.total_paise && (
-                  <p className="pt-1 text-sm text-muted-foreground">
+                  <p className="px-1 pt-2 text-[13px] text-ink-2 tabular-nums">
                     {t.add.itemsTotal(formatINR(itemsTotal))}
                   </p>
                 )}
@@ -130,27 +137,27 @@ export function BillDetailSheet({ bill, today, backHref, onClose }: Props) {
             )}
 
             {bill.can_edit ? (
-              <div className="grid grid-cols-2 gap-2 px-4 pt-2">
+              <div className="grid grid-cols-2 gap-2 px-5 pt-2">
                 <Link
                   href={`/history/${bill.id}/edit?back=${encodeURIComponent(backHref)}`}
-                  className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border text-base font-medium active:bg-muted"
+                  className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-ink text-[15px] font-semibold text-paper outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
                 >
-                  <Pencil className="size-5" aria-hidden />
+                  <Pencil className="size-[18px]" aria-hidden />
                   {bill.total_paise === null ? t.history.addAmount : t.history.edit}
                 </Link>
-                <Button
+                {/* Destructive: danger text on a faint tint. No "Are you sure?": the toast has Undo. */}
+                <button
                   type="button"
-                  variant="destructive"
                   disabled={deleting}
                   onClick={() => remove(bill)}
-                  className="h-12 gap-2 rounded-xl text-base"
+                  className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[color-mix(in_srgb,var(--danger)_8%,transparent)] text-[15px] font-semibold text-danger outline-none focus-visible:ring-2 focus-visible:ring-danger disabled:text-ink-3"
                 >
-                  <Trash2 className="size-5" aria-hidden />
+                  <Trash2 className="size-[18px]" aria-hidden />
                   {deleting ? t.history.deleting : t.history.delete}
-                </Button>
+                </button>
               </div>
             ) : (
-              <p className="px-4 pt-2 text-sm text-muted-foreground">
+              <p className="px-5 pt-2 text-[13px] text-ink-2">
                 {t.history.onlyOwner(firstName(bill.added_by_name, t.common.someone))}
               </p>
             )}

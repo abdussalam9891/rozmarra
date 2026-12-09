@@ -32,7 +32,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label={t.nav.aria}
-      className="fixed inset-x-3 bottom-[calc(var(--tabbar-gap)+env(safe-area-inset-bottom))] z-30 mx-auto max-w-[calc(28rem-1.5rem)] rounded-full bg-surface/92 shadow-float backdrop-blur-xl"
+      className="rz-tabbar fixed inset-x-3 bottom-[calc(var(--tabbar-gap)+env(safe-area-inset-bottom))] z-30 mx-auto max-w-[calc(28rem-1.5rem)] rounded-full bg-surface/92 shadow-float backdrop-blur-xl"
     >
       <ul className="relative grid h-[var(--tabbar-h)] grid-cols-3 p-1.5">
         {shownIndex >= 0 && (

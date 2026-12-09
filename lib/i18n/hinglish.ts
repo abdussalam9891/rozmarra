@@ -158,7 +158,7 @@ export const hinglish = {
     me: "Main",
     emptyFiltered: "Is filter mein kuch nahi mila.",
     showAll: "Sab dikhao",
-    empty: "Abhi tak kuch nahi — ➕ dabao",
+    empty: "Abhi tak kuch nahi likha.",
     priceMissingCount: (n: number) => `${n} price missing`,
     when: "Kab",
     loggedAt: (time: string) => `likha ${time}`,
@@ -205,7 +205,7 @@ export const hinglish = {
     priceMissing: (n: number) => `${n} entries mein price missing hai`,
     notCounted: "— ye total mein nahi gine.",
     addInHistory: "History mein amount daalo",
-    emptyCurrent: "Is mahine abhi kuch nahi — ➕ dabao",
+    emptyCurrent: "Is mahine abhi kuch nahi likha.",
     emptyPast: "Us mahine kuch nahi likha gaya.",
   },
 
