@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Instrument_Sans, Instrument_Serif } from "next/font/google";
 import { I18nProvider } from "@/components/i18n/i18n-provider";
 import { ServiceWorkerRegister } from "@/components/pwa/service-worker-register";
 import { Splash, SPLASH_ONCE_SCRIPT } from "@/components/pwa/splash";
@@ -7,6 +8,21 @@ import { getDict } from "@/lib/i18n";
 import { getPrefs } from "@/lib/i18n/server";
 import { THEME_HEX } from "@/lib/prefs";
 import "./globals.css";
+
+// Built into Next.js (self-hosted at build time, no runtime request to Google).
+const sans = Instrument_Sans({
+  subsets: ["latin", "latin-ext"],
+  weight: ["400", "500", "600"],
+  display: "swap",
+  variable: "--font-instrument-sans",
+});
+const serif = Instrument_Serif({
+  subsets: ["latin", "latin-ext"],
+  weight: "400",
+  style: ["normal", "italic"],
+  display: "swap",
+  variable: "--font-instrument-serif",
+});
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 const DESCRIPTION = "Roz ka hisaab — ghar ka kharcha, ek jagah.";
@@ -61,7 +77,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en-IN"
       data-theme={theme}
-      className="h-full antialiased"
+      className={`${sans.variable} ${serif.variable} h-full antialiased`}
       // The splash script below may set data-splash before React hydrates.
       suppressHydrationWarning
     >

@@ -29,14 +29,15 @@ export const prefCookieOptions = {
 /**
  * Each theme's main colour, as a hex for the browser's top bar
  * (`<meta name="theme-color">`). The CSS variables live in app/globals.css.
- * All are dark enough for white button text (contrast ≥ 4.5:1).
+ * A theme only changes --brand: paper, ink and gold stay put. Each is the
+ * Tailwind 800 shade, so white text on it passes 4.5:1. Green is the logo forest.
  */
 export const THEME_HEX: Record<Theme, string> = {
-  green: "#15803d",
-  blue: "#1d4ed8",
-  purple: "#7e22ce",
-  pink: "#be185d",
-  orange: "#c2410c",
+  green: "#14532d",
+  blue: "#1e40af",
+  purple: "#6b21a8",
+  pink: "#9d174d",
+  orange: "#9a3412",
 };
 
 export function isLang(value: unknown): value is Lang {

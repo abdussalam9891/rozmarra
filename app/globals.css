@@ -6,7 +6,22 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
-    --font-heading: var(--font-sans);
+  --font-serif: var(--font-serif);
+  /* Sheet titles etc. stay sans: Instrument Serif has no 500/600 weight. */
+  --font-heading: var(--font-sans);
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-sunk: var(--sunk);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-brand: var(--brand);
+  --color-brand-soft: var(--brand-soft);
+  --color-gold: var(--gold);
+  --color-up: var(--up);
+  --color-down: var(--down);
+  --color-danger: var(--danger);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -46,64 +61,112 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.527 0.154 150.069);
-  --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.527 0.154 150.069);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  /* The phone's own UI font: Roboto on Android, San Francisco on iPhone. Loads nothing. */
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  /* ---- Rozmarra tokens (docs/redesign-brief.md §2) ----
+   * Paper, ink and gold never change. A colour theme changes only --brand and
+   * --brand-soft (see [data-theme] below and THEME_HEX in lib/prefs.ts). */
+  --paper: #f7f3ea;
+  --surface: #fffdf8;
+  --sunk: #efe9dc;
+  --line: rgba(20, 32, 26, 0.08);
+  --ink: #14201a;
+  --ink-2: #5c6660;
+  --ink-3: #8d948f;
+  --brand: #14532d;
+  --brand-soft: rgba(20, 83, 45, 0.08);
+  --gold: #f2b33d;
+  --up: #b4532a;
+  --down: #2f7a4d;
+  --danger: #b42318;
+
+  /* Category tints: the full colour on the icon, 12% of it behind. Muted, no neon. */
+  --cat-forest: #2f6b47;
+  --cat-clay: #b4532a;
+  --cat-ochre: #b07d1a;
+  --cat-slate: #4a6587;
+  --cat-plum: #7a4a6e;
+  --cat-teal: #2a7472;
+  --cat-sand: #9c7f57;
+  --cat-rose: #b05a68;
+  --cat-olive: #6b7233;
+  --cat-stone: #7a7368;
+  --cat-ink: #14201a;
+
+  /* Depth: only floating things (tab bar, sheets, toasts) get a shadow. */
+  --shadow-float: 0 10px 30px -12px rgba(20, 32, 26, 0.28);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: linear(0, 0.36 9%, 0.81 20%, 1.03 30%, 1.07 38%, 1.02 52%, 0.99 66%, 1);
+  --dur-press: 120ms;
+  --dur-state: 220ms;
+  --dur-enter: 360ms;
+
+  /* Floating tab bar: 64px tall, 12px off the bottom. Content and sticky
+     footers clear it with --tabbar-clear. */
+  --tabbar-h: 64px;
+  --tabbar-gap: 12px;
+  --tabbar-clear: calc(var(--tabbar-h) + var(--tabbar-gap) + env(safe-area-inset-bottom));
+
+  /* ---- shadcn variables, mapped onto the tokens so components inherit the look ---- */
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: var(--surface);
+  --card-foreground: var(--ink);
+  --popover: var(--surface);
+  --popover-foreground: var(--ink);
+  --primary: var(--brand);
+  --primary-foreground: #ffffff;
+  --secondary: var(--sunk);
+  --secondary-foreground: var(--ink);
+  --muted: var(--sunk);
+  --muted-foreground: var(--ink-2);
+  --accent: var(--sunk);
+  --accent-foreground: var(--ink);
+  --destructive: var(--danger);
+  --border: var(--line);
+  --input: rgba(20, 32, 26, 0.14);
+  --ring: var(--brand);
+  --chart-1: var(--cat-forest);
+  --chart-2: var(--cat-clay);
+  --chart-3: var(--cat-ochre);
+  --chart-4: var(--cat-slate);
+  --chart-5: var(--cat-plum);
+  /* next/font sets --font-instrument-sans / --font-instrument-serif on <html> (app/layout.tsx). */
+  --font-sans: var(--font-instrument-sans), ui-sans-serif, sans-serif;
+  --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
+  --radius: 1rem;
+  --sidebar: var(--surface);
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: var(--brand);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: var(--sunk);
+  --sidebar-accent-foreground: var(--ink);
+  --sidebar-border: var(--line);
+  --sidebar-ring: var(--brand);
 }
 
 /*
- * Colour themes (Settings → Rang / Colour). Green is the default above.
- * Each is the Tailwind 700 shade: dark enough for white text on buttons.
+ * Colour themes (Settings → Rang / Colour). Forest green is the default above.
+ * A theme changes only --brand and --brand-soft. Each is the Tailwind 800
+ * shade: white text on it passes 4.5:1 against --surface.
  * Keep in sync with THEME_HEX in lib/prefs.ts.
  */
 [data-theme="blue"] {
-  --primary: oklch(0.488 0.243 264.376);
-  --ring: oklch(0.488 0.243 264.376);
+  --brand: #1e40af;
+  --brand-soft: rgba(30, 64, 175, 0.08);
 }
 [data-theme="purple"] {
-  --primary: oklch(0.496 0.265 301.924);
-  --ring: oklch(0.496 0.265 301.924);
+  --brand: #6b21a8;
+  --brand-soft: rgba(107, 33, 168, 0.08);
 }
 [data-theme="pink"] {
-  --primary: oklch(0.525 0.223 3.958);
-  --ring: oklch(0.525 0.223 3.958);
+  --brand: #9d174d;
+  --brand-soft: rgba(157, 23, 77, 0.08);
 }
 [data-theme="orange"] {
-  --primary: oklch(0.553 0.195 38.402);
-  --ring: oklch(0.553 0.195 38.402);
+  --brand: #9a3412;
+  --brand-soft: rgba(154, 52, 18, 0.08);
 }
-
 
 @layer base {
   * {
@@ -111,11 +174,96 @@
   }
   body {
     @apply bg-background text-foreground;
+    font-size: 15px;
+    line-height: 1.45;
   }
   html {
     @apply font-sans;
   }
+
+  /* Press: every tappable thing gives a little on touch. Utilities such as
+     active:scale-95 still win over this. */
+  a,
+  button,
+  [role="button"],
+  summary,
+  label:has(input[type="radio"], input[type="checkbox"]) {
+    -webkit-tap-highlight-color: transparent;
+    transition-property: scale, color, background-color, border-color, opacity;
+    transition-duration: var(--dur-press);
+    transition-timing-function: var(--ease-out);
+  }
+  a:active,
+  button:not(:disabled):active,
+  [role="button"]:active,
+  summary:active,
+  label:has(input[type="radio"], input[type="checkbox"]):active {
+    scale: 0.97;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+    a:active,
+    button:active,
+    [role="button"]:active,
+    summary:active,
+    label:active {
+      scale: none;
+    }
+  }
 }
+
+@layer utilities {
+  /* Display face for big amounts, screen titles and totals. */
+  .font-display {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.01em;
+  }
+  /* Section eyebrow: 12px, 600, uppercase, tracked, tertiary ink. */
+  .eyebrow {
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-3);
+  }
+  /* The ₹ before a big amount: small, quiet, top-aligned. */
+  .rupee {
+    font-size: 0.55em;
+    color: var(--ink-3);
+    vertical-align: top;
+    position: relative;
+    top: 0.12em;
+    margin-right: 0.06em;
+  }
+  .shadow-float {
+    box-shadow: var(--shadow-float);
+  }
+  /* Screen enter: fade + rise 8px. Add rz-enter-1..4 for a stagger. */
+  .rz-enter {
+    animation: rz-enter var(--dur-enter) var(--ease-out) both;
+  }
+  .rz-enter-1 { animation-delay: 40ms; }
+  .rz-enter-2 { animation-delay: 80ms; }
+  .rz-enter-3 { animation-delay: 120ms; }
+  .rz-enter-4 { animation-delay: 160ms; }
+}
+
+@keyframes rz-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 /* ---------------------------------------------------------- launch screen ----
  * components/pwa/splash.tsx. Timeline (ms): logo strokes draw 0–560, windows
  * and ₹ coin pop 380–700, letters rise 430–900, tagline 820–1060, whole screen
