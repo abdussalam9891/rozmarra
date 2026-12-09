@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import { redirect } from "next/navigation";
 import { FilterChips } from "@/components/history/filter-chips";
 import { HistoryFeedView } from "@/components/history/history-feed";
@@ -59,10 +61,20 @@ export default async function HistoryPage({ searchParams }: PageProps<"/history"
         />
       </div>
 
-      <p className="px-4 pt-3 text-sm text-muted-foreground">
-        {filtered ? t.history.filteredTotal : t.history.monthTotal}:{" "}
-        <strong className="text-base text-foreground">{formatINR(feed.month_total_paise)}</strong>
-      </p>
+      {/* Tap the total to open that month's breakdown in Insights. */}
+      <Link
+        href={filters.month === currentMonth ? "/insights" : `/insights?month=${filters.month}`}
+        className="mx-2 mt-1 flex min-h-12 items-center justify-between gap-3 rounded-lg px-2 text-sm text-muted-foreground active:bg-muted"
+      >
+        <span>
+          {filtered ? t.history.filteredTotal : t.history.monthTotal}:{" "}
+          <strong className="text-base text-foreground">{formatINR(feed.month_total_paise)}</strong>
+        </span>
+        <span className="flex shrink-0 items-center gap-0.5 font-medium text-primary">
+          {t.history.seeDetails}
+          <ChevronRight className="size-4" aria-hidden />
+        </span>
+      </Link>
 
       <HistoryFeedView
         days={feed.days}

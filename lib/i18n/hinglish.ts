@@ -139,6 +139,7 @@ export const hinglish = {
   history: {
     monthTotal: "Is mahine",
     filteredTotal: "Is filter mein",
+    seeDetails: "Detail dekho",
     filterAria: "Filter",
     all: "Sab",
     me: "Main",

@@ -137,6 +137,7 @@ export const english: Dict = {
   history: {
     monthTotal: "Month total",
     filteredTotal: "Filtered total",
+    seeDetails: "Details",
     filterAria: "Filter",
     all: "All",
     me: "Me",
