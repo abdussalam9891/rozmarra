@@ -21,6 +21,8 @@
   --color-gold: var(--gold);
   --color-up: var(--up);
   --color-down: var(--down);
+  --color-up-ink: var(--up-ink);
+  --color-down-ink: var(--down-ink);
   --color-danger: var(--danger);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -76,6 +78,9 @@
   --gold: #f2b33d;
   --up: #b4532a;
   --down: #2f7a4d;
+  /* Darker shades for small text on tints and --sunk (AA 4.5:1); --up/--down are for marks. */
+  --up-ink: #9c4523;
+  --down-ink: #26663f;
   --danger: #b42318;
 
   /* Category tints: the full colour on the icon, 12% of it behind. Muted, no neon. */
@@ -257,6 +262,43 @@
   .rz-enter-2 { animation-delay: 80ms; }
   .rz-enter-3 { animation-delay: 120ms; }
   .rz-enter-4 { animation-delay: 160ms; }
+}
+
+/* Add screen ------------------------------------------------------------ */
+/* Selected category tile / item badge: a small spring pop. */
+.rz-select {
+  animation: rz-select var(--dur-enter) var(--ease-spring);
+}
+/* Each typed digit of the amount rises in. */
+.rz-digit {
+  animation: rz-digit 160ms var(--ease-out);
+}
+/* The amount's caret: hidden until the input has focus, then blinks. */
+.rz-caret {
+  display: none;
+}
+.rz-amount input:focus ~ * .rz-caret {
+  display: inline-block;
+  animation: rz-blink 1.06s step-end infinite;
+}
+/* Gold coin on the Save button after a save. */
+.rz-coin-pop {
+  animation: rz-coin-pop 420ms var(--ease-spring) both;
+}
+@keyframes rz-select {
+  from { scale: 0.94; }
+  to { scale: 1; }
+}
+@keyframes rz-digit {
+  from { opacity: 0; transform: translateY(30%); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes rz-blink {
+  50% { opacity: 0; }
+}
+@keyframes rz-coin-pop {
+  from { opacity: 0; scale: 0.2; }
+  to { opacity: 1; scale: 1; }
 }
 
 @keyframes rz-enter {

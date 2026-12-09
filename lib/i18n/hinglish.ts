@@ -135,6 +135,10 @@ export const hinglish = {
     editNeedsNet: "Internet nahi hai. Badlav ke liye net chahiye.",
     saveFailed: "Save nahi hua. Dobara try karo.",
     editTitle: "Kharcha badlo",
+    moreCategories: "Aur categories",
+    fewerCategories: "Kam categories",
+    /** Save button, a moment after a successful save. */
+    savedTick: "Ho gaya",
     notFound: "Yeh kharcha nahi mila. Shayad delete ho gaya hai.",
     seeHistory: "History dekho",
   },

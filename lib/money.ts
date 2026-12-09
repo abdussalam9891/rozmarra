@@ -55,6 +55,23 @@ export function parseRupeesToPaise(input: string): number | null {
   return paise;
 }
 
+/**
+ * Indian digit grouping for what is being typed, display only: "124500" →
+ * "1,24,500", "1245.5" → "1,245.5", "1245." → "1,245.". Typed commas and
+ * spaces are regrouped. Anything that isn't digits with an optional decimal
+ * part is returned as typed, so a mistake stays visible.
+ */
+export function groupAmountInput(text: string): string {
+  const cleaned = text.replace(/[,\s]/g, "");
+  const match = /^(\d*)(\.\d*)?$/.exec(cleaned);
+  if (!match) return text;
+  const [, whole = "", rest = ""] = match;
+  if (whole.length <= 3) return whole + rest;
+  const last3 = whole.slice(-3);
+  const head = whole.slice(0, -3).replace(/\B(?=(\d{2})+$)/g, ",");
+  return `${head},${last3}${rest}`;
+}
+
 /** Split paise into rupee/paise strings without floats. */
 function splitPaise(paise: number): { sign: string; rupees: string; frac: string } {
   const abs = Math.abs(paise);

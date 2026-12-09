@@ -23,25 +23,23 @@ export function ReconciliationNote({
 
     case "price_missing":
       return (
-        <p className="rounded-xl bg-orange-50 p-3 text-sm text-orange-800">
-          <span className="mr-1.5 rounded-full bg-orange-100 px-2 py-0.5 text-xs font-semibold">
-            {t.common.priceMissing}
-          </span>
+        <p className="rounded-[14px] bg-sunk p-3 text-[13px] text-ink-2">
+          <span className="mr-1.5 text-xs font-semibold text-up-ink">{t.common.priceMissing}</span>
           {t.add.priceMissingNote}
         </p>
       );
 
     case "use_items_total":
       return (
-        <div className="flex flex-col gap-2 rounded-xl bg-muted p-3">
-          <p className="text-sm">
+        <div className="flex flex-col gap-2 rounded-[14px] bg-sunk p-3">
+          <p className="text-[13px]">
             {t.add.itemsTotal(formatINR(rec.itemsTotal))} · {t.add.billTotalEmpty}
           </p>
           <Button
             type="button"
             variant="outline"
             onClick={onUseItemsTotal}
-            className="h-12 rounded-lg bg-background text-base"
+            className="h-12 rounded-full border-transparent bg-surface text-[15px]"
           >
             {t.add.useAsTotal(formatINR(rec.itemsTotal))}
           </Button>
@@ -50,23 +48,24 @@ export function ReconciliationNote({
 
     case "match":
       return (
-        <p className="rounded-xl bg-muted p-3 text-sm">
-          {t.add.itemsTotal(formatINR(rec.itemsTotal))} · {t.add.billTotal(formatINR(rec.billTotal))} ✓
+        <p className="rounded-[14px] bg-sunk p-3 text-[13px] tabular-nums">
+          {t.add.itemsTotal(formatINR(rec.itemsTotal))} · {t.add.billTotal(formatINR(rec.billTotal))}{" "}
+          <span className="text-down-ink">✓</span>
         </p>
       );
 
     case "under":
       return (
-        <p className="rounded-xl bg-muted p-3 text-sm">
+        <p className="rounded-[14px] bg-sunk p-3 text-[13px] tabular-nums">
           {t.add.itemsTotal(formatINR(rec.itemsTotal))} · {t.add.billTotal(formatINR(rec.billTotal))}
           <br />
-          <span className="text-muted-foreground">{t.add.unaccounted(formatINR(rec.unaccounted))}</span>
+          <span className="text-ink-2">{t.add.unaccounted(formatINR(rec.unaccounted))}</span>
         </p>
       );
 
     case "over":
       return (
-        <p className="flex gap-2 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
+        <p className="flex gap-2 rounded-[14px] bg-[color-mix(in_srgb,var(--up)_10%,transparent)] p-3 text-[13px] text-up-ink">
           <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
           <span>
             {t.add.itemsTotal(formatINR(rec.itemsTotal))} · {t.add.billTotal(formatINR(rec.billTotal))}

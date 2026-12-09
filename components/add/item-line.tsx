@@ -29,25 +29,25 @@ export function ItemLine({ item, line, onStep, onPriceChange }: Props) {
     <li className="flex flex-col gap-1 py-2">
       <div className="flex items-center gap-2">
         <ItemVisual emoji={item.emoji} imageUrl={item.imageUrl} className="w-8 shrink-0 text-center" />
-        <span className="min-w-0 flex-1 truncate text-base font-medium">{item.name}</span>
+        <span className="min-w-0 flex-1 truncate text-[15px] font-medium">{item.name}</span>
 
-        <div className="flex shrink-0 items-center rounded-full border">
+        <div className="flex shrink-0 items-center rounded-full bg-sunk">
           <button
             type="button"
             onClick={() => onStep(-1)}
             aria-label={t.add.decrease(item.name)}
-            className="flex size-12 items-center justify-center rounded-l-full active:bg-muted"
+            className="flex size-12 items-center justify-center rounded-l-full text-ink-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <Minus className="size-4" aria-hidden />
           </button>
-          <span aria-live="polite" className="min-w-14 text-center text-sm font-medium tabular-nums">
+          <span aria-live="polite" className="min-w-14 text-center text-[13px] font-semibold tabular-nums">
             {qtyText}
           </span>
           <button
             type="button"
             onClick={() => onStep(1)}
             aria-label={t.add.increase(item.name)}
-            className="flex size-12 items-center justify-center rounded-r-full active:bg-muted"
+            className="flex size-12 items-center justify-center rounded-r-full text-ink-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <Plus className="size-4" aria-hidden />
           </button>
@@ -55,13 +55,13 @@ export function ItemLine({ item, line, onStep, onPriceChange }: Props) {
       </div>
 
       <div className="flex items-center gap-2 pl-10">
-        <label htmlFor={priceId} className="text-sm text-muted-foreground">
+        <label htmlFor={priceId} className="text-[13px] text-ink-2">
           {t.add.price}
         </label>
         <div className="relative w-28">
           <span
             aria-hidden
-            className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-base text-muted-foreground"
+            className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[15px] text-ink-3"
           >
             ₹
           </span>
@@ -73,11 +73,11 @@ export function ItemLine({ item, line, onStep, onPriceChange }: Props) {
             value={line.priceText}
             onChange={(e) => onPriceChange(e.target.value)}
             aria-invalid={invalid || undefined}
-            className="h-12 pl-7 text-base tabular-nums placeholder:text-sm"
+            className="h-12 rounded-[14px] border-transparent bg-sunk pl-7 text-base tabular-nums placeholder:text-[13px] placeholder:text-ink-3"
           />
         </div>
         {invalid && (
-          <span role="alert" className="text-sm text-destructive">
+          <span role="alert" className="text-[13px] text-danger">
             {t.add.priceInvalid}
           </span>
         )}

@@ -66,26 +66,32 @@ export function ItemsSection(props: Props) {
         onClick={props.onToggle}
         aria-expanded={open}
         aria-controls="items-panel"
-        className="mx-4 flex h-12 items-center justify-between rounded-xl border border-dashed px-4 text-base active:bg-muted"
+        className="mx-5 flex h-[52px] items-center gap-3 rounded-[18px] bg-surface pr-4 pl-2.5 text-[15px] font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <span>
+        <span className="flex size-8 items-center justify-center rounded-full bg-sunk text-ink-2">
+          <Plus className="size-4" aria-hidden />
+        </span>
+        <span className="flex-1 text-left">
           {t.add.items}
           {lines.length > 0 && (
-            <span className="ml-2 rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground">
+            <span className="ml-2 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-ink px-1.5 text-xs font-semibold text-paper tabular-nums">
               {lines.length}
             </span>
           )}
         </span>
         <ChevronDown
-          className={cn("size-5 transition-transform", open && "rotate-180")}
+          className={cn(
+            "size-5 text-ink-3 transition-transform duration-[var(--dur-state)]",
+            open && "rotate-180",
+          )}
           aria-hidden
         />
       </button>
 
       {open && (
-        <div id="items-panel" className="flex flex-col gap-3 px-4 pt-3">
+        <div id="items-panel" className="rz-enter flex flex-col gap-3 px-5 pt-3">
           {lines.length > 0 && (
-            <ul className="divide-y rounded-xl border px-3" aria-label={t.add.pickedItemsAria}>
+            <ul className="divide-y divide-line rounded-[18px] bg-surface px-3" aria-label={t.add.pickedItemsAria}>
               {lines.map((l) => {
                 const item = byId.get(l.itemId);
                 if (!item) return null;
@@ -106,7 +112,7 @@ export function ItemsSection(props: Props) {
 
           <div className="relative">
             <Search
-              className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-muted-foreground"
+              className="pointer-events-none absolute top-1/2 left-3.5 size-[18px] -translate-y-1/2 text-ink-3"
               aria-hidden
             />
             <label htmlFor="item_search" className="sr-only">
@@ -119,7 +125,7 @@ export function ItemsSection(props: Props) {
               placeholder={t.add.searchPlaceholder}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              className="h-12 pl-10 text-base"
+              className="h-12 rounded-[14px] border-transparent bg-surface pl-10 text-base placeholder:text-ink-3"
             />
           </div>
 
@@ -130,7 +136,7 @@ export function ItemsSection(props: Props) {
                   type="button"
                   onClick={addNewItem}
                   disabled={creating}
-                  className="flex h-24 w-full flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-primary p-2 text-center text-primary active:bg-primary/10 disabled:opacity-60"
+                  className="flex h-24 w-full flex-col items-center justify-center gap-1 rounded-[18px] border border-dashed border-ink/25 p-2 text-center text-ink disabled:text-ink-3"
                 >
                   <Plus className="size-6" aria-hidden />
                   <span className="line-clamp-2 text-xs font-medium break-all">
@@ -150,14 +156,14 @@ export function ItemsSection(props: Props) {
                       line ? t.add.itemPicked(item.name, `${line.qty} ${UNIT_LABELS[line.unit]}`) : item.name
                     }
                     className={cn(
-                      "relative flex h-24 w-full flex-col items-center justify-center gap-1 rounded-xl border p-2 text-center transition-colors active:bg-muted",
-                      line && "border-primary bg-primary/5",
+                      "relative flex h-24 w-full flex-col items-center justify-center gap-1 rounded-[18px] bg-surface p-2 text-center transition-[scale,box-shadow] duration-[var(--dur-state)] outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                      line && "ring-[1.5px] ring-ink",
                     )}
                   >
                     <ItemVisual emoji={item.emoji} imageUrl={item.imageUrl} />
-                    <span className="line-clamp-2 text-xs leading-tight">{item.name}</span>
+                    <span className="line-clamp-2 text-[13px] leading-tight">{item.name}</span>
                     {line && (
-                      <span className="absolute top-1 right-1 rounded-full bg-primary px-1.5 text-xs font-semibold text-primary-foreground tabular-nums">
+                      <span className="rz-select absolute top-1.5 right-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-ink px-1.5 text-xs font-semibold text-paper tabular-nums">
                         {line.qty}
                       </span>
                     )}
@@ -168,7 +174,7 @@ export function ItemsSection(props: Props) {
           </ul>
 
           {visible.length === 0 && q === "" && (
-            <p className="py-6 text-center text-sm text-muted-foreground">
+            <p className="py-6 text-center text-[13px] text-ink-2">
               {t.add.noItems}
             </p>
           )}

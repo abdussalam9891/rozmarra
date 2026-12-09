@@ -45,8 +45,8 @@ export function BillMetaRow(props: Props) {
   }
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex gap-2 overflow-x-auto px-4 [scrollbar-width:none]" aria-label={t.add.whenAria}>
+    <div className="flex flex-col">
+      <div className="flex gap-1.5 overflow-x-auto px-5 [scrollbar-width:none]" aria-label={t.add.whenAria}>
         <Chip selected={date.kind === "today"} onClick={() => onDateChange({ kind: "today" })}>
           {t.common.today}
         </Chip>
@@ -57,7 +57,7 @@ export function BillMetaRow(props: Props) {
           {t.common.yesterday}
         </Chip>
         <Chip selected={date.kind === "date"} onClick={openPicker} className="relative">
-          <CalendarDays className="size-4" aria-hidden />
+          <CalendarDays className="size-3.5" aria-hidden />
           {date.kind === "date" ? dayLabel(date.value, today, dayWords) : t.add.pickDate}
           <input
             ref={dateInput}
@@ -78,7 +78,7 @@ export function BillMetaRow(props: Props) {
         </Chip>
       </div>
 
-      <div className="flex gap-2 overflow-x-auto px-4 [scrollbar-width:none]" aria-label={t.add.howAria}>
+      <div className="flex gap-1.5 overflow-x-auto px-5 [scrollbar-width:none]" aria-label={t.add.howAria}>
         {PAYMENT_MODES.map((m) => (
           <Chip key={m} selected={paymentMode === m} onClick={() => onPaymentModeChange(m)}>
             {PAYMENT_LABELS[m]}
@@ -86,14 +86,14 @@ export function BillMetaRow(props: Props) {
         ))}
         {!props.noteOpen && (
           <Chip onClick={props.onNoteOpen}>
-            <NotebookPen className="size-4" aria-hidden />
+            <NotebookPen className="size-3.5" aria-hidden />
             {t.add.note}
           </Chip>
         )}
       </div>
 
       {props.noteOpen && (
-        <div className="px-4">
+        <div className="px-5 pt-1.5">
           <label htmlFor="bill_note" className="sr-only">
             {t.add.note}
           </label>
@@ -104,7 +104,7 @@ export function BillMetaRow(props: Props) {
             placeholder={t.add.notePlaceholder}
             value={props.note}
             onChange={(e) => props.onNoteChange(e.target.value)}
-            className="h-12 text-base"
+            className="h-12 rounded-[14px] border-transparent bg-surface px-4 text-base"
           />
         </div>
       )}

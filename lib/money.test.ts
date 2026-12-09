@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  groupAmountInput,
   MAX_PAISE,
   formatINR,
   isValidPaise,
@@ -138,5 +139,28 @@ describe("paiseToDecimal", () => {
     ["999", "9.99"],
   ])("%s → %s", (paise, expected) => {
     expect(paiseToDecimal(paise)).toBe(expected);
+  });
+});
+
+describe("groupAmountInput", () => {
+  it("groups the whole part the Indian way as you type", () => {
+    expect(groupAmountInput("")).toBe("");
+    expect(groupAmountInput("7")).toBe("7");
+    expect(groupAmountInput("999")).toBe("999");
+    expect(groupAmountInput("1245")).toBe("1,245");
+    expect(groupAmountInput("124500")).toBe("1,24,500");
+    expect(groupAmountInput("12345678")).toBe("1,23,45,678");
+  });
+
+  it("keeps the decimal part as typed, including a trailing dot", () => {
+    expect(groupAmountInput("1245.")).toBe("1,245.");
+    expect(groupAmountInput("1245.5")).toBe("1,245.5");
+    expect(groupAmountInput(".5")).toBe(".5");
+  });
+
+  it("regroups typed commas and leaves anything else alone", () => {
+    expect(groupAmountInput("12,45,00")).toBe("1,24,500");
+    expect(groupAmountInput("12a")).toBe("12a");
+    expect(groupAmountInput("1.2.3")).toBe("1.2.3");
   });
 });

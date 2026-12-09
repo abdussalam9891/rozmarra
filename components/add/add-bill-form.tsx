@@ -1,11 +1,12 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { UNDO_TOAST_MS } from "@/lib/toast";
+import { cn } from "@/lib/utils";
+import { Check } from "lucide-react";
 import { useT } from "@/components/i18n/i18n-provider";
-import { Button } from "@/components/ui/button";
 import { deleteBillAction, saveBillAction } from "@/lib/actions/bills";
 import type { AddItem, AddScreenData } from "@/lib/add-data";
 import {
@@ -27,6 +28,7 @@ import { formatINR, paiseToInputValue } from "@/lib/money";
 import { queueBill, SAVE_TIMEOUT_MS, undoQueuedBill } from "@/lib/offline/client";
 import { isNetworkError, withTimeout } from "@/lib/offline/queue";
 import type { SaveBillInput } from "@/lib/validation/bills";
+import { AmountField } from "./amount-field";
 import { BillMetaRow } from "./bill-meta-row";
 import { CategoryChips } from "./category-chips";
 import { ItemsSection } from "./items-section";
@@ -61,7 +63,24 @@ export function AddBillForm({ data, spaceId, initial, doneHref = "/history" }: P
   const [newItems, setNewItems] = useState<AddItem[]>([]);
   const [showErrors, setShowErrors] = useState(false);
   const [saving, setSaving] = useState(false);
+  // Save button shows "✓ Added" with a gold coin for a moment after a save.
+  const [justSaved, setJustSaved] = useState(0);
   const amountRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!justSaved) return;
+    const id = setTimeout(() => setJustSaved(0), 1400);
+    return () => clearTimeout(id);
+  }, [justSaved]);
+
+  function celebrate() {
+    setJustSaved(Date.now());
+    try {
+      navigator.vibrate?.(8);
+    } catch {
+      // not supported: fine
+    }
+  }
 
   // Freeze the chip order from when the screen opened: after a save the server
   // re-sorts by usage, and chips moving under a thumb cause wrong taps.
@@ -207,6 +226,7 @@ export function AddBillForm({ data, spaceId, initial, doneHref = "/history" }: P
           : t.add.savedOffline(formatINR(totalPaise)),
         { action: { label: t.common.undo, onClick: () => undoOffline(id) }, duration: UNDO_TOAST_MS },
       );
+      celebrate();
       reset();
     }
 
@@ -231,6 +251,7 @@ export function AddBillForm({ data, spaceId, initial, doneHref = "/history" }: P
           totalPaise === null ? t.add.addedNoPrice : t.add.added(formatINR(totalPaise)),
           { action: { label: t.common.undo, onClick: () => undo(res.data.id) }, duration: UNDO_TOAST_MS },
         );
+        celebrate();
         reset();
       } catch (err) {
         if (!isEdit && isNetworkError(err, navigator.onLine)) {
@@ -254,86 +275,102 @@ export function AddBillForm({ data, spaceId, initial, doneHref = "/history" }: P
   }
 
   return (
-    <form onSubmit={save} className="flex flex-1 flex-col gap-5 pt-4" noValidate>
-      <div className="flex flex-col gap-1 px-4">
-        <label htmlFor="amount" className="text-base font-medium text-muted-foreground">
+    <form onSubmit={save} className="flex flex-1 flex-col gap-7 pt-2" noValidate>
+      <div className="rz-enter flex flex-col gap-1.5 px-5">
+        <label htmlFor="amount" className="text-[15px] text-ink-2">
           {t.add.amountLabel}
         </label>
-        <div className="relative">
-          <span
-            aria-hidden
-            className="pointer-events-none absolute top-1/2 left-0 -translate-y-1/2 text-4xl font-semibold text-muted-foreground"
-          >
-            ₹
-          </span>
-          <input
-            ref={amountRef}
-            id="amount"
-            name="amount"
-            inputMode="numeric"
-            autoComplete="off"
-            autoFocus={!isEdit}
-            enterKeyHint="done"
-            placeholder="0"
-            value={amountText}
-            onChange={(e) => setAmountText(e.target.value)}
-            aria-invalid={(showErrors && !!amount.error) || undefined}
-            aria-describedby={amount.error ? "amount_error" : undefined}
-            className="h-16 w-full border-b-2 border-border bg-transparent pl-9 text-5xl font-bold tabular-nums outline-none placeholder:text-muted-foreground/40 focus:border-primary aria-invalid:border-destructive"
-          />
-        </div>
+        <AmountField
+          ref={amountRef}
+          id="amount"
+          name="amount"
+          inputMode="numeric"
+          autoComplete="off"
+          autoFocus={!isEdit}
+          enterKeyHint="done"
+          value={amountText}
+          onChange={(e) => setAmountText(e.target.value)}
+          invalid={showErrors && !!amount.error}
+          aria-describedby={amount.error ? "amount_error" : undefined}
+        />
         {amount.error && amountText.trim() !== "" && (
-          <p id="amount_error" className="text-sm text-destructive">
+          <p id="amount_error" className="text-[13px] text-danger">
             {t.err[amount.error]}
           </p>
         )}
       </div>
 
-      <CategoryChips
-        categories={categories}
-        value={categoryId}
-        onChange={setCategoryId}
-        invalid={showErrors && !categoryId}
-      />
+      <div className="rz-enter rz-enter-1">
+        <CategoryChips
+          categories={categories}
+          value={categoryId}
+          onChange={setCategoryId}
+          invalid={showErrors && !categoryId}
+        />
+      </div>
 
-      <BillMetaRow
-        date={date}
-        onDateChange={setDate}
-        paymentMode={paymentMode}
-        onPaymentModeChange={setPaymentMode}
-        note={note}
-        onNoteChange={setNote}
-        noteOpen={noteOpen}
-        onNoteOpen={() => setNoteOpen(true)}
-      />
+      <div className="rz-enter rz-enter-2 -my-1.5">
+        <BillMetaRow
+          date={date}
+          onDateChange={setDate}
+          paymentMode={paymentMode}
+          onPaymentModeChange={setPaymentMode}
+          note={note}
+          onNoteChange={setNote}
+          noteOpen={noteOpen}
+          onNoteOpen={() => setNoteOpen(true)}
+        />
+      </div>
 
-      <ItemsSection
-        open={itemsOpen}
-        onToggle={() => setItemsOpen((o) => !o)}
-        items={items}
-        lines={lines}
-        categoryId={categoryId}
-        reconciliation={reconciliation}
-        onTapItem={tapItem}
-        onStep={stepLine}
-        onPriceChange={setLinePrice}
-        onItemCreated={(item) => {
-          setNewItems((xs) => [item, ...xs]);
-          // Could be an existing item (a family member added the same name just now).
-          tapItem(itemById.get(item.id) ?? item);
-        }}
-        onUseItemsTotal={() => {
-          if (reconciliation.kind === "use_items_total") {
-            setAmountText(paiseToInputValue(reconciliation.itemsTotal));
-          }
-        }}
-      />
+      <div className="rz-enter rz-enter-3">
+        <ItemsSection
+          open={itemsOpen}
+          onToggle={() => setItemsOpen((o) => !o)}
+          items={items}
+          lines={lines}
+          categoryId={categoryId}
+          reconciliation={reconciliation}
+          onTapItem={tapItem}
+          onStep={stepLine}
+          onPriceChange={setLinePrice}
+          onItemCreated={(item) => {
+            setNewItems((xs) => [item, ...xs]);
+            // Could be an existing item (a family member added the same name just now).
+            tapItem(itemById.get(item.id) ?? item);
+          }}
+          onUseItemsTotal={() => {
+            if (reconciliation.kind === "use_items_total") {
+              setAmountText(paiseToInputValue(reconciliation.itemsTotal));
+            }
+          }}
+        />
+      </div>
 
-      {/* Stays above the bottom tabs so Save is always one tap away. */}
-      <div className="sticky bottom-[var(--tabbar-clear)] mt-auto border-t bg-background/95 px-4 py-3 backdrop-blur">
-        <Button type="submit" disabled={saving} className="h-14 w-full rounded-xl text-lg font-semibold">
-          {saving ? t.common.saving : isEdit ? t.common.update : t.common.save}
-        </Button>
+      {/* Stays above the floating tab bar so Save is always one tap away. */}
+      <div className="sticky bottom-[var(--tabbar-clear)] mt-auto bg-gradient-to-t from-background from-70% to-transparent px-5 pt-4 pb-3">
+        <button
+          type="submit"
+          disabled={saving}
+          className={cn(
+            "flex h-14 w-full items-center justify-center gap-2 rounded-full text-[17px] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+            "transition-[scale,background-color,color] duration-[var(--dur-state)]",
+            saving ? "bg-sunk text-ink-3" : "bg-ink text-paper",
+          )}
+        >
+          {saving ? (
+            t.common.saving
+          ) : justSaved ? (
+            <span key={justSaved} className="flex items-center gap-2" aria-live="polite">
+              <span className="rz-coin-pop size-2.5 rounded-full bg-gold" aria-hidden />
+              <Check className="size-5" aria-hidden />
+              {t.add.savedTick}
+            </span>
+          ) : isEdit ? (
+            t.common.update
+          ) : (
+            t.common.save
+          )}
+        </button>
       </div>
     </form>
   );

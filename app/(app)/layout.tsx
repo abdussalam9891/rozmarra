@@ -16,7 +16,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
     <div className="flex min-h-dvh flex-col">
       {/* On paper, no border: the content scrolls under a soft paper veil. */}
       <header className="sticky top-0 z-30 bg-background/90 pt-[env(safe-area-inset-top)] backdrop-blur-md">
-        <div className="mx-auto flex h-16 w-full max-w-md items-center justify-between gap-3 px-4">
+        <div className="mx-auto flex h-16 w-full max-w-md items-center justify-between gap-3 px-5">
           <p className="font-display truncate text-[22px]">{space.name}</p>
           <Suspense fallback={<SettingsButtonFallback />}>
             <SettingsButton />
