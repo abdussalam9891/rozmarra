@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { Home, KeyRound } from "lucide-react";
+import { Home, KeyRound, User } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -34,8 +34,9 @@ export function WelcomeForms({ defaultName }: { defaultName: string }) {
   const [spaceName, setSpaceName] = useState("");
   const [code, setCode] = useState("");
   const [, createAction, creating] = useActionState(createSpace, initial);
+  const [, soloAction, startingSolo] = useActionState(createSpace, initial);
   const [, joinAction, joining] = useActionState(joinSpace, initial);
-  const busy = creating || joining;
+  const busy = creating || startingSolo || joining;
 
   return (
     <div className="flex flex-col gap-6">
@@ -77,6 +78,27 @@ export function WelcomeForms({ defaultName }: { defaultName: string }) {
           />
           <Button type="submit" disabled={busy} className="h-12 w-full rounded-xl text-base">
             {creating ? t.welcome.creating : t.welcome.create}
+          </Button>
+        </form>
+      </section>
+
+      {/* Living alone: a normal space with a ready name, one tap, no questions. */}
+      <section className="flex flex-col gap-3 rounded-2xl border p-4">
+        <h2 className="flex items-center gap-2 text-lg font-semibold">
+          <User className="size-5 text-primary" aria-hidden />
+          {t.welcome.soloTitle}
+        </h2>
+        <p className="text-sm text-muted-foreground">{t.welcome.soloHint}</p>
+        <form action={soloAction}>
+          <input type="hidden" name="display_name" value={displayName} />
+          <input type="hidden" name="name" value={t.welcome.soloSpaceName} />
+          <Button
+            type="submit"
+            variant="outline"
+            disabled={busy}
+            className="h-12 w-full rounded-xl text-base"
+          >
+            {startingSolo ? t.welcome.creating : t.welcome.soloStart}
           </Button>
         </form>
       </section>

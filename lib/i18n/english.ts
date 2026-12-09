@@ -73,8 +73,8 @@ export const english: Dict = {
   welcome: {
     pageTitle: "Choose a home",
     hello: (name) => (name ? `Hi, ${name}!` : "Hi!"),
-    subtitleMore: "Create another home, or enter someone's invite code.",
-    subtitleFirst: "To get started, create your home or enter a family member's invite code.",
+    subtitleMore: "Create another home, start solo, or enter someone's invite code.",
+    subtitleFirst: "To get started, create your home, start solo, or enter a family member's invite code.",
     yourName: "Your name",
     namePlaceholder: "e.g. Mom, Dad, Salam",
     nameHint: "Your family will see you by this name.",
@@ -87,6 +87,10 @@ export const english: Dict = {
     codeLabel: "6-letter code (ask your family)",
     joining: "Joining…",
     join: "Join home",
+    soloTitle: "Just me",
+    soloHint: "Live alone? Start your own log right away, no home needed.",
+    soloStart: "Start solo",
+    soloSpaceName: "My expenses",
   },
 
   add: {
@@ -200,6 +204,7 @@ export const english: Dict = {
     copied: "Code copied",
     copyFailed: "Couldn't copy. Write the code down instead.",
     whatsapp: "WhatsApp",
+    addSomeone: "Add someone",
     homeName: "Home name",
     myName: "My name",
     members: (n) => `Family members (${n})`,

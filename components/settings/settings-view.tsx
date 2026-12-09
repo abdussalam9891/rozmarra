@@ -1,7 +1,8 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
-import { Check, House, LogOut, Plus } from "lucide-react";
+import { Check, House, LogOut, Plus, UserPlus } from "lucide-react";
 import { useT } from "@/components/i18n/i18n-provider";
 import {
   renameSpaceAction,
@@ -35,6 +36,9 @@ type Props = {
 export function SettingsView({ userId, email, space, spaces, members, theme, exportMonth }: Props) {
   const isOwner = space.role === "owner";
   const t = useT();
+  // Alone in this space: keep the invite code tucked away until asked for.
+  const alone = members.length <= 1;
+  const [showInvite, setShowInvite] = useState(false);
 
   return (
     // key: reset form state when the current space changes
@@ -48,7 +52,29 @@ export function SettingsView({ userId, email, space, spaces, members, theme, exp
         </div>
       </div>
 
-      <InviteCard spaceName={space.name} code={space.inviteCode} />
+      {alone ? (
+        <div className="flex flex-col gap-3">
+          <SettingsCard>
+            <button
+              type="button"
+              aria-expanded={showInvite}
+              onClick={() => setShowInvite((v) => !v)}
+              className={rowClass}
+            >
+              <IconBadge>
+                <UserPlus className="size-5" aria-hidden />
+              </IconBadge>
+              <span className="flex-1">{t.settings.addSomeone}</span>
+              <span className={cn("transition-transform", showInvite && "rotate-90")}>
+                <RowChevron />
+              </span>
+            </button>
+          </SettingsCard>
+          {showInvite && <InviteCard spaceName={space.name} code={space.inviteCode} />}
+        </div>
+      ) : (
+        <InviteCard spaceName={space.name} code={space.inviteCode} />
+      )}
 
       {/* Home: name and members */}
       <section>

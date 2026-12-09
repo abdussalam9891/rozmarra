@@ -75,8 +75,8 @@ export const hinglish = {
   welcome: {
     pageTitle: "Ghar chuno",
     hello: (name: string | undefined): string => (name ? `Salaam, ${name}!` : "Salaam!"),
-    subtitleMore: "Ek aur ghar banao, ya kisi ka invite code daalo.",
-    subtitleFirst: "Shuru karne ke liye apna ghar banao, ya ghar wale ka invite code daalo.",
+    subtitleMore: "Ek aur ghar banao, akele shuru karo, ya kisi ka invite code daalo.",
+    subtitleFirst: "Shuru karne ke liye apna ghar banao, akele shuru karo, ya ghar wale ka invite code daalo.",
     yourName: "Aapka naam",
     namePlaceholder: "Jaise: Ammi, Abbu, Salam",
     nameHint: "Ghar wale aapko is naam se dekhenge.",
@@ -89,6 +89,10 @@ export const hinglish = {
     codeLabel: "6 letter ka code (ghar wale se lo)",
     joining: "Join kar rahe hain…",
     join: "Ghar join karo",
+    soloTitle: "Sirf main",
+    soloHint: "Akele rehte ho? Bina ghar banaye seedha apna hisaab shuru karo.",
+    soloStart: "Akele shuru karo",
+    soloSpaceName: "Mera hisaab",
   },
 
   add: {
@@ -202,6 +206,7 @@ export const hinglish = {
     copied: "Code copy ho gaya",
     copyFailed: "Copy nahi hua. Code dekh ke likh lo.",
     whatsapp: "WhatsApp",
+    addSomeone: "Kisi ko jodo",
     homeName: "Ghar ka naam",
     myName: "Mera naam",
     members: (n: number) => `Ghar ke log (${n})`,
