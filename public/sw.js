@@ -13,7 +13,7 @@
  *
  * Bump VERSION to drop all old caches on the next visit.
  */
-const VERSION = "v1";
+const VERSION = "v2"; // v2: real Rozmarra icons
 const STATIC_CACHE = `rz-static-${VERSION}`;
 const PAGE_CACHE = `rz-pages-${VERSION}`;
 const APP_PAGES = ["/add", "/history", "/insights"];

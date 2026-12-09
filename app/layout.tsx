@@ -6,13 +6,36 @@ import { getPrefs } from "@/lib/i18n/server";
 import { THEME_HEX } from "@/lib/prefs";
 import "./globals.css";
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+const DESCRIPTION = "Roz ka hisaab — ghar ka kharcha, ek jagah.";
+
 export const metadata: Metadata = {
+  // Needed so share previews (WhatsApp, Instagram DMs, X, Facebook) get absolute image URLs.
+  metadataBase: new URL(SITE_URL),
   title: "Rozmarra",
-  description: "Roz ka hisaab — ghar ka kharcha, ek jagah.",
+  description: DESCRIPTION,
   applicationName: "Rozmarra",
   icons: {
-    icon: [{ url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/icons/icon.svg", type: "image/svg+xml" },
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+    ],
     apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
+  },
+  // Share preview text. The images come from app/opengraph-image.jpg and app/twitter-image.jpg.
+  openGraph: {
+    type: "website",
+    siteName: "Rozmarra",
+    title: "Rozmarra — roz ka hisaab",
+    description: DESCRIPTION,
+    locale: "en_IN",
+    url: "/",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Rozmarra — roz ka hisaab",
+    description: DESCRIPTION,
   },
   // iPhone "Add to Home Screen": open full-screen with our name.
   appleWebApp: { capable: true, title: "Rozmarra", statusBarStyle: "default" },
