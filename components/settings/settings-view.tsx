@@ -1,0 +1,201 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { Check, House, LogOut, Plus, UserPlus } from "lucide-react";
+import { useT } from "@/components/i18n/i18n-provider";
+import {
+  renameSpaceAction,
+  signOutAction,
+  switchSpaceAction,
+  updateDisplayNameAction,
+} from "@/lib/actions/spaces";
+import type { MonthKey } from "@/lib/dates";
+import type { Theme } from "@/lib/prefs";
+import type { MySpace, SpaceMember } from "@/lib/spaces";
+import { cn } from "@/lib/utils";
+import { clearOfflinePages } from "@/components/pwa/clear-offline-data";
+import { DisplayPrefs } from "./display-prefs";
+import { ExportCsvLink } from "./export-csv-link";
+import { InlineNameForm } from "./inline-name-form";
+import { InviteCard } from "./invite-card";
+import { Avatar, IconBadge, RowChevron, SectionLabel, SettingsCard, rowClass } from "./settings-ui";
+
+type Props = {
+  userId: string;
+  email: string | null;
+  space: MySpace;
+  spaces: MySpace[];
+  members: SpaceMember[];
+  theme: Theme;
+  /** Month to export: the one the user was looking at before opening Settings. */
+  exportMonth: MonthKey;
+};
+
+/** Everything on the Settings page, as grouped cards. */
+export function SettingsView({ userId, email, space, spaces, members, theme, exportMonth }: Props) {
+  const isOwner = space.role === "owner";
+  const t = useT();
+  // Alone in this space: keep the invite code tucked away until asked for.
+  const alone = members.length <= 1;
+  const [showInvite, setShowInvite] = useState(false);
+
+  return (
+    // key: reset form state when the current space changes
+    <div key={space.id} className="flex flex-col gap-6">
+      {/* Who's signed in */}
+      <div className="flex items-center gap-3 px-1">
+        <Avatar name={space.displayName || email || "?"} size="lg" />
+        <div className="flex min-w-0 flex-col">
+          <p className="truncate text-lg font-semibold">{space.displayName}</p>
+          {email && <p className="truncate text-sm text-muted-foreground">{t.settings.login(email)}</p>}
+        </div>
+      </div>
+
+      {alone ? (
+        <div className="flex flex-col gap-3">
+          <SettingsCard>
+            <button
+              type="button"
+              aria-expanded={showInvite}
+              onClick={() => setShowInvite((v) => !v)}
+              className={rowClass}
+            >
+              <IconBadge>
+                <UserPlus className="size-5" aria-hidden />
+              </IconBadge>
+              <span className="flex-1">{t.settings.addSomeone}</span>
+              <span className={cn("transition-transform", showInvite && "rotate-90")}>
+                <RowChevron />
+              </span>
+            </button>
+          </SettingsCard>
+          {showInvite && <InviteCard spaceName={space.name} code={space.inviteCode} />}
+        </div>
+      ) : (
+        <InviteCard spaceName={space.name} code={space.inviteCode} />
+      )}
+
+      {/* Home: name and members */}
+      <section>
+        <SectionLabel>{t.settings.sectionHome}</SectionLabel>
+        <SettingsCard>
+          {isOwner ? (
+            <InlineNameForm
+              id="space_name"
+              label={t.settings.homeName}
+              name="name"
+              spaceId={space.id}
+              initialValue={space.name}
+              maxLength={60}
+              action={renameSpaceAction}
+            />
+          ) : (
+            <div className="flex flex-col gap-0.5 px-4 py-3">
+              <p className="text-xs font-medium text-muted-foreground">{t.settings.homeName}</p>
+              <p className="text-base font-medium">{space.name}</p>
+            </div>
+          )}
+
+          <div>
+            <p className="px-4 pt-3 pb-1 text-xs font-medium text-muted-foreground">
+              {t.settings.members(members.length)}
+            </p>
+            <ul className="divide-y divide-border/70">
+              {members.map((m) => (
+                <li key={m.userId} className="flex min-h-14 items-center gap-3 px-4 py-2">
+                  <Avatar name={m.displayName} />
+                  <span className="min-w-0 flex-1 truncate text-base">
+                    {m.displayName}
+                    {m.userId === userId && <span className="text-muted-foreground"> {t.common.you}</span>}
+                  </span>
+                  {m.role === "owner" && (
+                    <span className="shrink-0 rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
+                      {t.common.owner}
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </SettingsCard>
+      </section>
+
+      {/* You */}
+      <section>
+        <SectionLabel>{t.settings.sectionYou}</SectionLabel>
+        <SettingsCard>
+          <InlineNameForm
+            id="my_display_name"
+            label={t.settings.myName}
+            name="display_name"
+            spaceId={space.id}
+            initialValue={space.displayName}
+            maxLength={40}
+            action={updateDisplayNameAction}
+          />
+        </SettingsCard>
+      </section>
+
+      {spaces.length > 1 && (
+        <section>
+          <SectionLabel>{t.settings.switchHome}</SectionLabel>
+          <SettingsCard>
+            {spaces.map((s) => {
+              const current = s.id === space.id;
+              return (
+                <form key={s.id} action={switchSpaceAction}>
+                  <input type="hidden" name="space_id" value={s.id} />
+                  <button
+                    type="submit"
+                    aria-pressed={current}
+                    disabled={current}
+                    className={cn(rowClass, "disabled:hover:bg-transparent")}
+                  >
+                    <IconBadge>
+                      <House className="size-5" aria-hidden />
+                    </IconBadge>
+                    <span className={cn("flex-1 truncate", current && "font-semibold")}>{s.name}</span>
+                    {current && <Check className="size-5 text-primary" aria-hidden />}
+                  </button>
+                </form>
+              );
+            })}
+          </SettingsCard>
+        </section>
+      )}
+
+      {/* Language and colour */}
+      <section>
+        <SectionLabel>{t.settings.sectionLook}</SectionLabel>
+        <SettingsCard>
+          <DisplayPrefs initialTheme={theme} />
+        </SettingsCard>
+      </section>
+
+      {/* Export, new home */}
+      <section>
+        <SectionLabel>{t.settings.sectionMore}</SectionLabel>
+        <SettingsCard>
+          <ExportCsvLink month={exportMonth} />
+          <Link href="/welcome" className={rowClass}>
+            <IconBadge>
+              <Plus className="size-5" aria-hidden />
+            </IconBadge>
+            <span className="flex-1">{t.settings.newHome}</span>
+            <RowChevron />
+          </Link>
+        </SettingsCard>
+      </section>
+
+      <SettingsCard>
+        <form action={signOutAction} onSubmit={() => void clearOfflinePages()}>
+          <button type="submit" className={cn(rowClass, "justify-center font-semibold text-destructive")}>
+            <LogOut className="size-5" aria-hidden />
+            {t.settings.logout}
+          </button>
+        </form>
+      </SettingsCard>
+    </div>
+  );
+}

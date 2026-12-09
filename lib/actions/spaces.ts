@@ -1,0 +1,153 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import type { PostgrestError } from "@supabase/supabase-js";
+import { errText, type Dict } from "@/lib/i18n";
+import { getT } from "@/lib/i18n/server";
+import { CURRENT_SPACE_COOKIE, currentSpaceCookieOptions } from "@/lib/spaces";
+import { createClient } from "@/lib/supabase/server";
+import {
+  displayNameSchema,
+  inviteCodeSchema,
+  optionalDisplayNameSchema,
+  spaceIdSchema,
+  spaceNameSchema,
+} from "@/lib/validation/spaces";
+
+export type ActionState = { error?: string; ok?: boolean };
+
+function field(formData: FormData, name: string): string {
+  const v = formData.get(name);
+  return typeof v === "string" ? v : "";
+}
+
+/** Turns errors raised by the space RPCs into the user's language. */
+function rpcError(t: Dict, error: PostgrestError): string {
+  const msg = error.message ?? "";
+  if (msg.includes("Too many wrong codes")) return t.err.tooManyWrongCodes;
+  if (msg.includes("space is full")) return t.err.spaceFull;
+  if (msg.includes("at most 5 spaces")) return t.err.maxSpaces;
+  if (msg.includes("Login required")) return t.err.loginAgain;
+  return t.err.generic;
+}
+
+async function setCurrentSpace(spaceId: string) {
+  (await cookies()).set(CURRENT_SPACE_COOKIE, spaceId, currentSpaceCookieOptions);
+}
+
+export async function createSpaceAction(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const t = await getT();
+  const name = spaceNameSchema.safeParse(field(formData, "name"));
+  if (!name.success) return { error: errText(t, name.error.issues[0].message) };
+  const displayName = optionalDisplayNameSchema.safeParse(field(formData, "display_name"));
+  if (!displayName.success) return { error: errText(t, displayName.error.issues[0].message) };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("create_space", {
+    p_name: name.data,
+    p_display_name: displayName.data,
+  });
+  if (error) return { error: rpcError(t, error) };
+  if (!data?.id) return { error: t.err.generic };
+
+  await setCurrentSpace(data.id);
+  revalidatePath("/", "layout");
+  redirect("/add");
+}
+
+export async function joinSpaceAction(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const t = await getT();
+  const code = inviteCodeSchema.safeParse(field(formData, "code"));
+  if (!code.success) return { error: errText(t, code.error.issues[0].message) };
+  const displayName = optionalDisplayNameSchema.safeParse(field(formData, "display_name"));
+  if (!displayName.success) return { error: errText(t, displayName.error.issues[0].message) };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("join_space", {
+    p_code: code.data,
+    p_display_name: displayName.data,
+  });
+  if (error) return { error: rpcError(t, error) };
+  // A wrong code returns NULL (so the attempt is counted for rate limiting).
+  if (!data?.id) return { error: t.err.codeNotFound };
+
+  await setCurrentSpace(data.id);
+  revalidatePath("/", "layout");
+  redirect("/add");
+}
+
+export async function renameSpaceAction(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const t = await getT();
+  const spaceId = spaceIdSchema.safeParse(field(formData, "space_id"));
+  if (!spaceId.success) return { error: t.err.generic };
+  const name = spaceNameSchema.safeParse(field(formData, "name"));
+  if (!name.success) return { error: errText(t, name.error.issues[0].message) };
+
+  const supabase = await createClient();
+  // RLS only lets owners rename; zero rows back means "not allowed".
+  const { data, error } = await supabase
+    .from("spaces")
+    .update({ name: name.data })
+    .eq("id", spaceId.data)
+    .select("id");
+  if (error) return { error: t.err.generic };
+  if (!data?.length) return { error: t.err.onlyOwnerRename };
+
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+export async function updateDisplayNameAction(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const t = await getT();
+  const spaceId = spaceIdSchema.safeParse(field(formData, "space_id"));
+  if (!spaceId.success) return { error: t.err.generic };
+  const name = displayNameSchema.safeParse(field(formData, "display_name"));
+  if (!name.success) return { error: errText(t, name.error.issues[0].message) };
+
+  const supabase = await createClient();
+  const { data: claims } = await supabase.auth.getClaims();
+  const userId = claims?.claims?.sub;
+  if (!userId) return { error: t.err.loginAgain };
+
+  // RLS also restricts this to the caller's own membership row.
+  const { data, error } = await supabase
+    .from("space_members")
+    .update({ display_name: name.data })
+    .eq("space_id", spaceId.data)
+    .eq("user_id", userId)
+    .select("user_id");
+  if (error || !data?.length) return { error: t.err.generic };
+
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+export async function switchSpaceAction(formData: FormData): Promise<void> {
+  const spaceId = spaceIdSchema.safeParse(field(formData, "space_id"));
+  if (!spaceId.success) return;
+  // Only a preference: the layout ignores it unless the user is a member.
+  await setCurrentSpace(spaceId.data);
+  revalidatePath("/", "layout");
+}
+
+export async function signOutAction(): Promise<void> {
+  const supabase = await createClient();
+  await supabase.auth.signOut();
+  (await cookies()).delete(CURRENT_SPACE_COOKIE);
+  revalidatePath("/", "layout");
+  redirect("/login");
+}

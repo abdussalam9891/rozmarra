@@ -1,0 +1,113 @@
+"use client";
+
+import { useRef } from "react";
+import { CalendarDays, NotebookPen } from "lucide-react";
+import { useT } from "@/components/i18n/i18n-provider";
+import { Input } from "@/components/ui/input";
+import {
+  PAYMENT_LABELS,
+  PAYMENT_MODES,
+  type DateChoice,
+  type PaymentMode,
+} from "@/lib/bill-draft";
+import { dayLabel, todayIST } from "@/lib/dates";
+import { Chip } from "./chip";
+
+export type { DateChoice };
+
+type Props = {
+  date: DateChoice;
+  onDateChange: (d: DateChoice) => void;
+  paymentMode: PaymentMode;
+  onPaymentModeChange: (m: PaymentMode) => void;
+  note: string;
+  onNoteChange: (n: string) => void;
+  noteOpen: boolean;
+  onNoteOpen: () => void;
+};
+
+/** Date (Aaj / Kal / pick), payment mode, and an optional note. */
+export function BillMetaRow(props: Props) {
+  const { date, onDateChange, paymentMode, onPaymentModeChange } = props;
+  const dateInput = useRef<HTMLInputElement>(null);
+  const today = todayIST();
+  const t = useT();
+  const dayWords = { today: t.common.today, yesterday: t.common.yesterday };
+
+  function openPicker() {
+    const el = dateInput.current;
+    if (!el) return;
+    try {
+      el.showPicker();
+    } catch {
+      el.focus(); // older browsers: the focused native input opens its own picker
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex gap-2 overflow-x-auto px-4 [scrollbar-width:none]" aria-label={t.add.whenAria}>
+        <Chip selected={date.kind === "today"} onClick={() => onDateChange({ kind: "today" })}>
+          {t.common.today}
+        </Chip>
+        <Chip
+          selected={date.kind === "yesterday"}
+          onClick={() => onDateChange({ kind: "yesterday" })}
+        >
+          {t.common.yesterday}
+        </Chip>
+        <Chip selected={date.kind === "date"} onClick={openPicker} className="relative">
+          <CalendarDays className="size-4" aria-hidden />
+          {date.kind === "date" ? dayLabel(date.value, today, dayWords) : t.add.pickDate}
+          <input
+            ref={dateInput}
+            type="date"
+            tabIndex={-1}
+            aria-label={t.add.pickDate}
+            max={today}
+            min="2000-01-01"
+            value={date.kind === "date" ? date.value : ""}
+            onChange={(e) => {
+              const v = e.target.value;
+              if (!v) return;
+              if (v === today) onDateChange({ kind: "today" });
+              else onDateChange({ kind: "date", value: v });
+            }}
+            className="pointer-events-none absolute inset-0 opacity-0"
+          />
+        </Chip>
+      </div>
+
+      <div className="flex gap-2 overflow-x-auto px-4 [scrollbar-width:none]" aria-label={t.add.howAria}>
+        {PAYMENT_MODES.map((m) => (
+          <Chip key={m} selected={paymentMode === m} onClick={() => onPaymentModeChange(m)}>
+            {PAYMENT_LABELS[m]}
+          </Chip>
+        ))}
+        {!props.noteOpen && (
+          <Chip onClick={props.onNoteOpen}>
+            <NotebookPen className="size-4" aria-hidden />
+            {t.add.note}
+          </Chip>
+        )}
+      </div>
+
+      {props.noteOpen && (
+        <div className="px-4">
+          <label htmlFor="bill_note" className="sr-only">
+            {t.add.note}
+          </label>
+          <Input
+            id="bill_note"
+            autoFocus
+            maxLength={200}
+            placeholder={t.add.notePlaceholder}
+            value={props.note}
+            onChange={(e) => props.onNoteChange(e.target.value)}
+            className="h-12 text-base"
+          />
+        </div>
+      )}
+    </div>
+  );
+}

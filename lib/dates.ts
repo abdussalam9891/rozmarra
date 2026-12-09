@@ -82,10 +82,17 @@ const MONTHS_LONG = [
   "July", "August", "September", "October", "November", "December",
 ] as const;
 
-/** History day header label: "Aaj", "Kal", "Sat, 5 Dec", or "Fri, 5 Dec 2025" for other years. */
-export function dayLabel(date: ISODate, today: ISODate = todayIST()): string {
-  if (date === today) return "Aaj";
-  if (date === addDays(today, -1)) return "Kal";
+/**
+ * Day label: "Aaj", "Kal", "Sat, 5 Dec", or "Fri, 5 Dec 2025" for other years.
+ * `words` gives "today"/"yesterday" in the user's language (default Hinglish).
+ */
+export function dayLabel(
+  date: ISODate,
+  today: ISODate = todayIST(),
+  words: { today: string; yesterday: string } = { today: "Aaj", yesterday: "Kal" },
+): string {
+  if (date === today) return words.today;
+  if (date === addDays(today, -1)) return words.yesterday;
   const d = parseISODate(date);
   const label = `${WEEKDAYS[d.getUTCDay()]}, ${d.getUTCDate()} ${MONTHS_SHORT[d.getUTCMonth()]}`;
   return date.slice(0, 4) === today.slice(0, 4) ? label : `${label} ${d.getUTCFullYear()}`;

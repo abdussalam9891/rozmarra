@@ -1,6 +1,6 @@
 # CLAUDE.md — Rozmarra
 
-Rozmarra ("roz ka hisaab") is a mobile-first PWA for a family to log household spending and see where money goes. First users: my own family (3–5 people on cheap Android phones and iPhones, comfortable with WhatsApp, not with complex apps). The full v1 spec is in `rozmarra-v1-prompt.md` — read it before starting any new phase.
+Rozmarra ("roz ka hisaab") is a mobile-first PWA for a family to log household spending and see where money goes. First users: my own family (3–5 people on cheap Android phones and iPhones, comfortable with WhatsApp, not with complex apps). The full v1 spec is in `prompt.md` — read it before starting any new phase.
 
 ## Stack
 - Next.js (App Router) + TypeScript (strict)
@@ -15,6 +15,7 @@ Rozmarra ("roz ka hisaab") is a mobile-first PWA for a family to log household s
 - `npm run lint` — ESLint
 - `npm run test` — Vitest
 - `npx supabase db push` / `npx supabase migration new <name>` — migrations
+- `npx supabase db query --remote --yes -f supabase/demo/seed-demo.sql` — ~6 months of demo bills for the "abdus family" home; `supabase/demo/clear-demo.sql` removes them (hard delete)
 (Update this list if the scripts change.)
 
 ## Non-negotiable rules
@@ -30,8 +31,9 @@ Rozmarra ("roz ka hisaab") is a mobile-first PWA for a family to log household s
 ## UX rules
 - Speed first: logging an expense must take under 5 seconds on the fast path. Don't add taps to it.
 - Design at 360px width first. Tap targets ≥ 48px. Numeric inputs use `inputmode="numeric"`.
-- 3 bottom tabs only: Add · History · Insights. Settings is a sheet, not a tab.
-- Plain Hinglish copy ("Kitna kharcha hua?", "Aaj", "Kal"). Every icon has a text label.
+- 3 bottom tabs only: Add · History · Insights. Settings is its own page (`/settings`, opened from the header gear, ← top bar, no bottom tabs), not a tab.
+- Two languages, chosen per phone: Hinglish (default: "Kitna kharcha hua?", "Aaj", "Kal") and plain English. Never hardcode user-facing text: add it to both `lib/i18n/hinglish.ts` and `lib/i18n/english.ts` (`useT()` in client components, `await getT()` on the server). Validation/action errors are `t.err` codes. Every icon has a text label.
+- Colour themes come from `--primary` (`[data-theme]` in `app/globals.css`, hexes in `lib/prefs.ts`). Use `primary` classes, never a hardcoded brand colour.
 - Chips, not dropdowns. No "Are you sure?" dialogs — use a toast with Undo.
 - Empty states and loading skeletons on every list.
 
@@ -43,7 +45,7 @@ Rozmarra ("roz ka hisaab") is a mobile-first PWA for a family to log household s
 - Small, focused components. No new dependency without asking me first.
 
 ## Workflow
-- Work phase by phase as listed in `rozmarra-v1-prompt.md`. After each phase: run build, lint and tests; summarise what changed; list any manual steps for me (Supabase dashboard, env vars); then **stop and wait for "go"**.
+- Work phase by phase as listed in `prompt.md`. After each phase: run build, lint and tests; summarise what changed; list any manual steps for me (Supabase dashboard, env vars); then **stop and wait for "go"**.
 - If something in the spec is unclear or seems wrong, ask instead of guessing.
 - When fixing a bug, explain the cause in one or two lines before changing code.
 
