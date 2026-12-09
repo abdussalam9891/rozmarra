@@ -177,6 +177,7 @@ export const hinglish = {
     fixedHint: "Rent, bills, fees",
     variable: "Variable",
     variableHint: "Roz ka kharcha",
+    fixedBreakdown: "Fixed kharcha, category se",
     byCategory: "Roz ka kharcha, category se",
     isNew: "naya",
     same: "utna hi",

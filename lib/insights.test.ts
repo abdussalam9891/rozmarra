@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   changeLabel,
+  fixedCategoryRows,
   headlineCategory,
   honestyNotes,
   memberBars,
@@ -108,5 +109,20 @@ describe("memberBars", () => {
       { user_id: "c", display_name: "Salam", total_paise: 0, bill_count: 0 },
     ]);
     expect(bars.map((b) => b.widthPct)).toEqual([100, 25, 0]);
+  });
+});
+
+describe("fixedCategoryRows", () => {
+  it("lists only fixed categories with spending, biggest first, with share and change", () => {
+    const bills = cat({ name: "Bills", is_fixed: true, total_paise: 300000, prev_total_paise: 250000, sort_order: 2 });
+    const fees = cat({ name: "Education", is_fixed: true, total_paise: 0, sort_order: 3 });
+    const rows = fixedCategoryRows([ration, bills, rent, fees, other]);
+    expect(rows.map((r) => r.name)).toEqual(["Rent / EMI", "Bills"]);
+    expect(rows.map((r) => r.sharePct)).toEqual([83, 17]);
+    expect(rows.map((r) => r.change)).toEqual([0, 20]);
+  });
+
+  it("is empty when nothing fixed was spent", () => {
+    expect(fixedCategoryRows([ration, dairy])).toEqual([]);
   });
 });

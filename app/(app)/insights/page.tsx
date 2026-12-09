@@ -4,6 +4,7 @@ import { Info, TriangleAlert } from "lucide-react";
 import { redirect } from "next/navigation";
 import { ItemVisual } from "@/components/add/item-visual";
 import { BarRow } from "@/components/insights/bar-row";
+import { FixedVariableSplit } from "@/components/insights/fixed-variable-split";
 import { ShareSummaryButton } from "@/components/insights/share-summary-button";
 import { MonthSwitcher } from "@/components/month-switcher";
 import {
@@ -15,6 +16,7 @@ import { currentMonthIST, isMonthKey, type MonthKey } from "@/lib/dates";
 import { firstName } from "@/lib/history";
 import {
   changeLabel,
+  fixedCategoryRows,
   headlineCategory,
   honestyNotes,
   memberBars,
@@ -53,6 +55,14 @@ export default async function InsightsPage({
 
   const headline = headlineCategory(data.categories);
   const bars = variableCategoryBars(data.categories);
+  const fixedRows = fixedCategoryRows(data.categories).map((c) => ({
+    id: c.category_id,
+    emoji: c.emoji,
+    name: c.name,
+    value: formatINR(c.total_paise),
+    note: `${c.sharePct}% · ${c.prev_total_paise > 0 ? change(c.change) : t.insights.isNew}`,
+    sharePct: c.sharePct,
+  }));
   const notes = honestyNotes(data);
   const members = memberBars(data.members);
   const items = data.top_items.slice(0, 5);
@@ -134,20 +144,21 @@ export default async function InsightsPage({
                   )}
                 </div>
               )}
-              <div className="mt-4 grid grid-cols-2 gap-4">
-                <SplitStat
-                  dotClass="bg-primary"
-                  label={t.insights.fixed}
-                  value={formatINR(data.fixed_paise)}
-                  hint={t.insights.fixedHint}
-                />
-                <SplitStat
-                  dotClass="bg-primary/35"
-                  label={t.insights.variable}
-                  value={formatINR(data.variable_paise)}
-                  hint={t.insights.variableHint}
-                />
-              </div>
+              <FixedVariableSplit
+                fixed={{
+                  label: t.insights.fixed,
+                  value: formatINR(data.fixed_paise),
+                  hint: t.insights.fixedHint,
+                }}
+                variable={{
+                  label: t.insights.variable,
+                  value: formatINR(data.variable_paise),
+                  hint: t.insights.variableHint,
+                }}
+                fixedRows={fixedRows}
+                variableHref={bars.length > 0 ? "#category-list" : null}
+                breakdownLabel={t.insights.fixedBreakdown}
+              />
             </section>
 
             {/* 2. The one thing to notice */}
@@ -190,7 +201,7 @@ export default async function InsightsPage({
 
             {/* 3. Variable spending by category */}
             {bars.length > 0 && (
-              <section aria-labelledby="by-category">
+              <section id="category-list" aria-labelledby="by-category" className="scroll-mt-20">
                 <SectionLabel id="by-category">
                   {t.insights.byCategory}
                 </SectionLabel>
@@ -347,29 +358,6 @@ export default async function InsightsPage({
   );
 }
 
-/** Fixed / Variable figure under the hero total, keyed to the split bar by its dot. */
-function SplitStat({
-  dotClass,
-  label,
-  value,
-  hint,
-}: {
-  dotClass: string;
-  label: string;
-  value: string;
-  hint: string;
-}) {
-  return (
-    <div className="flex flex-col">
-      <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
-        <span className={`size-2 rounded-full ${dotClass}`} aria-hidden />
-        {label}
-      </p>
-      <p className="text-xl font-semibold tabular-nums">{value}</p>
-      <p className="text-xs text-muted-foreground">{hint}</p>
-    </div>
-  );
-}
 
 /** Emoji (or item picture) in a soft rounded square. */
 function EmojiBadge({ children }: { children: React.ReactNode }) {

@@ -175,6 +175,7 @@ export const english: Dict = {
     fixedHint: "Rent, bills, fees",
     variable: "Variable",
     variableHint: "Day-to-day spending",
+    fixedBreakdown: "Fixed spending by category",
     byCategory: "Day-to-day spending by category",
     isNew: "new",
     same: "same",

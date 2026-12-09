@@ -75,6 +75,26 @@ export function variableCategoryBars(categories: InsightCategory[]): CategoryBar
   }));
 }
 
+export type FixedRow = InsightCategory & {
+  /** ↑18 → 18, ↓5 → -5; null = nothing last month to compare with. */
+  change: number | null;
+  /** Share of the month's fixed total, 0–100 (also the bar length). */
+  sharePct: number;
+};
+
+/** Fixed categories (rent, bills, fees) with spending this month, biggest first. */
+export function fixedCategoryRows(categories: InsightCategory[]): FixedRow[] {
+  const rows = categories
+    .filter((c) => c.is_fixed && c.total_paise > 0)
+    .sort((a, b) => b.total_paise - a.total_paise || a.sort_order - b.sort_order);
+  const fixedTotal = rows.reduce((sum, c) => sum + c.total_paise, 0);
+  return rows.map((c) => ({
+    ...c,
+    change: percentChange(c.total_paise, c.prev_total_paise),
+    sharePct: percentOf(c.total_paise, fixedTotal),
+  }));
+}
+
 /**
  * The headline: the biggest variable category (fixed costs like rent are
  * expected, so they don't make a useful "sabse zyada"). Falls back to the
