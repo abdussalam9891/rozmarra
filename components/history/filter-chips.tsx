@@ -1,14 +1,17 @@
 import Link from "next/link";
+import { CategoryIcon } from "@/components/category-icon";
 import type { MonthKey } from "@/lib/dates";
 import { getT } from "@/lib/i18n/server";
 import { firstName, historyHref, type HistoryFeed, type HistoryFilters } from "@/lib/history";
 import type { SpaceMember } from "@/lib/spaces";
 import { cn } from "@/lib/utils";
 
-const chip =
-  "flex h-12 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm whitespace-nowrap outline-none focus-visible:ring-3 focus-visible:ring-ring/50";
-const on = "border-primary bg-primary text-primary-foreground";
-const off = "border-border bg-background active:bg-muted";
+/* Quiet 36px pill inside a 48px-tall link (thumb target). */
+const chip = "group flex h-12 shrink-0 items-center outline-none";
+const pill =
+  "flex h-9 items-center gap-1.5 rounded-full px-3.5 text-[13px] whitespace-nowrap transition-colors duration-[var(--dur-state)] group-focus-visible:ring-2 group-focus-visible:ring-ring";
+const on = "bg-ink font-semibold text-paper";
+const off = "bg-sunk font-medium text-ink-2";
 
 /**
  * Sab · members · categories used this month. Member and category filters
@@ -33,13 +36,16 @@ export async function FilterChips({
   const showMembers = members.length > 1;
 
   return (
-    <div className="flex gap-2 overflow-x-auto px-4 [scrollbar-width:none]" aria-label={t.history.filterAria}>
+    <div
+      className="rz-enter rz-enter-1 mt-2 flex gap-1.5 overflow-x-auto px-5 [scrollbar-width:none]"
+      aria-label={t.history.filterAria}
+    >
       <Link
         href={historyHref(filters, currentMonth, { member: null, category: null })}
         aria-current={none ? "true" : undefined}
-        className={cn(chip, none ? on : off)}
+        className={chip}
       >
-        {t.history.all}
+        <span className={cn(pill, none ? on : off)}>{t.history.all}</span>
       </Link>
 
       {showMembers &&
@@ -50,15 +56,17 @@ export async function FilterChips({
               key={m.userId}
               href={historyHref(filters, currentMonth, { member: active ? null : m.userId })}
               aria-current={active ? "true" : undefined}
-              className={cn(chip, active ? on : off)}
+              className={chip}
             >
-              {m.userId === myId ? t.history.me : firstName(m.displayName, t.common.someone)}
+              <span className={cn(pill, active ? on : off)}>
+                {m.userId === myId ? t.history.me : firstName(m.displayName, t.common.someone)}
+              </span>
             </Link>
           );
         })}
 
       {showMembers && categories.length > 0 && (
-        <span aria-hidden className="my-3 w-px shrink-0 bg-border" />
+        <span aria-hidden className="mx-1 my-4 w-px shrink-0 bg-[rgba(20,32,26,0.14)]" />
       )}
 
       {categories.map((c) => {
@@ -68,10 +76,12 @@ export async function FilterChips({
             key={c.id}
             href={historyHref(filters, currentMonth, { category: active ? null : c.id })}
             aria-current={active ? "true" : undefined}
-            className={cn(chip, active ? on : off)}
+            className={chip}
           >
-            <span aria-hidden>{c.emoji}</span>
-            {c.name}
+            <span className={cn(pill, "pl-1.5", active ? on : off)}>
+              <CategoryIcon emoji={c.emoji} size={24} inverted={active} />
+              {c.name}
+            </span>
           </Link>
         );
       })}

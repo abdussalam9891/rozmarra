@@ -75,7 +75,7 @@ export default async function InsightsPage({
     <main className="flex w-full flex-1 flex-col bg-muted">
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col">
         <h1 className="sr-only">Insights</h1>
-        <div className="pt-2 pb-2">
+        <div className="px-4 pt-2 pb-2">
           <MonthSwitcher
             month={month}
             currentMonth={currentMonth}

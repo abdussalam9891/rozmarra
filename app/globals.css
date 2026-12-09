@@ -233,14 +233,20 @@
     line-height: 1;
     letter-spacing: -0.01em;
   }
-  /* Section eyebrow: 12px, 600, uppercase, tracked, tertiary ink. */
+  /* Section eyebrow: 12px, 600, uppercase, tracked. --ink-2, not the brief's
+     --ink-3: that is 2.8:1 on paper and small text needs 4.5:1 (AA). */
   .eyebrow {
     font-size: 12px;
     font-weight: 600;
     line-height: 1.2;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: var(--ink-3);
+    color: var(--ink-2);
+  }
+  /* History rows: stagger in, 30ms apart, capped at 8 (set --i). */
+  .rz-row {
+    animation: rz-enter var(--dur-enter) var(--ease-out) both;
+    animation-delay: calc(min(var(--i, 0), 8) * 30ms);
   }
   /* The ₹ before a big amount: small, quiet, top-aligned. */
   .rupee {

@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  monthLabelShort,
+  monthTitle,
   addDays,
   currentMonthIST,
   dayLabel,
@@ -143,5 +145,15 @@ describe("months", () => {
 
   it("monthLabel", () => {
     expect(monthLabel("2026-12")).toBe("December 2026");
+  });
+});
+
+describe("monthLabelShort / monthTitle", () => {
+  it("labels months for the switcher and titles", () => {
+    expect(monthLabelShort("2026-12")).toBe("Dec 2026");
+    expect(monthTitle("2026-12", "2026-12")).toBe("December");
+    expect(monthTitle("2026-01", "2026-12")).toBe("January");
+    expect(monthTitle("2025-11", "2026-01")).toBe("November 2025");
+    expect(() => monthTitle("2026-13", "2026-12")).toThrow();
   });
 });

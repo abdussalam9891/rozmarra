@@ -157,3 +157,17 @@ export function monthLabel(month: MonthKey): string {
   const [y, m] = month.split("-").map(Number);
   return `${MONTHS_LONG[m - 1]} ${y}`;
 }
+
+/** "Dec 2026" (month switcher pill). */
+export function monthLabelShort(month: MonthKey): string {
+  if (!isMonthKey(month)) throw new Error(`Invalid month key: ${month}`);
+  const [y, m] = month.split("-").map(Number);
+  return `${MONTHS_SHORT[m - 1]} ${y}`;
+}
+
+/** "December" in the current year, "December 2025" otherwise (screen titles). */
+export function monthTitle(month: MonthKey, currentMonth: MonthKey): string {
+  if (!isMonthKey(month)) throw new Error(`Invalid month key: ${month}`);
+  const [y, m] = month.split("-").map(Number);
+  return month.slice(0, 4) === currentMonth.slice(0, 4) ? MONTHS_LONG[m - 1] : `${MONTHS_LONG[m - 1]} ${y}`;
+}

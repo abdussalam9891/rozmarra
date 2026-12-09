@@ -1,42 +1,55 @@
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { monthLabel, shiftMonth, type MonthKey } from "@/lib/dates";
+import { monthLabel, monthLabelShort, shiftMonth, type MonthKey } from "@/lib/dates";
 import { getT } from "@/lib/i18n/server";
+import { cn } from "@/lib/utils";
 
-/** ‹ Pichla · December 2026 · Agla ›. No going past the current month. */
+/**
+ * Segmented pill: ‹ Pichla · Dec 2026 · Agla ›. No going past the current
+ * month. The arrows keep their words (every icon has a label).
+ */
 export async function MonthSwitcher({
   month,
   currentMonth,
   hrefFor,
+  className,
 }: {
   month: MonthKey;
   currentMonth: MonthKey;
   hrefFor: (month: MonthKey) => string;
+  className?: string;
 }) {
   const t = await getT();
   const next = shiftMonth(month, 1);
   const hasNext = next <= currentMonth;
-  const btn =
-    "flex h-12 items-center gap-1 rounded-lg px-2 text-sm text-muted-foreground hover:bg-muted";
+  const side =
+    "flex h-full items-center gap-0.5 rounded-full px-3 text-[13px] font-medium text-ink-2 outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
   return (
-    <nav aria-label={t.month.aria} className="flex items-center justify-between px-2">
-      <Link href={hrefFor(shiftMonth(month, -1))} className={btn}>
-        <ChevronLeft className="size-5" aria-hidden />
+    <nav
+      aria-label={t.month.aria}
+      className={cn("flex h-12 w-fit items-center rounded-full bg-sunk p-1", className)}
+    >
+      <Link href={hrefFor(shiftMonth(month, -1))} className={side}>
+        <ChevronLeft className="size-4" aria-hidden />
         {t.month.prev}
       </Link>
-      <p className="text-base font-semibold" aria-live="polite">
-        {monthLabel(month)}
+      <p
+        className="flex h-full items-center rounded-full bg-surface px-3.5 text-[13px] font-semibold text-ink tabular-nums"
+        aria-live="polite"
+      >
+        <span aria-hidden>{monthLabelShort(month)}</span>
+        <span className="sr-only">{monthLabel(month)}</span>
       </p>
       {hasNext ? (
-        <Link href={hrefFor(next)} className={btn}>
+        <Link href={hrefFor(next)} className={side}>
           {t.month.next}
-          <ChevronRight className="size-5" aria-hidden />
+          <ChevronRight className="size-4" aria-hidden />
         </Link>
       ) : (
-        <span className={`${btn} invisible`} aria-hidden>
+        <span className={cn(side, "text-ink-3/60")} aria-hidden>
           {t.month.next}
-          <ChevronRight className="size-5" />
+          <ChevronRight className="size-4" />
         </span>
       )}
     </nav>
