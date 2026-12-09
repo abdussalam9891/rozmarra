@@ -59,7 +59,7 @@ describe("variableCategoryBars", () => {
 
 describe("headlineCategory", () => {
   it("prefers the biggest variable category over rent", () => {
-    expect(headlineCategory([rent, ration, dairy])).toEqual({ name: "Ration", total: 620000, change: 18 });
+    expect(headlineCategory([rent, ration, dairy])).toEqual({ name: "Ration", emoji: ration.emoji, total: 620000, change: 18 });
   });
   it("falls back to fixed when that is all there is", () => {
     expect(headlineCategory([rent])?.name).toBe("Rent");

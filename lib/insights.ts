@@ -82,13 +82,14 @@ export function variableCategoryBars(categories: InsightCategory[]): CategoryBar
  */
 export function headlineCategory(
   categories: InsightCategory[],
-): { name: string; total: number; change: number | null } | null {
+): { name: string; emoji: string; total: number; change: number | null } | null {
   const pick =
     variableCategoryBars(categories)[0] ??
     [...categories].filter((c) => c.total_paise > 0).sort((a, b) => b.total_paise - a.total_paise)[0];
   if (!pick) return null;
   return {
     name: shortCategoryName(pick.name),
+    emoji: pick.emoji,
     total: pick.total_paise,
     change: percentChange(pick.total_paise, pick.prev_total_paise),
   };

@@ -161,10 +161,11 @@ export const english: Dict = {
   },
 
   insights: {
-    top: (isCurrent) => (isCurrent ? "Top this month:" : "Top that month:"),
-    vsLastMonth: (change) => `(${change} vs last month)`,
+    top: (isCurrent) => (isCurrent ? "Biggest this month" : "Biggest that month"),
+    vsLastMonth: (change) => `${change} vs last month`,
+    ofTotal: (pct) => `${pct}% of total`,
     monthTotal: (isCurrent) => (isCurrent ? "This month's total" : "That month's total"),
-    prevMonth: (amount) => `Last month ${amount}`,
+    prevMonth: (amount) => `last month ${amount}`,
     totalAria: "Total",
     fixed: "Fixed",
     fixedHint: "Rent, bills, fees",

@@ -84,7 +84,7 @@ export function SettingsView({ userId, email, space, spaces, members, theme, exp
                     {m.userId === userId && <span className="text-muted-foreground"> {t.common.you}</span>}
                   </span>
                   {m.role === "owner" && (
-                    <span className="shrink-0 rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
+                    <span className="shrink-0 rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
                       {t.common.owner}
                     </span>
                   )}

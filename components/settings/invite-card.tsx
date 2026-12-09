@@ -27,7 +27,7 @@ export function InviteCard({ spaceName, code }: { spaceName: string; code: strin
   }
 
   return (
-    <div className="flex flex-col gap-4 rounded-2xl bg-gradient-to-br from-primary/15 via-primary/[0.07] to-background p-4 ring-1 ring-primary/15">
+    <div className="flex flex-col gap-4 rounded-xl border bg-background p-4">
       <p className="text-sm font-medium text-foreground/80">{t.settings.inviteLabel}</p>
 
       <p
@@ -38,7 +38,7 @@ export function InviteCard({ spaceName, code }: { spaceName: string; code: strin
           <span
             key={i}
             aria-hidden
-            className="flex h-12 max-w-11 flex-1 items-center justify-center rounded-xl bg-background font-mono text-2xl font-bold text-foreground shadow-sm ring-1 ring-black/5"
+            className="flex h-12 max-w-11 flex-1 items-center justify-center rounded-lg bg-muted font-mono text-2xl font-bold text-foreground"
           >
             {ch}
           </span>
@@ -50,7 +50,7 @@ export function InviteCard({ spaceName, code }: { spaceName: string; code: strin
           type="button"
           variant="outline"
           onClick={copy}
-          className="h-12 gap-2 rounded-xl border-black/10 bg-background text-base font-semibold shadow-sm"
+          className="h-12 gap-2 rounded-lg text-base font-semibold"
         >
           <Copy className="size-5" aria-hidden />
           {t.settings.copy}
@@ -59,7 +59,7 @@ export function InviteCard({ spaceName, code }: { spaceName: string; code: strin
           type="button"
           onClick={share}
           // WhatsApp green, darkened so white text stays readable (contrast ≥ 4.5:1).
-          className="h-12 gap-2 rounded-xl bg-[#0a7e45] text-base font-semibold text-white shadow-sm hover:bg-[#086b3a]"
+          className="h-12 gap-2 rounded-lg bg-[#0a7e45] text-base font-semibold text-white hover:bg-[#086b3a]"
         >
           <WhatsAppIcon className="size-5" />
           {t.settings.whatsapp}

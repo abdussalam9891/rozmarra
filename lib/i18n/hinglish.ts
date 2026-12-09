@@ -163,10 +163,11 @@ export const hinglish = {
   },
 
   insights: {
-    top: (isCurrent: boolean): string => (isCurrent ? "Is mahine sabse zyada:" : "Us mahine sabse zyada:"),
-    vsLastMonth: (change: string) => `(pichle mahine se ${change})`,
+    top: (isCurrent: boolean): string => (isCurrent ? "Is mahine sabse zyada" : "Us mahine sabse zyada"),
+    vsLastMonth: (change: string) => `pichle mahine se ${change}`,
+    ofTotal: (pct: number) => `total ka ${pct}%`,
     monthTotal: (isCurrent: boolean): string => (isCurrent ? "Is mahine ka total" : "Us mahine ka total"),
-    prevMonth: (amount: string) => `Pichla mahina ${amount}`,
+    prevMonth: (amount: string) => `pichla mahina ${amount}`,
     totalAria: "Total",
     fixed: "Fixed",
     fixedHint: "Rent, bills, fees",

@@ -1,31 +1,35 @@
 import { getT } from "@/lib/i18n/server";
 
-/** Skeleton shaped like the Insights screen. */
+const bone = "animate-pulse rounded bg-muted";
+
+/** Skeleton shaped like the Insights screen: hero card, highlight, list card. */
 export default async function InsightsLoading() {
   const t = await getT();
   return (
-    <main
-      className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-4 pt-3"
-      aria-busy="true"
-      aria-label={t.common.loading}
-    >
-      <div className="mx-auto h-6 w-36 animate-pulse rounded bg-muted" />
-      <div className="h-7 w-4/5 animate-pulse rounded bg-muted" />
-      <div className="flex flex-col gap-2">
-        <div className="h-4 w-24 animate-pulse rounded bg-muted" />
-        <div className="h-10 w-40 animate-pulse rounded bg-muted" />
-      </div>
-      <div className="grid grid-cols-2 gap-2">
-        <div className="h-20 animate-pulse rounded-xl bg-muted" />
-        <div className="h-20 animate-pulse rounded-xl bg-muted" />
-      </div>
-      <div className="flex flex-col gap-4">
-        {[100, 70, 45, 25].map((w) => (
-          <div key={w} className="flex flex-col gap-1.5">
-            <div className="h-4 w-1/2 animate-pulse rounded bg-muted" />
-            <div className="h-2 animate-pulse rounded-r bg-muted" style={{ width: `${w}%` }} />
+    <main className="flex w-full flex-1 flex-col bg-muted" aria-busy="true" aria-label={t.common.loading}>
+      <div className="mx-auto flex w-full max-w-md flex-col gap-6 px-4 pt-3 pb-6">
+        <div className="mx-auto h-6 w-36 animate-pulse rounded bg-background" />
+        <div className="flex flex-col gap-3 rounded-xl bg-background p-5">
+          <div className={`h-4 w-28 ${bone}`} />
+          <div className={`h-12 w-44 ${bone}`} />
+          <div className={`mt-3 h-2 w-full ${bone}`} />
+          <div className="grid grid-cols-2 gap-4">
+            <div className={`h-12 ${bone}`} />
+            <div className={`h-12 ${bone}`} />
           </div>
-        ))}
+        </div>
+        <div className="h-24 animate-pulse rounded-xl bg-background" />
+        <div className="flex flex-col gap-5 rounded-xl bg-background p-4">
+          {[100, 70, 45, 25].map((w) => (
+            <div key={w} className="flex items-center gap-3">
+              <div className={`size-10 shrink-0 rounded-xl ${bone}`} />
+              <div className="flex flex-1 flex-col gap-2">
+                <div className={`h-4 w-1/2 ${bone}`} />
+                <div className={`h-2 ${bone}`} style={{ width: `${w}%` }} />
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
     </main>
   );
