@@ -42,13 +42,13 @@ export function SettingsView({ userId, email, space, spaces, members, theme, exp
 
   return (
     // key: reset form state when the current space changes
-    <div key={space.id} className="flex flex-col gap-6">
+    <div key={space.id} className="rz-enter flex flex-col gap-8">
       {/* Who's signed in */}
-      <div className="flex items-center gap-3 px-1">
+      <div className="flex items-center gap-3.5 px-1">
         <Avatar name={space.displayName || email || "?"} size="lg" />
-        <div className="flex min-w-0 flex-col">
-          <p className="truncate text-lg font-semibold">{space.displayName}</p>
-          {email && <p className="truncate text-sm text-muted-foreground">{t.settings.login(email)}</p>}
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <p className="truncate text-[17px] font-semibold">{space.displayName}</p>
+          {email && <p className="truncate text-[13px] text-ink-2">{t.settings.login(email)}</p>}
         </div>
       </div>
 
@@ -65,7 +65,7 @@ export function SettingsView({ userId, email, space, spaces, members, theme, exp
                 <UserPlus className="size-5" aria-hidden />
               </IconBadge>
               <span className="flex-1">{t.settings.addSomeone}</span>
-              <span className={cn("transition-transform", showInvite && "rotate-90")}>
+              <span className={cn("transition-transform duration-[var(--dur-state)]", showInvite && "rotate-90")}>
                 <RowChevron />
               </span>
             </button>
@@ -91,29 +91,30 @@ export function SettingsView({ userId, email, space, spaces, members, theme, exp
               action={renameSpaceAction}
             />
           ) : (
-            <div className="flex flex-col gap-0.5 px-4 py-3">
-              <p className="text-xs font-medium text-muted-foreground">{t.settings.homeName}</p>
-              <p className="text-base font-medium">{space.name}</p>
+            <div className="flex min-h-[52px] items-center justify-between gap-3 px-4 py-2">
+              <p className="text-[15px]">{t.settings.homeName}</p>
+              <p className="truncate text-[15px] text-ink-2">{space.name}</p>
             </div>
           )}
 
           <div>
-            <p className="px-4 pt-3 pb-1 text-xs font-medium text-muted-foreground">
+            <p className="px-4 pt-3.5 pb-1 text-[13px] text-ink-2">
               {t.settings.members(members.length)}
             </p>
-            <ul className="divide-y divide-border/70">
+            <ul>
               {members.map((m) => (
-                <li key={m.userId} className="flex min-h-14 items-center gap-3 px-4 py-2">
+                <li key={m.userId} className="group/row flex min-h-[52px] items-center gap-3 pl-4">
                   <Avatar name={m.displayName} />
-                  <span className="min-w-0 flex-1 truncate text-base">
-                    {m.displayName}
-                    {m.userId === userId && <span className="text-muted-foreground"> {t.common.you}</span>}
-                  </span>
-                  {m.role === "owner" && (
-                    <span className="shrink-0 rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
-                      {t.common.owner}
+                  {/* Hairline starts after the avatar, not above the first row. */}
+                  <span className="flex min-h-[52px] min-w-0 flex-1 items-center gap-3 border-t border-line pr-4 group-first/row:border-t-0">
+                    <span className="min-w-0 flex-1 truncate text-[15px]">
+                      {m.displayName}
+                      {m.userId === userId && <span className="text-ink-2"> {t.common.you}</span>}
                     </span>
-                  )}
+                    {m.role === "owner" && (
+                      <span className="shrink-0 text-[13px] text-ink-2">{t.common.owner}</span>
+                    )}
+                  </span>
                 </li>
               ))}
             </ul>
@@ -150,13 +151,13 @@ export function SettingsView({ userId, email, space, spaces, members, theme, exp
                     type="submit"
                     aria-pressed={current}
                     disabled={current}
-                    className={cn(rowClass, "disabled:hover:bg-transparent")}
+                    className={cn(rowClass, "disabled:active:bg-transparent")}
                   >
                     <IconBadge>
                       <House className="size-5" aria-hidden />
                     </IconBadge>
                     <span className={cn("flex-1 truncate", current && "font-semibold")}>{s.name}</span>
-                    {current && <Check className="size-5 text-primary" aria-hidden />}
+                    {current && <Check className="size-5 text-brand" aria-hidden />}
                   </button>
                 </form>
               );
@@ -190,7 +191,7 @@ export function SettingsView({ userId, email, space, spaces, members, theme, exp
 
       <SettingsCard>
         <form action={signOutAction} onSubmit={() => void clearOfflinePages()}>
-          <button type="submit" className={cn(rowClass, "justify-center font-semibold text-destructive")}>
+          <button type="submit" className={cn(rowClass, "justify-center font-semibold text-danger")}>
             <LogOut className="size-5" aria-hidden />
             {t.settings.logout}
           </button>

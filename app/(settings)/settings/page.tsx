@@ -41,15 +41,15 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
   const back = backTarget(query.back);
 
   return (
-    <div className="flex min-h-dvh flex-col bg-muted">
-      <header className="sticky top-0 z-30 border-b border-black/5 bg-muted/95 pt-[env(safe-area-inset-top)] backdrop-blur">
-        <div className="mx-auto flex h-14 w-full max-w-md items-center gap-1 px-4">
+    <div className="flex min-h-dvh flex-col">
+      <header className="sticky top-0 z-30 bg-background/90 pt-[env(safe-area-inset-top)] backdrop-blur-md">
+        <div className="mx-auto flex h-16 w-full max-w-md items-center gap-2 px-5">
           <BackButton fallback={back} />
-          <h1 className="text-xl font-bold">{t.settings.title}</h1>
+          <h1 className="font-display text-[28px]">{t.settings.title}</h1>
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-md flex-1 px-4 pt-4 pb-[calc(2rem+env(safe-area-inset-bottom))]">
+      <main className="mx-auto w-full max-w-md flex-1 px-5 pt-3 pb-[calc(2rem+env(safe-area-inset-bottom))]">
         <SettingsView
           userId={ctx.user.id}
           email={ctx.user.email}

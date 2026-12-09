@@ -29,9 +29,11 @@ export function BackButton({ fallback }: { fallback: string }) {
         if (fromApp) router.back();
         else router.replace(fallback);
       }}
-      className="-ml-2 flex size-12 items-center justify-center rounded-full hover:bg-muted active:bg-muted"
+      className="group -ml-1 flex size-12 items-center justify-center rounded-full outline-none"
     >
-      <ArrowLeft className="size-6" aria-hidden />
+      <span className="flex size-11 items-center justify-center rounded-full bg-sunk text-ink group-focus-visible:ring-2 group-focus-visible:ring-ring">
+        <ArrowLeft className="size-5" aria-hidden />
+      </span>
       <span className="sr-only">{t.common.back}</span>
     </button>
   );

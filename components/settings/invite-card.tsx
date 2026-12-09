@@ -4,8 +4,11 @@ import { Copy } from "lucide-react";
 import { toast } from "sonner";
 import { useLang, useT } from "@/components/i18n/i18n-provider";
 import { WhatsAppIcon } from "@/components/icons/whatsapp-icon";
-import { Button } from "@/components/ui/button";
 import { whatsAppInviteUrl } from "@/lib/invite";
+import { cn } from "@/lib/utils";
+
+const pill =
+  "flex h-12 items-center justify-center gap-2 rounded-full text-[15px] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface";
 
 /** The invite code as big letter tiles, with Copy and a WhatsApp share. */
 export function InviteCard({ spaceName, code }: { spaceName: string; code: string }) {
@@ -27,43 +30,30 @@ export function InviteCard({ spaceName, code }: { spaceName: string; code: strin
   }
 
   return (
-    <div className="flex flex-col gap-4 rounded-xl border bg-background p-4">
-      <p className="text-sm font-medium text-foreground/80">{t.settings.inviteLabel}</p>
+    <div className="flex flex-col gap-4 rounded-[20px] bg-surface p-4">
+      <p className="text-[13px] text-ink-2">{t.settings.inviteLabel}</p>
 
+      {/* Big monospace letters in one --sunk well, easy to read out on a call. */}
       <p
-        className="flex justify-center gap-1.5 select-all"
+        className="flex h-[72px] items-center justify-center gap-[0.35em] rounded-[14px] bg-sunk font-mono text-[32px] font-semibold text-ink select-all"
         aria-label={t.settings.inviteAria(code.split("").join(" "))}
       >
         {code.split("").map((ch, i) => (
-          <span
-            key={i}
-            aria-hidden
-            className="flex h-12 max-w-11 flex-1 items-center justify-center rounded-lg bg-muted font-mono text-2xl font-bold text-foreground"
-          >
+          <span key={i} aria-hidden>
             {ch}
           </span>
         ))}
       </p>
 
       <div className="grid grid-cols-2 gap-2">
-        <Button
-          type="button"
-          variant="outline"
-          onClick={copy}
-          className="h-12 gap-2 rounded-lg text-base font-semibold"
-        >
-          <Copy className="size-5" aria-hidden />
+        <button type="button" onClick={copy} className={cn(pill, "bg-sunk text-ink")}>
+          <Copy className="size-[18px]" aria-hidden />
           {t.settings.copy}
-        </Button>
-        <Button
-          type="button"
-          onClick={share}
-          // WhatsApp green, darkened so white text stays readable (contrast ≥ 4.5:1).
-          className="h-12 gap-2 rounded-lg bg-[#0a7e45] text-base font-semibold text-white hover:bg-[#086b3a]"
-        >
-          <WhatsAppIcon className="size-5" />
+        </button>
+        <button type="button" onClick={share} className={cn(pill, "bg-ink text-paper")}>
+          <WhatsAppIcon className="size-[18px]" />
           {t.settings.whatsapp}
-        </Button>
+        </button>
       </div>
     </div>
   );

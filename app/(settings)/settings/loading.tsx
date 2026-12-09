@@ -5,32 +5,34 @@ import { getT } from "@/lib/i18n/server";
 export default async function SettingsLoading() {
   const t = await getT();
   return (
-    <div className="flex min-h-dvh flex-col bg-muted" aria-busy="true" aria-label={t.common.loading}>
-      <header className="sticky top-0 z-30 border-b border-black/5 bg-muted/95 pt-[env(safe-area-inset-top)]">
-        <div className="mx-auto flex h-14 w-full max-w-md items-center gap-1 px-4">
-          <span className="-ml-2 flex size-12 items-center justify-center">
-            <ArrowLeft className="size-6" aria-hidden />
+    <div className="flex min-h-dvh flex-col" aria-busy="true" aria-label={t.common.loading}>
+      <header className="sticky top-0 z-30 bg-background/90 pt-[env(safe-area-inset-top)]">
+        <div className="mx-auto flex h-16 w-full max-w-md items-center gap-2 px-5">
+          <span className="-ml-1 flex size-12 items-center justify-center">
+            <span className="flex size-11 items-center justify-center rounded-full bg-sunk">
+              <ArrowLeft className="size-5" aria-hidden />
+            </span>
           </span>
-          <h1 className="text-xl font-bold">{t.settings.title}</h1>
+          <h1 className="font-display text-[28px]">{t.settings.title}</h1>
         </div>
       </header>
 
-      <main className="mx-auto flex w-full max-w-md flex-col gap-6 px-4 pt-4">
-        <div className="flex items-center gap-3 px-1">
-          <div className="size-12 animate-pulse rounded-full bg-background" />
+      <main className="mx-auto flex w-full max-w-md flex-col gap-8 px-5 pt-3">
+        <div className="flex items-center gap-3.5 px-1">
+          <div className="size-14 animate-pulse rounded-full bg-sunk" />
           <div className="flex flex-1 flex-col gap-2">
-            <div className="h-5 w-32 animate-pulse rounded bg-background" />
-            <div className="h-4 w-48 animate-pulse rounded bg-background" />
+            <div className="h-4 w-32 animate-pulse rounded-full bg-sunk" />
+            <div className="h-3 w-48 animate-pulse rounded-full bg-sunk" />
           </div>
         </div>
         {[2, 3, 2].map((rows, i) => (
-          <div key={i} className="flex flex-col gap-2">
-            <div className="h-3 w-20 animate-pulse rounded bg-background" />
-            <div className="flex flex-col divide-y divide-border/70 rounded-xl border bg-background">
+          <div key={i} className="flex flex-col gap-2.5">
+            <div className="h-3 w-20 animate-pulse rounded-full bg-sunk" />
+            <div className="flex flex-col divide-y divide-line rounded-[18px] bg-surface">
               {Array.from({ length: rows }, (_, r) => (
-                <div key={r} className="flex h-14 items-center gap-3 px-4">
-                  <div className="size-6 animate-pulse rounded bg-muted" />
-                  <div className="h-4 w-2/5 animate-pulse rounded bg-muted" />
+                <div key={r} className="flex h-[52px] items-center gap-3 px-4">
+                  <div className="size-8 animate-pulse rounded-full bg-sunk" />
+                  <div className="h-3.5 w-2/5 animate-pulse rounded-full bg-sunk" />
                 </div>
               ))}
             </div>

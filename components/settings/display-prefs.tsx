@@ -31,7 +31,7 @@ export function DisplayPrefs({ initialTheme }: { initialTheme: Theme }) {
   return (
     <div className="flex flex-col gap-5 p-4">
       <section className="flex flex-col gap-2">
-        <h4 className="text-xs font-medium text-muted-foreground">{t.settings.language}</h4>
+        <h4 className="text-[13px] text-ink-2">{t.settings.language}</h4>
         <LangPicker
           value={lang}
           onChange={(l) => l !== lang && save({ lang: l })}
@@ -40,7 +40,7 @@ export function DisplayPrefs({ initialTheme }: { initialTheme: Theme }) {
       </section>
 
       <section className="flex flex-col gap-2">
-        <h4 className="text-xs font-medium text-muted-foreground">{t.settings.theme}</h4>
+        <h4 className="text-[13px] text-ink-2">{t.settings.theme}</h4>
         <ThemePicker
           value={theme}
           onChange={(th) => {
