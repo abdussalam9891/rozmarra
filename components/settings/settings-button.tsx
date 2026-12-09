@@ -52,16 +52,17 @@ export function SettingsButtonFallback() {
   );
 }
 
+/** 48px tap area around a quiet 44px pill on --sunk. Keeps its text label (CLAUDE.md). */
 const gearClass =
-  "inline-flex h-12 items-center gap-1.5 rounded-lg px-3 text-sm font-medium transition-all hover:bg-muted active:scale-95 active:bg-muted";
+  "group -mr-1 inline-flex h-12 items-center rounded-full px-1 text-[13px] font-medium text-ink outline-none";
 
 /** The gear spins from the tap until Settings opens, so the tap is felt. */
 function GearContent({ label }: { label: string }) {
   const { pending } = useLinkStatus();
   return (
-    <>
-      <Settings className={cn("size-5", pending && "animate-spin text-primary")} aria-hidden />
+    <span className="inline-flex h-11 items-center gap-1.5 rounded-full bg-sunk pr-4 pl-3 transition-colors group-hover:bg-[color-mix(in_oklch,var(--sunk),var(--ink)_5%)] group-focus-visible:ring-2 group-focus-visible:ring-ring">
+      <Settings className={cn("size-[18px] text-ink-2", pending && "animate-spin text-primary")} aria-hidden />
       {label}
-    </>
+    </span>
   );
 }

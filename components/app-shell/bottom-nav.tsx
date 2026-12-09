@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import { ChartPie, History, Plus } from "lucide-react";
@@ -12,26 +13,47 @@ const TABS = [
   { href: "/insights", key: "insights", Icon: ChartPie },
 ] as const;
 
+/**
+ * A floating pill, 12px off the sides and bottom. One ink indicator sits
+ * behind the active tab and slides (transform, spring) to the tapped tab at
+ * once, before the next screen arrives.
+ */
 export function BottomNav() {
   const pathname = usePathname();
   const t = useT();
+  // The tab tapped from this pathname; ignored once the pathname changes.
+  const [tapped, setTapped] = useState<{ index: number; from: string } | null>(null);
+
+  const activeIndex = TABS.findIndex(
+    ({ href }) => pathname === href || pathname.startsWith(`${href}/`),
+  );
+  const shownIndex = tapped && tapped.from === pathname ? tapped.index : activeIndex;
 
   return (
     <nav
       aria-label={t.nav.aria}
-      className="fixed inset-x-0 bottom-0 z-30 border-t bg-background pb-[env(safe-area-inset-bottom)]"
+      className="fixed inset-x-3 bottom-[calc(var(--tabbar-gap)+env(safe-area-inset-bottom))] z-30 mx-auto max-w-[calc(28rem-1.5rem)] rounded-full bg-surface/92 shadow-float backdrop-blur-xl"
     >
-      <ul className="mx-auto grid h-16 w-full max-w-md grid-cols-3">
-        {TABS.map(({ href, key, Icon }) => {
-          const active = pathname === href || pathname.startsWith(`${href}/`);
+      <ul className="relative grid h-[var(--tabbar-h)] grid-cols-3 p-1.5">
+        {shownIndex >= 0 && (
+          <li
+            aria-hidden
+            className="pointer-events-none absolute top-1.5 bottom-1.5 left-1.5 w-[calc((100%-0.75rem)/3)] rounded-full bg-ink transition-transform duration-[var(--dur-enter)] ease-[var(--ease-spring)]"
+            style={{ transform: `translateX(${shownIndex * 100}%)` }}
+          />
+        )}
+        {TABS.map(({ href, key, Icon }, i) => {
+          const active = i === activeIndex;
+          const shown = i === shownIndex;
           return (
-            <li key={href}>
+            <li key={href} className="relative">
               <Link
                 href={href}
                 aria-current={active ? "page" : undefined}
+                onClick={() => setTapped({ index: i, from: pathname })}
                 className={cn(
-                  "group flex h-full flex-col items-center justify-center gap-0.5 text-xs font-medium outline-none transition-colors focus-visible:bg-muted active:bg-muted",
-                  active ? "text-primary" : "text-muted-foreground",
+                  "flex h-full flex-col items-center justify-center gap-0.5 rounded-full text-xs font-medium outline-none transition-colors duration-[var(--dur-state)] focus-visible:ring-2 focus-visible:ring-ring",
+                  shown ? "text-paper" : "text-ink-2",
                 )}
               >
                 <TabContent Icon={Icon} label={t.nav[key]} />
@@ -44,23 +66,13 @@ export function BottomNav() {
   );
 }
 
-/**
- * Inside the tab's Link, so it can see the navigation start: the tapped tab
- * turns primary and its icon pops at once, before the next screen arrives.
- */
+/** Inside the tab's Link, so the icon can show the navigation is under way. */
 function TabContent({ Icon, label }: { Icon: (typeof TABS)[number]["Icon"]; label: string }) {
   const { pending } = useLinkStatus();
   return (
     <>
-      <span
-        className={cn(
-          "flex h-8 w-14 items-center justify-center rounded-full transition-all group-active:scale-90",
-          pending && "bg-primary/10 text-primary",
-        )}
-      >
-        <Icon className={cn("size-6", pending && "animate-pulse")} aria-hidden />
-      </span>
-      <span className={cn(pending && "text-primary")}>{label}</span>
+      <Icon className={cn("size-[22px]", pending && "animate-pulse")} strokeWidth={1.9} aria-hidden />
+      <span className="leading-none">{label}</span>
     </>
   );
 }

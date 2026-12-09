@@ -330,7 +330,7 @@ export function AddBillForm({ data, spaceId, initial, doneHref = "/history" }: P
       />
 
       {/* Stays above the bottom tabs so Save is always one tap away. */}
-      <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] mt-auto border-t bg-background/95 px-4 py-3 backdrop-blur">
+      <div className="sticky bottom-[var(--tabbar-clear)] mt-auto border-t bg-background/95 px-4 py-3 backdrop-blur">
         <Button type="submit" disabled={saving} className="h-14 w-full rounded-xl text-lg font-semibold">
           {saving ? t.common.saving : isEdit ? t.common.update : t.common.save}
         </Button>

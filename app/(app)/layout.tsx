@@ -14,9 +14,10 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="sticky top-0 z-30 border-b bg-background/95 pt-[env(safe-area-inset-top)] backdrop-blur">
-        <div className="mx-auto flex h-14 w-full max-w-md items-center justify-between gap-2 px-4">
-          <p className="truncate text-lg font-semibold">{space.name}</p>
+      {/* On paper, no border: the content scrolls under a soft paper veil. */}
+      <header className="sticky top-0 z-30 bg-background/90 pt-[env(safe-area-inset-top)] backdrop-blur-md">
+        <div className="mx-auto flex h-16 w-full max-w-md items-center justify-between gap-3 px-4">
+          <p className="font-display truncate text-[22px]">{space.name}</p>
           <Suspense fallback={<SettingsButtonFallback />}>
             <SettingsButton />
           </Suspense>
@@ -26,7 +27,8 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
 
       <InstallBanner />
 
-      <div className="flex flex-1 flex-col pb-[calc(4rem+env(safe-area-inset-bottom))]">
+      {/* Clears the floating tab bar, plus breathing room. */}
+      <div className="flex flex-1 flex-col pb-[calc(var(--tabbar-clear)+1rem)]">
         {children}
       </div>
 
