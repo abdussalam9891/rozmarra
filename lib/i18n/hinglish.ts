@@ -40,7 +40,6 @@ export const hinglish = {
     pageTitle: "Shuru karo",
     langHeading: "Bhasha chuno",
     langSample: "Kitna kharcha hua?",
-    themeHeading: "Rang chuno",
     hint: "Baad mein Settings se badal sakte ho.",
     go: "Shuru karo",
   },
@@ -228,10 +227,7 @@ export const hinglish = {
     blue: "Blue",
     purple: "Purple",
     pink: "Pink",
-    red: "Red",
     orange: "Orange",
-    teal: "Teal",
-    indigo: "Indigo",
   },
 
   pwa: {

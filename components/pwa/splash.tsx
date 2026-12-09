@@ -7,7 +7,7 @@
  * same cream as the phone's own PWA splash (manifest background_color), so the
  * hand-over from the OS splash is seamless. Shown once per app session: the
  * inline script in app/layout.tsx hides it on later reloads, and it is skipped
- * entirely for "reduce motion". The logo strokes use the theme's primary colour.
+ * entirely for "reduce motion". Always in the logo's own green, not the theme.
  */
 const WORD = "Rozmarra";
 

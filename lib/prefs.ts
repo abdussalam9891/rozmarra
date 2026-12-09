@@ -7,7 +7,8 @@
 export const LANGS = ["hinglish", "english"] as const;
 export type Lang = (typeof LANGS)[number];
 
-export const THEMES = ["green", "blue", "purple", "pink", "red", "orange", "teal", "indigo"] as const;
+/** Five clearly different colours. Old cookie values (red, teal, indigo) fall back to green. */
+export const THEMES = ["green", "blue", "purple", "pink", "orange"] as const;
 export type Theme = (typeof THEMES)[number];
 
 export const DEFAULT_LANG: Lang = "hinglish";
@@ -35,10 +36,7 @@ export const THEME_HEX: Record<Theme, string> = {
   blue: "#1d4ed8",
   purple: "#7e22ce",
   pink: "#be185d",
-  red: "#b91c1c",
   orange: "#c2410c",
-  teal: "#0f766e",
-  indigo: "#4338ca",
 };
 
 export function isLang(value: unknown): value is Lang {

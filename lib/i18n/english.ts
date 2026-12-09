@@ -38,7 +38,6 @@ export const english: Dict = {
     pageTitle: "Get started",
     langHeading: "Choose language",
     langSample: "How much did you spend?",
-    themeHeading: "Pick a colour",
     hint: "You can change these later in Settings.",
     go: "Get started",
   },
@@ -226,10 +225,7 @@ export const english: Dict = {
     blue: "Blue",
     purple: "Purple",
     pink: "Pink",
-    red: "Red",
     orange: "Orange",
-    teal: "Teal",
-    indigo: "Indigo",
   },
 
   pwa: {

@@ -57,7 +57,7 @@ export function ThemePicker({
   names: Record<Theme, string>;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className="grid grid-cols-4 gap-2">
+    <div role="radiogroup" aria-label={label} className="grid grid-cols-5 gap-1">
       {THEMES.map((th) => {
         const selected = th === value;
         return (
