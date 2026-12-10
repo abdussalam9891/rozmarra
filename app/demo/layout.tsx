@@ -20,10 +20,10 @@ export default async function DemoLayout({ children }: LayoutProps<"/demo">) {
         action={
           <Link
             href="/login"
-            className="group -mr-1 inline-flex h-12 shrink-0 items-center rounded-full px-1 text-[13px] font-medium text-ink outline-none"
+            className="group -mr-1 inline-flex h-12 shrink-0 items-center rounded-full px-1 text-[15px] font-semibold text-paper outline-none"
           >
-            <span className="inline-flex h-11 items-center gap-1.5 rounded-full bg-sunk pr-4 pl-3 group-focus-visible:ring-2 group-focus-visible:ring-ring">
-              <LogIn className="size-[18px] text-ink-2" aria-hidden />
+            <span className="inline-flex h-11 items-center gap-1.5 rounded-full bg-ink pr-4 pl-3.5 group-focus-visible:ring-2 group-focus-visible:ring-ring group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-background">
+              <LogIn className="size-[18px]" aria-hidden />
               {t.login.login}
             </span>
           </Link>
