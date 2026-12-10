@@ -139,7 +139,7 @@ export function ItemsSection(props: Props) {
                   className="flex h-24 w-full flex-col items-center justify-center gap-1 rounded-[18px] border border-dashed border-ink/25 p-2 text-center text-ink disabled:text-ink-3"
                 >
                   <Plus className="size-6" aria-hidden />
-                  <span className="line-clamp-2 text-xs font-medium break-all">
+                  <span className="line-clamp-2 text-[13px] leading-tight font-medium break-words">
                     {creating ? t.add.adding : t.add.addNew(query.trim())}
                   </span>
                 </button>

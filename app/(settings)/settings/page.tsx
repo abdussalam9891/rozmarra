@@ -5,6 +5,7 @@ import { SettingsView } from "@/components/settings/settings-view";
 import { safeNext } from "@/lib/auth/safe-next";
 import { currentMonthIST, isMonthKey, type MonthKey } from "@/lib/dates";
 import { getPrefs, getT } from "@/lib/i18n/server";
+import { getRecurringBills, getRecurringCategories } from "@/lib/recurring-data";
 import { getCurrentContext, getSpaceMembers } from "@/lib/spaces";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -32,11 +33,13 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
   if (!ctx) redirect("/login");
   if (!ctx.space) redirect("/welcome");
 
-  const [query, members, { theme }, t] = await Promise.all([
+  const [query, members, { theme }, t, recurring, recurringCategories] = await Promise.all([
     searchParams,
     getSpaceMembers(ctx.space.id),
     getPrefs(),
     getT(),
+    getRecurringBills(ctx.space.id, ctx.user.id, ctx.space.role === "owner"),
+    getRecurringCategories(ctx.space.id),
   ]);
   const back = backTarget(query.back);
 
@@ -58,6 +61,8 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
           members={members}
           theme={theme}
           exportMonth={monthOf(back, currentMonthIST())}
+          recurring={recurring}
+          recurringCategories={recurringCategories}
         />
       </main>
     </div>

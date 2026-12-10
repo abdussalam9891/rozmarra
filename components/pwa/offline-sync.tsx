@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { logAppErrorAction } from "@/lib/actions/spaces";
 import { useRouter } from "next/navigation";
 import { CloudOff, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
@@ -52,6 +53,7 @@ export function OfflineSync() {
     for (const { bill, error } of res.rejected) {
       const amount = bill.input.totalPaise ? formatINR(bill.input.totalPaise) : t.common.priceMissing;
       toast.error(t.pwa.rejected(amount, error), { duration: 15_000 });
+      void logAppErrorAction("offline.rejected", error);
     }
     if (res.stopped === "auth" && !authToastShown.current) {
       authToastShown.current = true;

@@ -1,3 +1,4 @@
+import { todayIST } from "@/lib/dates";
 import { isUnit, lastPriceKey, type Unit } from "@/lib/bill-draft";
 import { displayName } from "@/lib/i18n";
 import { getT } from "@/lib/i18n/server";
@@ -69,4 +70,24 @@ export async function getAddScreenData(spaceId: string): Promise<AddScreenData> 
     })),
     lastUnitPrices,
   };
+}
+
+/** Today's (IST) spending in this space, for the "Aaj ka total" line after a save. RLS-scoped. */
+export async function getTodayTotalPaise(spaceId: string): Promise<number> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("bills")
+    .select("total_paise")
+    .eq("space_id", spaceId)
+    .eq("spent_on", todayIST())
+    .is("deleted_at", null);
+  if (error || !data) return 0;
+  return data.reduce((sum, b) => sum + (b.total_paise ?? 0), 0);
+}
+
+/** Has anyone logged a bill in this space yet? (Drives the first-run hint.) */
+export async function hasAnyBill(spaceId: string): Promise<boolean> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("bills").select("id").eq("space_id", spaceId).limit(1);
+  return Boolean(data?.length);
 }

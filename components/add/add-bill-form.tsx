@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { logAppErrorAction } from "@/lib/actions/spaces";
 import { UNDO_TOAST_MS } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { Check } from "lucide-react";
@@ -43,9 +44,13 @@ type Props = {
   initial?: DraftInitial;
   /** Edit mode: where to go after saving. */
   doneHref?: string;
+  /** Today's total so far, so a save can say "Aaj ka total ₹340". */
+  todayPaise?: number;
+  /** No bill in this space yet: show a one-line example under the amount. */
+  firstRun?: boolean;
 };
 
-export function AddBillForm({ data, spaceId, initial, doneHref = "/history" }: Props) {
+export function AddBillForm({ data, spaceId, initial, doneHref = "/history", todayPaise = 0, firstRun = false }: Props) {
   const isEdit = initial !== undefined;
   const router = useRouter();
   const t = useT();
@@ -66,6 +71,9 @@ export function AddBillForm({ data, spaceId, initial, doneHref = "/history" }: P
   // Save button shows "✓ Added" with a gold coin for a moment after a save.
   const [justSaved, setJustSaved] = useState(0);
   const amountRef = useRef<HTMLInputElement>(null);
+  // Running total for today: starts from the server's figure, moves with saves and undos.
+  const [todayTotal, setTodayTotal] = useState(todayPaise);
+  const [showHint, setShowHint] = useState(firstRun && !isEdit);
 
   useEffect(() => {
     if (!justSaved) return;
@@ -247,9 +255,23 @@ export function AddBillForm({ data, spaceId, initial, doneHref = "/history" }: P
           router.push(doneHref);
           return;
         }
+        const countsToday = date.kind === "today" && totalPaise !== null;
+        const newToday = countsToday ? todayTotal + totalPaise : todayTotal;
+        if (countsToday) setTodayTotal(newToday);
+        setShowHint(false);
         toast.success(
           totalPaise === null ? t.add.addedNoPrice : t.add.added(formatINR(totalPaise)),
-          { action: { label: t.common.undo, onClick: () => undo(res.data.id) }, duration: UNDO_TOAST_MS },
+          {
+            description: newToday > 0 ? t.add.todayTotal(formatINR(newToday)) : undefined,
+            action: {
+              label: t.common.undo,
+              onClick: () => {
+                if (countsToday) setTodayTotal((v) => v - totalPaise);
+                undo(res.data.id);
+              },
+            },
+            duration: UNDO_TOAST_MS,
+          },
         );
         celebrate();
         reset();
@@ -263,6 +285,7 @@ export function AddBillForm({ data, spaceId, initial, doneHref = "/history" }: P
           }
         }
         // The draft (and its id) is kept, so tapping Save again is safe.
+        void logAppErrorAction("add.save", err instanceof Error ? err.message : String(err));
         toast.error(
           isEdit
             ? t.add.editNeedsNet
@@ -293,6 +316,9 @@ export function AddBillForm({ data, spaceId, initial, doneHref = "/history" }: P
           invalid={showErrors && !!amount.error}
           aria-describedby={amount.error ? "amount_error" : undefined}
         />
+        {showHint && amountText.trim() === "" && (
+          <p className="text-[13px] text-ink-3">{t.add.firstRunHint}</p>
+        )}
         {amount.error && amountText.trim() !== "" && (
           <p id="amount_error" className="text-[13px] text-danger">
             {t.err[amount.error]}

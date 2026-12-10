@@ -5,7 +5,7 @@
  * Pure CSS (styles in app/globals.css, `.rz-splash`), rendered on the server,
  * so it is on screen from the first paint, before any JS runs. It starts on the
  * same cream as the phone's own PWA splash (manifest background_color), so the
- * hand-over from the OS splash is seamless. Shown once per app session: the
+ * hand-over from the OS splash is seamless. Shown once a day per phone: the
  * inline script in app/layout.tsx hides it on later reloads, and it is skipped
  * entirely for "reduce motion". Always in the logo's own green, not the theme.
  */
@@ -67,6 +67,10 @@ export function Splash({ tagline }: { tagline: string }) {
   );
 }
 
-/** Runs before first paint: show the splash only on the first load of a session. */
+/**
+ * Runs before first paint: show the splash at most once a day per phone.
+ * (sessionStorage resets every time the installed app is closed, which made
+ * it play on almost every open and slowed down logging.)
+ */
 export const SPLASH_ONCE_SCRIPT =
-  "try{var s=sessionStorage;if(s.getItem('rz-splash'))document.documentElement.dataset.splash='off';else s.setItem('rz-splash','1')}catch(e){}";
+  "try{var l=localStorage,d=new Date().toDateString();if(l.getItem('rz-splash')===d)document.documentElement.dataset.splash='off';else l.setItem('rz-splash',d)}catch(e){}";

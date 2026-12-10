@@ -2,9 +2,12 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Check, House, LogOut, Plus, ShieldCheck, UserPlus } from "lucide-react";
+import { Check, DoorOpen, House, LogOut, Plus, ShieldCheck, UserPlus } from "lucide-react";
+import { toast } from "sonner";
 import { useT } from "@/components/i18n/i18n-provider";
 import {
+  leaveSpaceAction,
+  removeMemberAction,
   renameSpaceAction,
   signOutAction,
   switchSpaceAction,
@@ -12,12 +15,15 @@ import {
 } from "@/lib/actions/spaces";
 import type { MonthKey } from "@/lib/dates";
 import type { Theme } from "@/lib/prefs";
+import type { RecurringBill, RecurringCategory } from "@/lib/recurring-data";
 import type { MySpace, SpaceMember } from "@/lib/spaces";
+import { RecurringSettings } from "@/components/recurring/recurring-settings";
 import { cn } from "@/lib/utils";
 import { clearOfflinePages } from "@/components/pwa/clear-offline-data";
 import { PrivacyLink } from "@/components/privacy/privacy-link";
 import { DeleteAccount } from "./delete-account";
 import { DisplayPrefs } from "./display-prefs";
+import { ConfirmAction } from "./confirm-action";
 import { ExportCsvLink } from "./export-csv-link";
 import { InlineNameForm } from "./inline-name-form";
 import { InviteCard } from "./invite-card";
@@ -32,15 +38,28 @@ type Props = {
   theme: Theme;
   /** Month to export: the one the user was looking at before opening Settings. */
   exportMonth: MonthKey;
+  recurring: RecurringBill[];
+  recurringCategories: RecurringCategory[];
 };
 
 /** Everything on the Settings page, as grouped cards. */
-export function SettingsView({ userId, email, space, spaces, members, theme, exportMonth }: Props) {
+export function SettingsView({
+  userId,
+  email,
+  space,
+  spaces,
+  members,
+  theme,
+  exportMonth,
+  recurring,
+  recurringCategories,
+}: Props) {
   const isOwner = space.role === "owner";
   const t = useT();
   // Alone in this space: keep the invite code tucked away until asked for.
   const alone = members.length <= 1;
   const [showInvite, setShowInvite] = useState(false);
+  const [removing, setRemoving] = useState<SpaceMember | null>(null);
 
   return (
     // key: reset form state when the current space changes
@@ -72,10 +91,10 @@ export function SettingsView({ userId, email, space, spaces, members, theme, exp
               </span>
             </button>
           </SettingsCard>
-          {showInvite && <InviteCard spaceName={space.name} code={space.inviteCode} />}
+          {showInvite && <InviteCard spaceName={space.name} code={space.inviteCode} spaceId={space.id} isOwner={isOwner} />}
         </div>
       ) : (
-        <InviteCard spaceName={space.name} code={space.inviteCode} />
+        <InviteCard spaceName={space.name} code={space.inviteCode} spaceId={space.id} isOwner={isOwner} />
       )}
 
       {/* Home: name and members */}
@@ -116,13 +135,39 @@ export function SettingsView({ userId, email, space, spaces, members, theme, exp
                     {m.role === "owner" && (
                       <span className="shrink-0 text-[13px] text-ink-2">{t.common.owner}</span>
                     )}
+                    {isOwner && m.userId !== userId && (
+                      <button
+                        type="button"
+                        onClick={() => setRemoving(m)}
+                        className="-mr-2 flex min-h-12 shrink-0 items-center rounded-full px-3 text-[13px] font-semibold text-danger outline-none focus-visible:ring-2 focus-visible:ring-ring active:bg-sunk/60"
+                      >
+                        {t.settings.remove}
+                      </button>
+                    )}
                   </span>
                 </li>
               ))}
             </ul>
           </div>
+          {removing && (
+            <ConfirmAction
+              key={removing.userId}
+              warning={t.settings.removeConfirm(removing.displayName)}
+              onConfirm={async () => {
+                const res = await removeMemberAction(space.id, removing.userId);
+                if (!res.ok) return res.error;
+                toast.success(t.settings.removed(removing.displayName));
+                setRemoving(null);
+              }}
+              defaultOpen
+              onCancel={() => setRemoving(null)}
+              trigger={() => null}
+            />
+          )}
         </SettingsCard>
       </section>
+
+      <RecurringSettings rules={recurring} categories={recurringCategories} />
 
       {/* You */}
       <section>
@@ -181,6 +226,7 @@ export function SettingsView({ userId, email, space, spaces, members, theme, exp
         <SectionLabel>{t.settings.sectionMore}</SectionLabel>
         <SettingsCard>
           <ExportCsvLink month={exportMonth} />
+          <ExportCsvLink month="all" />
           <Link href="/welcome" className={rowClass}>
             <IconBadge>
               <Plus className="size-5" aria-hidden />
@@ -198,6 +244,27 @@ export function SettingsView({ userId, email, space, spaces, members, theme, exp
         </SettingsCard>
       </section>
 
+      <section>
+        <SectionLabel>{t.settings.sectionDanger}</SectionLabel>
+        <SettingsCard>
+          <ConfirmAction
+            warning={alone ? t.settings.leaveConfirmAlone : t.settings.leaveConfirmShared}
+            onConfirm={async () => {
+              const res = await leaveSpaceAction(space.id);
+              if (!res.ok) return res.error;
+            }}
+            trigger={(open) => (
+              <button type="button" onClick={open} className={rowClass}>
+                <IconBadge>
+                  <DoorOpen className="size-5" aria-hidden />
+                </IconBadge>
+                <span className="flex-1">{t.settings.leave}</span>
+              </button>
+            )}
+          />
+        </SettingsCard>
+      </section>
+
       <SettingsCard>
         <form action={signOutAction} onSubmit={() => void clearOfflinePages()}>
           <button type="submit" className={cn(rowClass, "justify-center font-semibold text-danger")}>
@@ -211,3 +278,4 @@ export function SettingsView({ userId, email, space, spaces, members, theme, exp
     </div>
   );
 }
+

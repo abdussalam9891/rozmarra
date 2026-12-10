@@ -70,6 +70,7 @@ export type Database = {
           note: string | null
           payment_mode: string
           price_missing: boolean | null
+          recurring_id: string | null
           space_id: string
           spent_on: string
           total_paise: number | null
@@ -85,6 +86,7 @@ export type Database = {
           note?: string | null
           payment_mode?: string
           price_missing?: never
+          recurring_id?: string | null
           space_id: string
           spent_on?: string
           total_paise?: number | null
@@ -99,6 +101,7 @@ export type Database = {
           note?: string | null
           payment_mode?: string
           price_missing?: never
+          recurring_id?: string | null
           space_id?: string
           spent_on?: string
           total_paise?: number | null
@@ -215,6 +218,45 @@ export type Database = {
           },
         ]
       }
+      recurring_bills: {
+        Row: {
+          category_id: string
+          created_at: string
+          created_by: string | null
+          day_of_month: number
+          id: string
+          note: string | null
+          payment_mode: string
+          space_id: string
+          starts_on: string
+          total_paise: number
+        }
+        Insert: {
+          category_id: string
+          created_at?: string
+          created_by?: string | null
+          day_of_month: number
+          id?: string
+          note?: string | null
+          payment_mode?: string
+          space_id: string
+          starts_on?: string
+          total_paise: number
+        }
+        Update: {
+          category_id?: string
+          created_at?: string
+          created_by?: string | null
+          day_of_month?: number
+          id?: string
+          note?: string | null
+          payment_mode?: string
+          space_id?: string
+          starts_on?: string
+          total_paise?: number
+        }
+        Relationships: []
+      }
       space_members: {
         Row: {
           display_name: string
@@ -309,6 +351,13 @@ export type Database = {
       }
     }
     Functions: {
+      delete_my_account: { Args: never; Returns: undefined }
+      leave_space: { Args: { p_space_id: string }; Returns: undefined }
+      post_due_recurring: { Args: { p_space_id: string }; Returns: number }
+      space_search: { Args: { p_query: string; p_space_id: string }; Returns: Json }
+      log_app_error: { Args: { p_message: string; p_where: string }; Returns: undefined }
+      remove_member: { Args: { p_space_id: string; p_user_id: string }; Returns: undefined }
+      rotate_invite_code: { Args: { p_space_id: string }; Returns: string }
       create_space: {
         Args: { p_display_name?: string; p_name: string }
         Returns: {

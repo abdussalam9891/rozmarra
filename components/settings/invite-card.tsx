@@ -1,17 +1,29 @@
 "use client";
 
-import { Copy } from "lucide-react";
+import { Copy, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { useLang, useT } from "@/components/i18n/i18n-provider";
 import { WhatsAppIcon } from "@/components/icons/whatsapp-icon";
+import { rotateInviteCodeAction } from "@/lib/actions/spaces";
 import { whatsAppInviteUrl } from "@/lib/invite";
+import { ConfirmAction } from "./confirm-action";
 import { cn } from "@/lib/utils";
 
 const pill =
   "flex h-12 items-center justify-center gap-2 rounded-full text-[15px] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface";
 
 /** The invite code as big letter tiles, with Copy and a WhatsApp share. */
-export function InviteCard({ spaceName, code }: { spaceName: string; code: string }) {
+export function InviteCard({
+  spaceName,
+  code,
+  spaceId,
+  isOwner,
+}: {
+  spaceName: string;
+  code: string;
+  spaceId: string;
+  isOwner: boolean;
+}) {
   const t = useT();
   const lang = useLang();
 
@@ -55,6 +67,31 @@ export function InviteCard({ spaceName, code }: { spaceName: string; code: strin
           {t.settings.whatsapp}
         </button>
       </div>
+
+      {/* Owner only: if the code got forwarded too widely, make a new one. */}
+      {isOwner && (
+        <div className="-mx-4 -mb-4 border-t border-line">
+          <ConfirmAction
+            danger={false}
+            warning={t.settings.newCodeConfirm}
+            onConfirm={async () => {
+              const res = await rotateInviteCodeAction(spaceId);
+              if (!res.ok) return res.error;
+              toast.success(t.settings.newCodeDone);
+            }}
+            trigger={(open) => (
+              <button
+                type="button"
+                onClick={open}
+                className="flex min-h-12 w-full items-center justify-center gap-2 text-[15px] font-medium text-ink-2 outline-none focus-visible:bg-brand-soft active:bg-sunk/60"
+              >
+                <RefreshCw className="size-4" aria-hidden />
+                {t.settings.newCode}
+              </button>
+            )}
+          />
+        </div>
+      )}
     </div>
   );
 }

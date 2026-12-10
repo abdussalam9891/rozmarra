@@ -164,3 +164,28 @@ Settings → **Export CSV** downloads the month that's open on History or Insigh
 1. Money is stored and handled as integer **paise** (`bigint` in Postgres). Use `parseRupeesToPaise` for input and `formatINR` for display.
 2. The day an expense belongs to is its **IST** date. Use `todayIST()` and `toISTDate()` from `lib/dates.ts`.
 3. Every data row has `space_id`, and every table has RLS.
+
+## After every migration
+
+1. `npm run db:push` — apply it to the linked Supabase project.
+2. `npm run db:test:remote` — every pgTAP file must pass (rls, history, access, features).
+3. `npm run db:types` — regenerate `lib/database.types.ts`.
+
+## Weekly checks (Supabase → SQL editor)
+
+Who logged this week:
+
+```sql
+select m.display_name, count(distinct b.spent_on) as days_logged, count(*) as bills
+from bills b join space_members m on m.user_id = b.added_by and m.space_id = b.space_id
+where b.deleted_at is null and b.created_at > now() - interval '7 days'
+group by 1 order by 2 desc;
+```
+
+Errors the app reported (save failures, crashed screens, rejected offline entries):
+
+```sql
+select created_at, where_, message from private.app_errors order by created_at desc limit 50;
+```
+
+Backup: Settings → "Full backup (all months, CSV)" once a month. The free Supabase plan has no point-in-time recovery.

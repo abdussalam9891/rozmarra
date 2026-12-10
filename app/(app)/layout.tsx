@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { BottomNav } from "@/components/app-shell/bottom-nav";
 import { InstallBanner } from "@/components/pwa/install-banner";
 import { OfflineSync } from "@/components/pwa/offline-sync";
+import { RecurringRunner } from "@/components/recurring/recurring-runner";
 import { SettingsButton, SettingsButtonFallback } from "@/components/settings/settings-button";
 import { getCurrentContext } from "@/lib/spaces";
 
@@ -33,6 +34,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
       </div>
 
       <BottomNav />
+      <RecurringRunner spaceId={space.id} />
     </div>
   );
 }

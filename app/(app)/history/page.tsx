@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Search, X } from "lucide-react";
 import { redirect } from "next/navigation";
 import { FilterChips } from "@/components/history/filter-chips";
 import { HistoryFeedView } from "@/components/history/history-feed";
 import { MonthSwitcher } from "@/components/month-switcher";
 import { currentMonthIST, isMonthKey, monthTitle, todayIST } from "@/lib/dates";
 import { historyHref, type HistoryFilters } from "@/lib/history";
-import { getHistory } from "@/lib/history-data";
+import { getHistory, searchHistory } from "@/lib/history-data";
 import { getT } from "@/lib/i18n/server";
 import { formatINR } from "@/lib/money";
 import { getCurrentContext, getSpaceMembers } from "@/lib/spaces";
@@ -38,6 +38,33 @@ export default async function HistoryPage({ searchParams }: PageProps<"/history"
     category: category && spaceIdSchema.safeParse(category).success ? category : null,
   };
 
+  const rawQ = param(query.q)?.trim() ?? "";
+  const q = rawQ.length >= 2 ? rawQ.slice(0, 60) : null;
+
+  if (q) {
+    const [results, t] = await Promise.all([searchHistory(ctx.space.id, q), getT()]);
+    const count = results.days.reduce((n, d) => n + d.bill_count, 0);
+    return (
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col">
+        <h1 className="sr-only">{t.history.searchTitle}</h1>
+        <div className="rz-enter flex flex-col gap-4 px-5 pt-1">
+          <SearchBox q={q} placeholder={t.history.searchPlaceholder} clearLabel={t.history.searchClear} />
+          <div className="flex items-end justify-between gap-3">
+            <p className="text-[13px] text-ink-2">{t.history.searchCount(count, q)}</p>
+            <p className="font-display text-[28px] tabular-nums">{formatINR(results.month_total_paise)}</p>
+          </div>
+        </div>
+        <HistoryFeedView
+          days={results.days}
+          today={todayIST()}
+          filtered
+          clearFiltersHref="/history"
+          backHref={`/history?q=${encodeURIComponent(q)}`}
+        />
+      </main>
+    );
+  }
+
   const [feed, t] = await Promise.all([getHistory(ctx.space.id, filters), getT()]);
   const filtered = filters.member !== null || filters.category !== null;
   const here = historyHref(filters, currentMonth);
@@ -47,6 +74,7 @@ export default async function HistoryPage({ searchParams }: PageProps<"/history"
       <h1 className="sr-only">History</h1>
 
       <div className="rz-enter flex flex-col gap-4 px-5 pt-1">
+        <SearchBox q="" placeholder={t.history.searchPlaceholder} clearLabel={t.history.searchClear} />
         <MonthSwitcher
           month={filters.month}
           currentMonth={currentMonth}
@@ -94,5 +122,34 @@ export default async function HistoryPage({ searchParams }: PageProps<"/history"
         backHref={here}
       />
     </main>
+  );
+}
+
+/** Plain GET form: works before JS loads, and the URL can be shared. */
+function SearchBox({ q, placeholder, clearLabel }: { q: string; placeholder: string; clearLabel: string }) {
+  return (
+    <form action="/history" role="search" className="relative">
+      <Search className="pointer-events-none absolute top-1/2 left-4 size-[18px] -translate-y-1/2 text-ink-3" aria-hidden />
+      <input
+        type="search"
+        name="q"
+        defaultValue={q}
+        placeholder={placeholder}
+        aria-label={placeholder}
+        minLength={2}
+        maxLength={60}
+        enterKeyHint="search"
+        className="h-12 w-full rounded-full bg-sunk pr-12 pl-11 text-[15px] text-ink outline-none placeholder:text-ink-3 focus-visible:ring-2 focus-visible:ring-ring"
+      />
+      {q && (
+        <Link
+          href="/history"
+          aria-label={clearLabel}
+          className="absolute top-0 right-0 flex size-12 items-center justify-center rounded-full text-ink-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <X className="size-[18px]" aria-hidden />
+        </Link>
+      )}
+    </form>
   );
 }

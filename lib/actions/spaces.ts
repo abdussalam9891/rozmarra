@@ -163,3 +163,73 @@ export async function signOutAction(): Promise<void> {
   revalidatePath("/", "layout");
   redirect("/login");
 }
+
+// ---------------------------------------------------------------------------
+// Access management and account deletion (owner/self checks live in the RPCs).
+// ---------------------------------------------------------------------------
+
+export type SimpleResult<T = undefined> = { ok: true; data: T } | { ok: false; error: string };
+
+function accessError(t: Dict, error: PostgrestError): string {
+  if (error.code === "42501") {
+    return error.message.includes("Login required") ? t.err.loginAgain : t.err.onlyOwnerAction;
+  }
+  return t.err.generic;
+}
+
+/** Owner removes someone from the space. Their bills stay in the history. */
+export async function removeMemberAction(spaceId: string, userId: string): Promise<SimpleResult> {
+  const t = await getT();
+  const s = spaceIdSchema.safeParse(spaceId);
+  const u = spaceIdSchema.safeParse(userId);
+  if (!s.success || !u.success) return { ok: false, error: t.err.generic };
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("remove_member", { p_space_id: s.data, p_user_id: u.data });
+  if (error) return { ok: false, error: accessError(t, error) };
+  revalidatePath("/", "layout");
+  return { ok: true, data: undefined };
+}
+
+/** Owner makes a new invite code; the old one stops working at once. */
+export async function rotateInviteCodeAction(spaceId: string): Promise<SimpleResult<string>> {
+  const t = await getT();
+  const s = spaceIdSchema.safeParse(spaceId);
+  if (!s.success) return { ok: false, error: t.err.generic };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("rotate_invite_code", { p_space_id: s.data });
+  if (error || typeof data !== "string") {
+    return { ok: false, error: error ? accessError(t, error) : t.err.generic };
+  }
+  revalidatePath("/", "layout");
+  return { ok: true, data };
+}
+
+/** Leave the space (an owner hands over; the last member deletes it). */
+export async function leaveSpaceAction(spaceId: string): Promise<SimpleResult> {
+  const t = await getT();
+  const s = spaceIdSchema.safeParse(spaceId);
+  if (!s.success) return { ok: false, error: t.err.generic };
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("leave_space", { p_space_id: s.data });
+  if (error) return { ok: false, error: accessError(t, error) };
+
+  (await cookies()).delete(CURRENT_SPACE_COOKIE);
+  revalidatePath("/", "layout");
+  redirect("/add"); // the layout sends them to /welcome if no space is left
+}
+
+/** Best-effort error report from the app; never throws. */
+export async function logAppErrorAction(where: string, message: string): Promise<void> {
+  try {
+    const supabase = await createClient();
+    await supabase.rpc("log_app_error", {
+      p_where: String(where).slice(0, 80),
+      p_message: String(message).slice(0, 500),
+    });
+  } catch {
+    // Reporting must never break the app.
+  }
+}

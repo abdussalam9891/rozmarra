@@ -13,7 +13,7 @@
  *
  * Bump VERSION to drop all old caches on the next visit.
  */
-const VERSION = "v3"; // v3: transparent "any" icons for a cleaner launch splash
+const VERSION = "v4"; // v4: 7-day limit on offline pages
 const STATIC_CACHE = `rz-static-${VERSION}`;
 const PAGE_CACHE = `rz-pages-${VERSION}`;
 const APP_PAGES = ["/add", "/history", "/insights"];
@@ -93,12 +93,26 @@ async function cacheFirst(request) {
 const OFFLINE_HTML = `<!doctype html><html lang="en-IN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Offline · Rozmarra</title>
-<style>body{font-family:system-ui,sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0;padding:24px;text-align:center;color:#171717}
-a{display:inline-block;margin-top:16px;padding:14px 20px;border-radius:12px;background:#15803d;color:#fff;text-decoration:none;font-weight:600}</style>
-</head><body><div><p style="font-size:40px;margin:0">📶</p>
-<p style="font-size:18px">Internet nahi hai.<br>Yeh page abhi offline nahi khulta.</p>
-<p style="font-size:15px;color:#737373">You're offline. This page isn't available offline yet.</p>
+<style>body{font-family:system-ui,sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0;padding:24px;text-align:center;color:#14201A;background:#F7F3EA}
+a{display:inline-block;margin-top:16px;padding:14px 20px;border-radius:12px;background:#14201A;color:#F7F3EA;border-radius:999px;text-decoration:none;font-weight:600}</style>
+</head><body><div><p style="font-size:18px">Internet nahi hai.<br>Yeh page abhi offline nahi khulta.</p>
+<p style="font-size:15px;color:#5C6660">You're offline. This page isn't available offline yet.</p>
 <a href="/add">Kharcha add karo · Add expense</a></div></body></html>`;
+
+// Offline copies of pages hold the family's spending: keep them at most 7 days.
+const PAGE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+
+async function freshPage(cache, key) {
+  if (!key) return undefined;
+  const res = await cache.match(key);
+  if (!res) return undefined;
+  const saved = Date.parse(res.headers.get("date") || "");
+  if (!Number.isFinite(saved) || Date.now() - saved > PAGE_MAX_AGE_MS) {
+    await cache.delete(key);
+    return undefined;
+  }
+  return res;
+}
 
 async function networkFirstPage(request, key) {
   try {
@@ -110,7 +124,7 @@ async function networkFirstPage(request, key) {
     return response;
   } catch {
     const cache = await caches.open(PAGE_CACHE);
-    const cached = (key && (await cache.match(key))) || (await cache.match("/add"));
+    const cached = (await freshPage(cache, key)) || (await freshPage(cache, "/add"));
     if (cached) return cached;
     return new Response(OFFLINE_HTML, {
       status: 503,

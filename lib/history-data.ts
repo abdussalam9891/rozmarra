@@ -32,3 +32,26 @@ export async function getHistory(spaceId: string, filters: HistoryFilters): Prom
     })),
   };
 }
+
+/**
+ * Bills of all time whose note, category or an item matches `q` (max 100,
+ * newest first), in the same shape as the month feed. Runs under RLS.
+ */
+export async function searchHistory(spaceId: string, q: string): Promise<HistoryFeed> {
+  const [supabase, t] = await Promise.all([createClient(), getT()]);
+  const { data, error } = await supabase.rpc("space_search", { p_space_id: spaceId, p_query: q });
+  if (error) throw error;
+  const feed = data as unknown as HistoryFeed;
+  const name = (n: string) => displayName(t, n);
+  return {
+    ...feed,
+    days: feed.days.map((d) => ({
+      ...d,
+      bills: d.bills.map((b) => ({
+        ...b,
+        category_name: name(b.category_name),
+        items: b.items.map((i) => ({ ...i, name: name(i.name) })),
+      })),
+    })),
+  };
+}
