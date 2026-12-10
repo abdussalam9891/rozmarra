@@ -25,7 +25,7 @@ export const LANG_TAGS: Record<Lang, string> = {
 export const THEMES = ["green", "blue", "purple", "pink", "orange"] as const;
 export type Theme = (typeof THEMES)[number];
 
-export const DEFAULT_LANG: Lang = "hinglish";
+export const DEFAULT_LANG: Lang = "english";
 export const DEFAULT_THEME: Theme = "green";
 
 export const LANG_COOKIE = "rz_lang";
