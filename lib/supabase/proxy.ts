@@ -6,7 +6,12 @@ import { LANG_COOKIE } from "@/lib/prefs";
 
 /** Paths reachable while signed out. */
 function isPublicPath(pathname: string): boolean {
-  return pathname === "/login" || pathname === "/start" || pathname.startsWith("/auth/");
+  return (
+    pathname === "/login" ||
+    pathname === "/start" ||
+    pathname === "/privacy" ||
+    pathname.startsWith("/auth/")
+  );
 }
 
 /**
@@ -21,6 +26,8 @@ function needsStart(request: NextRequest): boolean {
   if (request.headers.get("sec-fetch-mode") !== "navigate") return false;
   if (request.headers.has("rsc") || request.headers.has("next-action")) return false;
   const { pathname } = request.nextUrl;
+  // /privacy opens directly: people (and Google's reviewers) follow a link to it.
+  if (pathname === "/privacy") return false;
   return pathname !== "/start" && pathname !== "/export" && !pathname.startsWith("/auth/");
 }
 

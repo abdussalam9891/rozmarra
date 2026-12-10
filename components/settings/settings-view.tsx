@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Check, House, LogOut, Plus, UserPlus } from "lucide-react";
+import { Check, House, LogOut, Plus, ShieldCheck, UserPlus } from "lucide-react";
 import { useT } from "@/components/i18n/i18n-provider";
 import {
   renameSpaceAction,
@@ -15,6 +15,7 @@ import type { Theme } from "@/lib/prefs";
 import type { MySpace, SpaceMember } from "@/lib/spaces";
 import { cn } from "@/lib/utils";
 import { clearOfflinePages } from "@/components/pwa/clear-offline-data";
+import { PrivacyLink } from "@/components/privacy/privacy-link";
 import { DisplayPrefs } from "./display-prefs";
 import { ExportCsvLink } from "./export-csv-link";
 import { InlineNameForm } from "./inline-name-form";
@@ -186,6 +187,13 @@ export function SettingsView({ userId, email, space, spaces, members, theme, exp
             <span className="flex-1">{t.settings.newHome}</span>
             <RowChevron />
           </Link>
+          <PrivacyLink className={rowClass}>
+            <IconBadge>
+              <ShieldCheck className="size-5" aria-hidden />
+            </IconBadge>
+            <span className="flex-1">{t.privacy.title}</span>
+            <RowChevron />
+          </PrivacyLink>
         </SettingsCard>
       </section>
 

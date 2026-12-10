@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { LoginForm } from "@/components/auth/login-form";
+import { PrivacyLink } from "@/components/privacy/privacy-link";
 import { LogoMark } from "@/components/logo-mark";
 import { safeNext } from "@/lib/auth/safe-next";
 import { getT } from "@/lib/i18n/server";
@@ -37,6 +38,9 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           </p>
         )}
         <LoginForm next={next} />
+        <PrivacyLink className="flex h-12 items-center justify-center self-center rounded-full px-3 text-[13px] text-ink-2 underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          {t.privacy.title}
+        </PrivacyLink>
       </div>
     </main>
   );

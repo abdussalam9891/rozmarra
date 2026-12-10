@@ -33,6 +33,15 @@ export function getPublicEnv(): PublicEnv {
   return cached;
 }
 
+/**
+ * Contact address shown on /privacy (server only, read at request time).
+ * Null when unset or not a valid email: the page then shows a fallback line.
+ */
+export function getContactEmail(): string | null {
+  const parsed = z.email().safeParse(process.env.CONTACT_EMAIL?.trim());
+  return parsed.success ? parsed.data : null;
+}
+
 /** True when Supabase env vars are present (used to no-op the proxy during setup). */
 export function hasSupabaseEnv(): boolean {
   return Boolean(

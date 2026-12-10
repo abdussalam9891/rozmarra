@@ -138,6 +138,7 @@ Settings → **Export CSV** downloads the month that's open on History or Insigh
    | `NEXT_PUBLIC_SUPABASE_URL` | `https://<project-ref>.supabase.co` |
    | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | the `sb_publishable_…` key |
    | `NEXT_PUBLIC_SITE_URL` | `https://<your-app>.vercel.app` (optional) |
+   | `CONTACT_EMAIL` | email shown publicly on `/privacy` (set before sharing outside the family) |
 
    `NEXT_PUBLIC_*` values are baked in at build time, so redeploy after changing them.
 4. **Deploy**, then note the production URL.

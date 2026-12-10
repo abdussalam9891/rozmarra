@@ -11,7 +11,14 @@ import { OPENED_FROM_APP_KEY } from "./settings-button";
  * was. Opened any other way (a shared link, a fresh tab), history might lead
  * out of the app, so it goes to `fallback` instead.
  */
-export function BackButton({ fallback }: { fallback: string }) {
+export function BackButton({
+  fallback,
+  openedKey = OPENED_FROM_APP_KEY,
+}: {
+  fallback: string;
+  /** sessionStorage flag set by the link that opens this page. */
+  openedKey?: string;
+}) {
   const t = useT();
   const router = useRouter();
 
@@ -21,8 +28,8 @@ export function BackButton({ fallback }: { fallback: string }) {
       onClick={() => {
         let fromApp = false;
         try {
-          fromApp = sessionStorage.getItem(OPENED_FROM_APP_KEY) === "1";
-          sessionStorage.removeItem(OPENED_FROM_APP_KEY);
+          fromApp = sessionStorage.getItem(openedKey) === "1";
+          sessionStorage.removeItem(openedKey);
         } catch {
           // storage blocked: use the fallback
         }
