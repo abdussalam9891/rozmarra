@@ -1,0 +1,81 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { UserX } from "lucide-react";
+import { toast } from "sonner";
+import { useT } from "@/components/i18n/i18n-provider";
+import { clearAllOfflineData } from "@/components/pwa/clear-offline-data";
+import { deleteAccountAction, signOutAction } from "@/lib/actions/spaces";
+import { cn } from "@/lib/utils";
+import { IconBadge, RowChevron, SettingsCard, rowClass } from "./settings-ui";
+
+const pill =
+  "flex h-12 w-full items-center justify-center rounded-full px-4 text-[15px] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:bg-sunk disabled:text-ink-3";
+
+/**
+ * Last thing on Settings. The one action that can't have an Undo toast, so the
+ * row first opens to say what will be deleted; the real button is inside.
+ */
+export function DeleteAccount() {
+  const t = useT();
+  const [open, setOpen] = useState(false);
+  const [pending, startTransition] = useTransition();
+
+  function deleteAccount() {
+    startTransition(async () => {
+      try {
+        const res = await deleteAccountAction();
+        if (!res.ok) {
+          toast.error(res.error ?? t.err.generic);
+          return;
+        }
+      } catch {
+        toast.error(t.err.generic);
+        return;
+      }
+      await clearAllOfflineData();
+      toast.success(t.settings.accountDeleted);
+      await signOutAction(); // clears the session cookies and goes to /login
+    });
+  }
+
+  return (
+    <SettingsCard>
+      <button
+        type="button"
+        aria-expanded={open}
+        disabled={pending}
+        onClick={() => setOpen((v) => !v)}
+        className={cn(rowClass, "text-ink-2")}
+      >
+        <IconBadge>
+          <UserX className="size-5" aria-hidden />
+        </IconBadge>
+        <span className="flex-1">{t.settings.deleteAccount}</span>
+        <span className={cn("transition-transform duration-[var(--dur-state)]", open && "rotate-90")}>
+          <RowChevron />
+        </span>
+      </button>
+
+      {open && (
+        <div className="flex flex-col gap-4 p-4">
+          <p className="text-[15px] font-semibold text-danger">{t.settings.deleteIntro}</p>
+          <ul className="flex list-disc flex-col gap-2 pl-5 text-[15px] text-ink-2 marker:text-ink-3">
+            {t.settings.deletePoints.map((point) => (
+              <li key={point}>{point}</li>
+            ))}
+          </ul>
+          <p className="text-[15px]">{t.settings.deleteExportHint}</p>
+          <div className="flex flex-col gap-2">
+            <button type="button" disabled={pending} onClick={() => setOpen(false)} className={cn(pill, "bg-ink text-paper")}>
+              {t.settings.deleteCancel}
+            </button>
+            <button type="button" disabled={pending} onClick={deleteAccount} className={cn(pill, "bg-sunk text-danger")}>
+              {pending ? t.settings.deletingAccount : t.settings.deleteConfirm}
+            </button>
+          </div>
+        </div>
+      )}
+    </SettingsCard>
+  );
+}

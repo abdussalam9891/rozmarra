@@ -326,6 +326,10 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      delete_my_account: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       get_month_insights: {
         Args: { p_month: string; p_space_id: string }
         Returns: Json

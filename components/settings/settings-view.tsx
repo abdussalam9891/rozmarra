@@ -16,6 +16,7 @@ import type { MySpace, SpaceMember } from "@/lib/spaces";
 import { cn } from "@/lib/utils";
 import { clearOfflinePages } from "@/components/pwa/clear-offline-data";
 import { PrivacyLink } from "@/components/privacy/privacy-link";
+import { DeleteAccount } from "./delete-account";
 import { DisplayPrefs } from "./display-prefs";
 import { ExportCsvLink } from "./export-csv-link";
 import { InlineNameForm } from "./inline-name-form";
@@ -205,6 +206,8 @@ export function SettingsView({ userId, email, space, spaces, members, theme, exp
           </button>
         </form>
       </SettingsCard>
+
+      <DeleteAccount />
     </div>
   );
 }

@@ -144,6 +144,18 @@ export async function switchSpaceAction(formData: FormData): Promise<void> {
   revalidatePath("/", "layout");
 }
 
+/**
+ * Permanently deletes the caller's own account (rules in the delete_my_account migration).
+ * Doesn't end the session itself: the client clears this phone's data, then signs out.
+ */
+export async function deleteAccountAction(): Promise<ActionState> {
+  const t = await getT();
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("delete_my_account");
+  if (error) return { error: rpcError(t, error) };
+  return { ok: true };
+}
+
 export async function signOutAction(): Promise<void> {
   const supabase = await createClient();
   await supabase.auth.signOut();

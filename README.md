@@ -87,7 +87,7 @@ npm run db:new -- <name>   # new migration; never edit one that's already applie
 | `…_read_functions` | `item_last_price` view, `space_categories`, `space_items`, `get_month_insights` |
 | `…_history_feed` | `space_history` (History feed, also used by the CSV export) |
 
-Tests: `supabase/tests/database/rls.test.sql` (79 assertions; users A and B are in separate spaces, and C joins A's space as a member) and `history.test.sql` (16 assertions).
+Tests: `supabase/tests/database/rls.test.sql` (79 assertions; users A and B are in separate spaces, and C joins A's space as a member), `history.test.sql` (16 assertions) and `delete_account.test.sql` (21 assertions).
 
 ## Auth setup (dashboards)
 
