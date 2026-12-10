@@ -6,6 +6,8 @@
  *   - App pages (/add, /history, /insights): network-first; on success the HTML is
  *     kept so the page still opens offline. Never cached when the server redirected
  *     (e.g. to /login), so a signed-out response never replaces a real page.
+ *   - /demo: left alone entirely. Never cached, and never answered with a cached
+ *     page (offline, that would show the family's real /add to whoever is trying it).
  *   - Everything else (server actions, RSC fetches, auth, Supabase): network only.
  *
  * Privacy: cached pages contain the family's data. The app deletes the page cache
@@ -148,6 +150,7 @@ self.addEventListener("fetch", (event) => {
   // when they fail offline, Next falls back to a full load, which lands here.
   if (request.mode === "navigate") {
     if (url.pathname.startsWith("/auth/") || url.pathname === "/login") return;
+    if (url.pathname === "/demo" || url.pathname.startsWith("/demo/")) return;
     if (url.pathname === "/export") return; // CSV download: always fresh, never cached
     event.respondWith(networkFirstPage(request, pageKey(url)));
   }

@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { familyCardShown, isSoloHome, markFamilyCardShown, shouldShowFamilyCard } from "./family-card";
+import { isSoloHome, shouldShowFamilyCard } from "./family-card";
+import { familyCardShown, markFamilyCardShown } from "./family-card-storage";
 
 const home = { firstSave: true, memberCount: 1, spaceName: "Salam Family", alreadyShown: false };
 

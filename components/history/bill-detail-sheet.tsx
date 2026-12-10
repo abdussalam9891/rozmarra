@@ -6,6 +6,7 @@ import { Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { UNDO_TOAST_MS } from "@/lib/toast";
 import { ItemVisual } from "@/components/add/item-visual";
+import { useBackend } from "@/components/backend/backend-provider";
 import { useT } from "@/components/i18n/i18n-provider";
 import { CategoryIcon } from "@/components/category-icon";
 import {
@@ -15,7 +16,6 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { deleteBillAction, restoreBillAction } from "@/lib/actions/bills";
 import { dayLabel, formatTimeIST, type ISODate } from "@/lib/dates";
 import { editBillHref, firstName, type HistoryBill } from "@/lib/history";
 import { formatINR } from "@/lib/money";
@@ -31,11 +31,12 @@ type Props = {
 export function BillDetailSheet({ bill, today, backHref, onClose }: Props) {
   const [deleting, setDeleting] = useState(false);
   const t = useT();
+  const { paths, deleteBill, restoreBill } = useBackend();
 
   async function remove(b: HistoryBill) {
     setDeleting(true);
     try {
-      const res = await deleteBillAction(b.id);
+      const res = await deleteBill(b.id);
       if (!res.ok) {
         toast.error(res.error);
         return;
@@ -54,7 +55,7 @@ export function BillDetailSheet({ bill, today, backHref, onClose }: Props) {
   }
 
   function restore(id: string) {
-    void restoreBillAction(id)
+    void restoreBill(id)
       .then((res) => {
         if (res.ok) toast.success(t.history.restored);
         else toast.error(res.error);
@@ -138,7 +139,7 @@ export function BillDetailSheet({ bill, today, backHref, onClose }: Props) {
             {bill.can_edit ? (
               <div className="grid grid-cols-2 gap-2 px-5 pt-2">
                 <Link
-                  href={editBillHref(bill.id, backHref, bill.total_paise === null)}
+                  href={editBillHref(bill.id, backHref, bill.total_paise === null, paths.history)}
                   className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-ink text-[15px] font-semibold text-paper outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
                 >
                   <Pencil className="size-[18px]" aria-hidden />

@@ -14,6 +14,7 @@
     "db:push": "supabase db push --remote",
     "db:test": "supabase test db --remote",
     "db:test:remote": "node scripts/db-test-remote.mjs",
+    "demo:fixture": "node scripts/demo-sql-fixture.mjs",
     "db:types": "supabase gen types --lang typescript --remote --schema public > lib/database.types.ts"
   },
   "dependencies": {

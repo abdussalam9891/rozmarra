@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { CategoryIcon } from "@/components/category-icon";
+import { useBackend } from "@/components/backend/backend-provider";
 import { EmptyState } from "@/components/empty-state";
 import { useT } from "@/components/i18n/i18n-provider";
 import { dayLabel, formatTimeIST, toISTDate, type ISODate } from "@/lib/dates";
@@ -28,6 +29,7 @@ export function HistoryFeedView({ days, today, filtered, clearFiltersHref, backH
   const [openBill, setOpenBill] = useState<HistoryBill | null>(null);
   const [animateRows] = useState(() => !introPlayed);
   const t = useT();
+  const { paths } = useBackend();
 
   useEffect(() => {
     introPlayed = true;
@@ -37,7 +39,7 @@ export function HistoryFeedView({ days, today, filtered, clearFiltersHref, backH
     return filtered ? (
       <EmptyState line={t.history.emptyFiltered} href={clearFiltersHref} action={t.history.showAll} quiet />
     ) : (
-      <EmptyState line={t.history.empty} href="/add" action={t.common.addExpense} />
+      <EmptyState line={t.history.empty} href={paths.add} action={t.common.addExpense} />
     );
   }
 
@@ -98,6 +100,7 @@ function BillRow({
   onOpen: () => void;
 }) {
   const t = useT();
+  const { paths } = useBackend();
   const title = billTitle(bill);
   const itemised = bill.items.length > 0;
   const who = firstName(bill.added_by_name, t.common.someone);
@@ -140,7 +143,7 @@ function BillRow({
       </button>
       {addPriceHere && (
         <Link
-          href={editBillHref(bill.id, backHref, true)}
+          href={editBillHref(bill.id, backHref, true, paths.history)}
           aria-label={`${t.common.priceMissing}: ${title}. ${t.history.addAmount}`}
           className="group/tag absolute inset-y-0 right-0 flex min-w-12 items-center pr-4 pl-2 outline-none"
         >

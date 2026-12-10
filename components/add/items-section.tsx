@@ -3,9 +3,9 @@
 import { useMemo, useState, useTransition } from "react";
 import { ChevronDown, Plus, Search } from "lucide-react";
 import { toast } from "sonner";
+import { useBackend } from "@/components/backend/backend-provider";
 import { useT } from "@/components/i18n/i18n-provider";
 import { Input } from "@/components/ui/input";
-import { createItemAction } from "@/lib/actions/bills";
 import type { AddItem } from "@/lib/add-data";
 import type { DraftLine, Reconciliation } from "@/lib/bill-draft";
 import { cn } from "@/lib/utils";
@@ -32,6 +32,7 @@ const normalise = (s: string) => s.toLowerCase().replace(/\s+/g, " ").trim();
 export function ItemsSection(props: Props) {
   const { open, items, lines } = props;
   const t = useT();
+  const { createItem } = useBackend();
   const [query, setQuery] = useState("");
   const [creating, startCreate] = useTransition();
 
@@ -48,7 +49,7 @@ export function ItemsSection(props: Props) {
     const name = query;
     startCreate(async () => {
       try {
-        const res = await createItemAction({ name, categoryId: props.categoryId });
+        const res = await createItem({ name, categoryId: props.categoryId });
         if (!res.ok) {
           toast.error(res.error);
           return;

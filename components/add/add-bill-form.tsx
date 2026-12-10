@@ -3,12 +3,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { logAppErrorAction } from "@/lib/actions/spaces";
 import { UNDO_TOAST_MS } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { Check } from "lucide-react";
+import { useBackend } from "@/components/backend/backend-provider";
 import { useT } from "@/components/i18n/i18n-provider";
-import { deleteBillAction, saveBillAction } from "@/lib/actions/bills";
 import type { AddItem, AddScreenData } from "@/lib/add-data";
 import {
   initialQty,
@@ -25,10 +24,9 @@ import {
   type PaymentMode,
 } from "@/lib/bill-draft";
 import { todayIST, yesterdayIST } from "@/lib/dates";
-import { familyCardShown, markFamilyCardShown, shouldShowFamilyCard } from "@/lib/family-card";
+import { shouldShowFamilyCard } from "@/lib/family-card";
 import { formatINR, paiseToInputValue } from "@/lib/money";
-import { queueBill, SAVE_TIMEOUT_MS, undoQueuedBill } from "@/lib/offline/client";
-import { isNetworkError, withTimeout } from "@/lib/offline/queue";
+import { isNetworkError, SAVE_TIMEOUT_MS, withTimeout } from "@/lib/offline/queue";
 import type { SaveBillInput } from "@/lib/validation/bills";
 import { AmountField } from "./amount-field";
 import { BillMetaRow } from "./bill-meta-row";
@@ -69,6 +67,7 @@ export function AddBillForm({
   const isEdit = initial !== undefined;
   const router = useRouter();
   const t = useT();
+  const backend = useBackend();
   // Draft id: generated up front and kept until a save succeeds, so a retry
   // after a failed request updates the same bill instead of duplicating it.
   const [billId, setBillId] = useState(() => initial?.id ?? newId());
@@ -205,13 +204,15 @@ export function AddBillForm({
   }
 
   function undoOffline(id: string) {
-    void undoQueuedBill(id)
+    void backend.offline
+      ?.undo(id)
       .then((ok) => (ok ? toast(t.common.deleted) : toast.error(t.add.undoFailed)))
       .catch(() => toast.error(t.add.undoFailedOffline));
   }
 
   function undo(id: string) {
-    void deleteBillAction(id)
+    void backend
+      .deleteBill(id)
       .then((res) => {
         if (res.ok) toast(t.common.deleted);
         else toast.error(res.error);
@@ -228,7 +229,7 @@ export function AddBillForm({
     setFamilyCard(null);
     const show = () => {
       if (!familyDue.current || lastSaved.current !== id) return;
-      markFamilyCardShown(spaceId);
+      backend.familyCard?.markShown(spaceId);
       setFamilyCard(familyDue.current);
     };
     return { onAutoClose: show, onDismiss: show };
@@ -277,8 +278,9 @@ export function AddBillForm({
 
     // New bills survive a dead network: they go to the offline queue and sync later.
     // Edits need the network (the screen came from the server anyway).
-    async function saveOffline() {
-      await queueBill(input, spaceId);
+    const { offline } = backend;
+    async function saveOffline(queue: NonNullable<typeof offline>["queue"]) {
+      await queue(input, spaceId);
       toast.success(
         totalPaise === null
           ? t.add.savedOfflineNoPrice
@@ -296,11 +298,11 @@ export function AddBillForm({
     setSaving(true);
     void (async () => {
       try {
-        if (!isEdit && !navigator.onLine) {
-          await saveOffline();
+        if (offline && !isEdit && !navigator.onLine) {
+          await saveOffline(offline.queue);
           return;
         }
-        const res = await withTimeout(saveBillAction(input, spaceId), SAVE_TIMEOUT_MS);
+        const res = await withTimeout(backend.saveBill(input, spaceId), SAVE_TIMEOUT_MS);
         if (!res.ok) {
           toast.error(res.error);
           return;
@@ -316,7 +318,12 @@ export function AddBillForm({
         setShowHint(false);
         if (
           family &&
-          shouldShowFamilyCard({ ...family, firstSave: showHint, alreadyShown: familyCardShown(spaceId) })
+          backend.familyCard &&
+          shouldShowFamilyCard({
+            ...family,
+            firstSave: showHint,
+            alreadyShown: backend.familyCard.shown(spaceId),
+          })
         ) {
           familyDue.current = family;
         }
@@ -338,16 +345,16 @@ export function AddBillForm({
         celebrate();
         reset();
       } catch (err) {
-        if (!isEdit && isNetworkError(err, navigator.onLine)) {
+        if (offline && !isEdit && isNetworkError(err, navigator.onLine)) {
           try {
-            await saveOffline();
+            await saveOffline(offline.queue);
             return;
           } catch {
             // Couldn't even store it on the phone: fall through, the draft stays on screen.
           }
         }
         // The draft (and its id) is kept, so tapping Save again is safe.
-        void logAppErrorAction("add.save", err instanceof Error ? err.message : String(err));
+        backend.logError("add.save", err instanceof Error ? err.message : String(err));
         toast.error(
           isEdit
             ? t.add.editNeedsNet

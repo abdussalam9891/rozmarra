@@ -66,4 +66,9 @@ describe("editBillHref", () => {
     expect(url.searchParams.get("back")).toBe("/history?month=2026-11&member=x");
     expect(url.searchParams.get("focus")).toBe("amount");
   });
+  it("stays inside the demo", () => {
+    expect(editBillHref("b1", "/demo/history", false, "/demo/history")).toBe(
+      "/demo/history/b1/edit?back=%2Fdemo%2Fhistory",
+    );
+  });
 });

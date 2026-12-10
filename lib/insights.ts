@@ -3,6 +3,7 @@
  * get_month_insights() SQL function; this file only ranks, picks and
  * computes percentages of numbers that are already aggregated.
  */
+import { displayName, type Dict } from "@/lib/i18n";
 import { percentChange } from "@/lib/money";
 
 export type InsightCategory = {
@@ -47,6 +48,16 @@ export type MonthInsights = {
   top_items: InsightItem[];
   members: InsightMember[];
 };
+
+/** Built-in category and item names in the user's language. */
+export function localiseInsights(t: Dict, raw: MonthInsights): MonthInsights {
+  return {
+    ...raw,
+    categories: raw.categories.map((c) => ({ ...c, name: displayName(t, c.name) })),
+    // numeric qty comes back as a JSON number; normalise defensively.
+    top_items: raw.top_items.map((i) => ({ ...i, name: displayName(t, i.name), qty: Number(i.qty) })),
+  };
+}
 
 /** Whole-number share, e.g. 68 for 68%. 0 when the whole is 0. */
 export function percentOf(part: number, whole: number): number {

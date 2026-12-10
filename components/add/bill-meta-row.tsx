@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { CalendarDays, NotebookPen } from "lucide-react";
 import { useT } from "@/components/i18n/i18n-provider";
 import { Input } from "@/components/ui/input";
@@ -31,6 +31,8 @@ export function BillMetaRow(props: Props) {
   const dateInput = useRef<HTMLInputElement>(null);
   const today = todayIST();
   const t = useT();
+  // A saved note is open from the start (Edit): only a tap on "Note" moves the cursor there.
+  const [hadNote] = useState(props.noteOpen);
   const dayWords = { today: t.common.today, yesterday: t.common.yesterday };
 
   function openPicker() {
@@ -98,7 +100,7 @@ export function BillMetaRow(props: Props) {
           </label>
           <Input
             id="bill_note"
-            autoFocus
+            autoFocus={!hadNote}
             maxLength={200}
             placeholder={t.add.notePlaceholder}
             value={props.note}

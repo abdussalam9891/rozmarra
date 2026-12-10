@@ -1,0 +1,52 @@
+"use client";
+
+import { createContext, useContext, useMemo, useState, useSyncExternalStore } from "react";
+import { BackendProvider, type Backend } from "@/components/backend/backend-provider";
+import { useT } from "@/components/i18n/i18n-provider";
+import { generateDemoDb } from "@/lib/demo/generate";
+import { createDemoStore, type DemoStore } from "@/lib/demo/store";
+import type { DemoDb } from "@/lib/demo/types";
+import { errText } from "@/lib/i18n";
+import { DEMO_PATHS } from "@/lib/paths";
+
+const StoreContext = createContext<DemoStore | null>(null);
+
+/**
+ * Runs the real screens on sample data held in this component's state. Mounted
+ * by app/demo/layout.tsx, so it lives while moving between the demo's tabs and
+ * is gone on refresh.
+ */
+export function DemoProvider({ now, children }: { now: string; children: React.ReactNode }) {
+  const t = useT();
+  // `now` comes from the server, so the first browser render matches the server's HTML.
+  const [store] = useState(() => createDemoStore(generateDemoDb(new Date(now))));
+
+  const backend = useMemo<Backend>(() => {
+    type Outcome<T> = { ok: true; data: T } | { ok: false; code: string };
+    const reply = async <T,>(res: Outcome<T>) =>
+      res.ok ? res : { ok: false as const, error: errText(t, res.code) };
+    return {
+      paths: DEMO_PATHS,
+      saveBill: (input) => reply(store.saveBill(input)),
+      deleteBill: (id) => reply(store.deleteBill(id)),
+      restoreBill: (id) => reply(store.restoreBill(id)),
+      createItem: (input) => reply(store.createItem(input)),
+      offline: null,
+      familyCard: null,
+      logError: (where, message) => console.error(where, message),
+    };
+  }, [store, t]);
+
+  return (
+    <StoreContext.Provider value={store}>
+      <BackendProvider value={backend}>{children}</BackendProvider>
+    </StoreContext.Provider>
+  );
+}
+
+/** The demo's current data; re-renders on every change. */
+export function useDemoDb(): DemoDb {
+  const store = useContext(StoreContext);
+  if (!store) throw new Error("useDemoDb: no DemoProvider above this component");
+  return useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
+}

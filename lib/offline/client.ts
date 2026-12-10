@@ -6,10 +6,7 @@
 import { deleteBillAction, saveBillAction } from "@/lib/actions/bills";
 import type { SaveBillInput } from "@/lib/validation/bills";
 import { getQueueStore } from "./idb-store";
-import { syncQueue, withTimeout, type SyncResult } from "./queue";
-
-/** How long a save may take before we treat it as "no network" and queue it. */
-export const SAVE_TIMEOUT_MS = 12_000;
+import { SAVE_TIMEOUT_MS, syncQueue, withTimeout, type SyncResult } from "./queue";
 
 export async function queueBill(input: SaveBillInput, spaceId: string): Promise<void> {
   await getQueueStore().put({ id: input.id, spaceId, input, queuedAt: Date.now(), attempts: 0 });

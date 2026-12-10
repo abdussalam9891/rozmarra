@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CategoryIcon } from "@/components/category-icon";
 import type { MonthKey } from "@/lib/dates";
-import { getT } from "@/lib/i18n/server";
+import type { Dict } from "@/lib/i18n";
 import { firstName, historyHref, type HistoryFeed, type HistoryFilters } from "@/lib/history";
 import type { SpaceMember } from "@/lib/spaces";
 import { cn } from "@/lib/utils";
@@ -16,22 +16,27 @@ const off = "bg-sunk font-medium text-ink-2";
 /**
  * Sab · members · categories used this month. Member and category filters
  * combine; tapping an active chip clears it. Plain links, so they work
- * before JS loads and the URL can be shared.
+ * before JS loads and the URL can be shared. Takes `t` as a prop so it renders
+ * on the server (app) and in the browser (demo).
  */
-export async function FilterChips({
+export function FilterChips({
+  t,
+  historyPath,
   filters,
   currentMonth,
   members,
   categories,
   myId,
 }: {
+  t: Dict;
+  historyPath: string;
   filters: HistoryFilters;
   currentMonth: MonthKey;
   members: SpaceMember[];
   categories: HistoryFeed["categories"];
   myId: string;
 }) {
-  const t = await getT();
+  const href = (patch: Partial<HistoryFilters>) => historyHref(filters, currentMonth, patch, historyPath);
   const none = !filters.member && !filters.category;
   const showMembers = members.length > 1;
 
@@ -41,7 +46,7 @@ export async function FilterChips({
       aria-label={t.history.filterAria}
     >
       <Link
-        href={historyHref(filters, currentMonth, { member: null, category: null })}
+        href={href({ member: null, category: null })}
         aria-current={none ? "true" : undefined}
         className={chip}
       >
@@ -54,7 +59,7 @@ export async function FilterChips({
           return (
             <Link
               key={m.userId}
-              href={historyHref(filters, currentMonth, { member: active ? null : m.userId })}
+              href={href({ member: active ? null : m.userId })}
               aria-current={active ? "true" : undefined}
               className={chip}
             >
@@ -74,7 +79,7 @@ export async function FilterChips({
         return (
           <Link
             key={c.id}
-            href={historyHref(filters, currentMonth, { category: active ? null : c.id })}
+            href={href({ category: active ? null : c.id })}
             aria-current={active ? "true" : undefined}
             className={chip}
           >

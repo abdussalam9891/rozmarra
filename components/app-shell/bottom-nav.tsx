@@ -4,13 +4,14 @@ import { useState } from "react";
 import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import { ChartPie, History, Plus } from "lucide-react";
+import { useBackend } from "@/components/backend/backend-provider";
 import { useT } from "@/components/i18n/i18n-provider";
 import { cn } from "@/lib/utils";
 
 const TABS = [
-  { href: "/add", key: "add", Icon: Plus },
-  { href: "/history", key: "history", Icon: History },
-  { href: "/insights", key: "insights", Icon: ChartPie },
+  { key: "add", Icon: Plus },
+  { key: "history", Icon: History },
+  { key: "insights", Icon: ChartPie },
 ] as const;
 
 /**
@@ -21,12 +22,16 @@ const TABS = [
 export function BottomNav() {
   const pathname = usePathname();
   const t = useT();
+  const { paths } = useBackend();
   // The tab tapped from this pathname; ignored once the pathname changes.
   const [tapped, setTapped] = useState<{ index: number; from: string } | null>(null);
 
-  const activeIndex = TABS.findIndex(
-    ({ href }) => pathname === href || pathname.startsWith(`${href}/`),
-  );
+  // Exact match first: the demo's Add tab ("/demo") is also a prefix of its other tabs.
+  const exact = TABS.findIndex(({ key }) => pathname === paths[key]);
+  const activeIndex =
+    exact >= 0
+      ? exact
+      : TABS.findLastIndex(({ key }) => pathname.startsWith(`${paths[key]}/`));
   const shownIndex = tapped && tapped.from === pathname ? tapped.index : activeIndex;
 
   return (
@@ -42,13 +47,13 @@ export function BottomNav() {
             style={{ transform: `translateX(${shownIndex * 100}%)` }}
           />
         )}
-        {TABS.map(({ href, key, Icon }, i) => {
+        {TABS.map(({ key, Icon }, i) => {
           const active = i === activeIndex;
           const shown = i === shownIndex;
           return (
-            <li key={href} className="relative">
+            <li key={key} className="relative">
               <Link
-                href={href}
+                href={paths[key]}
                 aria-current={active ? "page" : undefined}
                 onClick={() => setTapped({ index: i, from: pathname })}
                 className={cn(
