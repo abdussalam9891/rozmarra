@@ -18,6 +18,7 @@ import type { Theme } from "@/lib/prefs";
 import type { RecurringBill, RecurringCategory } from "@/lib/recurring-data";
 import type { MySpace, SpaceMember } from "@/lib/spaces";
 import { RecurringSettings } from "@/components/recurring/recurring-settings";
+import { ReminderToggle } from "@/components/reminders/reminder-toggle";
 import { cn } from "@/lib/utils";
 import { clearOfflinePages } from "@/components/pwa/clear-offline-data";
 import { PrivacyLink } from "@/components/privacy/privacy-link";
@@ -182,6 +183,7 @@ export function SettingsView({
             maxLength={40}
             action={updateDisplayNameAction}
           />
+          <ReminderToggle />
         </SettingsCard>
       </section>
 

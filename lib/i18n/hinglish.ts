@@ -298,6 +298,8 @@ export const hinglish = {
           "Ghar: ghar ka naam, aapka naam, aur kaun us ghar mein hai.",
           "Kharcha: amount, tareekh, category, items, payment ka tareeka, note, aur kisne likha.",
           "Technical jaankari: server ke logs mein IP address aur phone ya browser ki jaankari aa sakti hai. Yeh login aur security ke liye hai.",
+          "Reminder: agar aap roz ka reminder on karte ho, to aapke phone ka notification address (push subscription) save hota hai. Settings mein reminder band karte hi yeh delete ho jata hai.",
+          "Errors: agar app mein save fail ho ya koi screen na khule, to error ka chhota sa message aur aapka user ID save hota hai, taaki galti theek ki ja sake. Isme aapke kharche ki details nahi hoti.",
         ],
       },
       {
@@ -338,6 +340,17 @@ export const hinglish = {
     contactBefore: "Data dekhne, sudharne ya hatwane ke liye yahan likho:",
     contactFallback: "Data dekhne, sudharne ya hatwane ke liye usse baat karo jisne aapko Rozmarra diya.",
     changes: "Yeh page badlega to upar ki tareekh bhi badlegi.",
+  },
+
+  reminders: {
+    label: "Roz shaam 8 baje yaad dilao",
+    hint: "Sirf tab, jab aaj kuch nahi likha",
+    on: "Ab roz shaam 8 baje yaad dilayenge",
+    off: "Reminder band",
+    blocked: "Notifications band hain. Phone settings mein Rozmarra ke liye on karo.",
+    installFirst: "Reminder ke liye pehle app home screen pe install karo",
+    pushTitle: "Aaj ka kharcha likha?",
+    pushBody: "5 second lagenge. Abhi likh lo, kal bhool jaoge.",
   },
 
   themes: {

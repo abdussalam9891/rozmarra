@@ -6,7 +6,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(12);
+select plan(17);
 
 create schema tests;
 grant usage on schema tests to anon, authenticated;
@@ -85,6 +85,27 @@ select is(jsonb_array_length(public.space_search(tests.id('space_a'), '%') -> 'd
 select tests.login_as(tests.id('user_b'));
 select is(jsonb_array_length(public.space_search(tests.id('space_a'), 'milk') -> 'days'), 0,
   'an outsider finds nothing in another space');
+
+-- Reminders --------------------------------------------------------------------
+select tests.login_as(tests.id('user_a'));
+insert into public.push_subscriptions (endpoint, p256dh, auth)
+values ('https://push.example/a', 'p256-a', 'auth-a');
+select tests.login_as(tests.id('user_b'));
+insert into public.push_subscriptions (endpoint, p256dh, auth)
+values ('https://push.example/b', 'p256-b', 'auth-b');
+select is((select count(*)::int from public.push_subscriptions), 1,
+  'a user sees only their own push subscriptions');
+select throws_ok($$ insert into public.push_subscriptions (user_id, endpoint, p256dh, auth)
+                   values (tests.id('user_a'), 'https://push.example/x', 'k', 'a') $$,
+  '42501', null, 'a user cannot subscribe someone else');
+select throws_ok($$ select * from public.reminder_targets() $$, '42501', null,
+  'app users cannot list reminder targets');
+
+select set_config('role', 'service_role', true);
+select is((select count(*)::int from public.reminder_targets() where endpoint = 'https://push.example/a'), 0,
+  'someone who logged today gets no reminder');
+select is((select count(*)::int from public.reminder_targets() where endpoint = 'https://push.example/b'), 1,
+  'someone who logged nothing today gets one');
 
 select * from finish();
 rollback;

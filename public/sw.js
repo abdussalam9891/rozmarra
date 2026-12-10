@@ -13,7 +13,7 @@
  *
  * Bump VERSION to drop all old caches on the next visit.
  */
-const VERSION = "v4"; // v4: 7-day limit on offline pages
+const VERSION = "v5"; // v5: daily reminder notifications
 const STATIC_CACHE = `rz-static-${VERSION}`;
 const PAGE_CACHE = `rz-pages-${VERSION}`;
 const APP_PAGES = ["/add", "/history", "/insights"];
@@ -151,4 +151,43 @@ self.addEventListener("fetch", (event) => {
     if (url.pathname === "/export") return; // CSV download: always fresh, never cached
     event.respondWith(networkFirstPage(request, pageKey(url)));
   }
+});
+
+// -------------------------------------------------------------- reminders ----
+// The 8 pm "Aaj ka kharcha likha?" push (sent by /api/cron/reminders).
+self.addEventListener("push", (event) => {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch {
+    // Not JSON: fall back to the defaults below.
+  }
+  const title = data.title || "Rozmarra";
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body: data.body || "",
+      icon: "/icons/icon-192.png",
+      badge: "/icons/icon-192.png",
+      tag: "rz-daily-reminder", // a newer reminder replaces an unread one
+      data: { url: data.url || "/add" },
+    }),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const target = new URL(event.notification.data?.url || "/add", self.location.origin).href;
+  event.waitUntil(
+    (async () => {
+      const wins = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      for (const w of wins) {
+        if (new URL(w.url).origin === self.location.origin) {
+          await w.focus();
+          if ("navigate" in w) await w.navigate(target);
+          return;
+        }
+      }
+      await self.clients.openWindow(target);
+    })(),
+  );
 });

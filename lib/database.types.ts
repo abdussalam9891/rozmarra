@@ -218,6 +218,12 @@ export type Database = {
           },
         ]
       }
+      push_subscriptions: {
+        Row: { auth: string; created_at: string; endpoint: string; id: string; lang: string; p256dh: string; user_id: string }
+        Insert: { auth: string; created_at?: string; endpoint: string; id?: string; lang?: string; p256dh: string; user_id?: string }
+        Update: { auth?: string; created_at?: string; endpoint?: string; id?: string; lang?: string; p256dh?: string; user_id?: string }
+        Relationships: []
+      }
       recurring_bills: {
         Row: {
           category_id: string
@@ -351,9 +357,12 @@ export type Database = {
       }
     }
     Functions: {
-      delete_my_account: { Args: never; Returns: undefined }
       leave_space: { Args: { p_space_id: string }; Returns: undefined }
       post_due_recurring: { Args: { p_space_id: string }; Returns: number }
+      reminder_targets: {
+        Args: never
+        Returns: { auth: string; endpoint: string; id: string; lang: string; p256dh: string }[]
+      }
       space_search: { Args: { p_query: string; p_space_id: string }; Returns: Json }
       log_app_error: { Args: { p_message: string; p_where: string }; Returns: undefined }
       remove_member: { Args: { p_space_id: string; p_user_id: string }; Returns: undefined }

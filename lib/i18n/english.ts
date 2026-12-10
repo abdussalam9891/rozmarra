@@ -293,6 +293,8 @@ export const english: Dict = {
           "Home: the home's name, your name, and who is in that home.",
           "Spending: amount, date, category, items, how you paid, notes, and who logged it.",
           "Technical details: server logs may include your IP address and phone or browser details. These are used for login and security.",
+          "Reminders: if you turn on the daily reminder, your phone's notification address (push subscription) is stored. Turning the reminder off in Settings deletes it.",
+          "Errors: if a save fails or a screen doesn't load, a short error message and your user ID are stored so the bug can be fixed. It doesn't include your expense details.",
         ],
       },
       {
@@ -333,6 +335,17 @@ export const english: Dict = {
     contactBefore: "To see, correct or delete your data, write to:",
     contactFallback: "To see, correct or delete your data, contact the person who gave you Rozmarra.",
     changes: "If this page changes, the date at the top will change too.",
+  },
+
+  reminders: {
+    label: "Remind me at 8 pm daily",
+    hint: "Only on days nothing was logged",
+    on: "You'll get a reminder at 8 pm",
+    off: "Reminder off",
+    blocked: "Notifications are blocked. Turn them on for Rozmarra in your phone settings.",
+    installFirst: "Install the app on your home screen to get reminders",
+    pushTitle: "Logged today's spending?",
+    pushBody: "Takes 5 seconds. Do it now before you forget.",
   },
 
   themes: {
