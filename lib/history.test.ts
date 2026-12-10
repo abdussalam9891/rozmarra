@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { billTitle, firstName, historyHref, type HistoryItem } from "./history";
+import { billTitle, firstName, editBillHref, historyHref, type HistoryItem } from "./history";
 
 const item = (name: string): HistoryItem => ({
   item_id: name,
@@ -56,5 +56,14 @@ describe("historyHref", () => {
     expect(historyHref(f, "2026-12", { month: "2026-11" })).toBe(
       "/history?month=2026-11&member=m1&category=c1",
     );
+  });
+});
+
+describe("editBillHref", () => {
+  it("comes back to the same filters, and can put the cursor in the amount", () => {
+    expect(editBillHref("b1", "/history")).toBe("/history/b1/edit?back=%2Fhistory");
+    const url = new URL(editBillHref("b1", "/history?month=2026-11&member=x", true), "https://x.test");
+    expect(url.searchParams.get("back")).toBe("/history?month=2026-11&member=x");
+    expect(url.searchParams.get("focus")).toBe("amount");
   });
 });

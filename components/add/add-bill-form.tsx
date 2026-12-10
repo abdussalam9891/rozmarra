@@ -25,6 +25,7 @@ import {
   type PaymentMode,
 } from "@/lib/bill-draft";
 import { todayIST, yesterdayIST } from "@/lib/dates";
+import { familyCardShown, markFamilyCardShown, shouldShowFamilyCard } from "@/lib/family-card";
 import { formatINR, paiseToInputValue } from "@/lib/money";
 import { queueBill, SAVE_TIMEOUT_MS, undoQueuedBill } from "@/lib/offline/client";
 import { isNetworkError, withTimeout } from "@/lib/offline/queue";
@@ -32,6 +33,7 @@ import type { SaveBillInput } from "@/lib/validation/bills";
 import { AmountField } from "./amount-field";
 import { BillMetaRow } from "./bill-meta-row";
 import { CategoryChips } from "./category-chips";
+import { FamilyCard } from "./family-card";
 import { ItemsSection } from "./items-section";
 
 const newId = () => crypto.randomUUID();
@@ -48,9 +50,22 @@ type Props = {
   todayPaise?: number;
   /** No bill in this space yet: show a one-line example under the amount. */
   firstRun?: boolean;
+  /** Edit mode: open with the cursor in the amount (from a "price later" tag). */
+  focusAmount?: boolean;
+  /** Only while the home has no expense yet: what the one-time family card needs. */
+  family?: { memberCount: number; spaceName: string; inviteCode: string };
 };
 
-export function AddBillForm({ data, spaceId, initial, doneHref = "/history", todayPaise = 0, firstRun = false }: Props) {
+export function AddBillForm({
+  data,
+  spaceId,
+  initial,
+  doneHref = "/history",
+  todayPaise = 0,
+  firstRun = false,
+  focusAmount = false,
+  family,
+}: Props) {
   const isEdit = initial !== undefined;
   const router = useRouter();
   const t = useT();
@@ -67,6 +82,9 @@ export function AddBillForm({ data, spaceId, initial, doneHref = "/history", tod
   const [itemsOpen, setItemsOpen] = useState((initial?.lines.length ?? 0) > 0);
   const [newItems, setNewItems] = useState<AddItem[]>([]);
   const [showErrors, setShowErrors] = useState(false);
+  // Times Save was tapped without a category; every one brings the tiles back into view.
+  const [categoryMissing, setCategoryMissing] = useState(0);
+  const categoryRef = useRef<HTMLFieldSetElement>(null);
   const [saving, setSaving] = useState(false);
   // Save button shows "✓ Added" with a gold coin for a moment after a save.
   const [justSaved, setJustSaved] = useState(0);
@@ -74,6 +92,18 @@ export function AddBillForm({ data, spaceId, initial, doneHref = "/history", tod
   // Running total for today: starts from the server's figure, moves with saves and undos.
   const [todayTotal, setTodayTotal] = useState(todayPaise);
   const [showHint, setShowHint] = useState(firstRun && !isEdit);
+  // Kept in state: after the first save the server stops sending `family`.
+  const [familyCard, setFamilyCard] = useState<Props["family"] | null>(null);
+  const familyDue = useRef<Props["family"] | null>(null);
+  const lastSaved = useRef("");
+
+  useEffect(() => {
+    const tiles = categoryRef.current;
+    if (!categoryMissing || !tiles) return;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    tiles.scrollIntoView({ block: "nearest", behavior: still ? "auto" : "smooth" });
+    tiles.focus({ preventScroll: true });
+  }, [categoryMissing]);
 
   useEffect(() => {
     if (!justSaved) return;
@@ -170,6 +200,7 @@ export function AddBillForm({ data, spaceId, initial, doneHref = "/history", tod
     setLines([]);
     setItemsOpen(false);
     setShowErrors(false);
+    setCategoryMissing(0);
     amountRef.current?.focus();
   }
 
@@ -188,6 +219,21 @@ export function AddBillForm({ data, spaceId, initial, doneHref = "/history", tod
       .catch(() => toast.error(t.add.undoFailedNet));
   }
 
+  /**
+   * The family card pushes Save up, to where the Undo toast floats. So the card
+   * waits until the newest toast is gone and steps aside for the next one.
+   */
+  function familyCardAfterToast(id: string) {
+    lastSaved.current = id;
+    setFamilyCard(null);
+    const show = () => {
+      if (!familyDue.current || lastSaved.current !== id) return;
+      markFamilyCardShown(spaceId);
+      setFamilyCard(familyDue.current);
+    };
+    return { onAutoClose: show, onDismiss: show };
+  }
+
   function save(e?: React.FormEvent) {
     e?.preventDefault();
     if (saving) return;
@@ -195,6 +241,11 @@ export function AddBillForm({ data, spaceId, initial, doneHref = "/history", tod
     const problem = validateDraft({ amountText, categoryId, lines });
     if (problem) {
       setShowErrors(true);
+      // Said on the tiles themselves, not in a toast at the other end of the screen.
+      if (problem === "categoryRequired") {
+        setCategoryMissing((n) => n + 1);
+        return;
+      }
       toast.error(t.err[problem]);
       if (problem === "amountFormat" || problem === "amountZero" || problem === "amountMissing") {
         amountRef.current?.focus();
@@ -232,7 +283,11 @@ export function AddBillForm({ data, spaceId, initial, doneHref = "/history", tod
         totalPaise === null
           ? t.add.savedOfflineNoPrice
           : t.add.savedOffline(formatINR(totalPaise)),
-        { action: { label: t.common.undo, onClick: () => undoOffline(id) }, duration: UNDO_TOAST_MS },
+        {
+          action: { label: t.common.undo, onClick: () => undoOffline(id) },
+          duration: UNDO_TOAST_MS,
+          ...familyCardAfterToast(id),
+        },
       );
       celebrate();
       reset();
@@ -259,6 +314,12 @@ export function AddBillForm({ data, spaceId, initial, doneHref = "/history", tod
         const newToday = countsToday ? todayTotal + totalPaise : todayTotal;
         if (countsToday) setTodayTotal(newToday);
         setShowHint(false);
+        if (
+          family &&
+          shouldShowFamilyCard({ ...family, firstSave: showHint, alreadyShown: familyCardShown(spaceId) })
+        ) {
+          familyDue.current = family;
+        }
         toast.success(
           totalPaise === null ? t.add.addedNoPrice : t.add.added(formatINR(totalPaise)),
           {
@@ -271,6 +332,7 @@ export function AddBillForm({ data, spaceId, initial, doneHref = "/history", tod
               },
             },
             duration: UNDO_TOAST_MS,
+            ...familyCardAfterToast(id),
           },
         );
         celebrate();
@@ -298,106 +360,120 @@ export function AddBillForm({ data, spaceId, initial, doneHref = "/history", tod
   }
 
   return (
-    <form onSubmit={save} className="flex flex-1 flex-col gap-7 pt-2" noValidate>
-      <div className="rz-enter flex flex-col gap-1.5 px-5">
-        <label htmlFor="amount" className="text-[15px] text-ink-2">
-          {t.add.amountLabel}
-        </label>
-        <AmountField
-          ref={amountRef}
-          id="amount"
-          name="amount"
-          inputMode="numeric"
-          autoComplete="off"
-          autoFocus={!isEdit}
-          enterKeyHint="done"
-          value={amountText}
-          onChange={(e) => setAmountText(e.target.value)}
-          invalid={showErrors && !!amount.error}
-          aria-describedby={amount.error ? "amount_error" : undefined}
-        />
-        {showHint && amountText.trim() === "" && (
-          <p className="text-[13px] text-ink-3">{t.add.firstRunHint}</p>
-        )}
-        {amount.error && amountText.trim() !== "" && (
-          <p id="amount_error" className="text-[13px] text-danger">
-            {t.err[amount.error]}
-          </p>
-        )}
-      </div>
-
-      <div className="rz-enter rz-enter-1">
-        <CategoryChips
-          categories={categories}
-          value={categoryId}
-          onChange={setCategoryId}
-          invalid={showErrors && !categoryId}
-        />
-      </div>
-
-      <div className="rz-enter rz-enter-2 -my-1.5">
-        <BillMetaRow
-          date={date}
-          onDateChange={setDate}
-          paymentMode={paymentMode}
-          onPaymentModeChange={setPaymentMode}
-          note={note}
-          onNoteChange={setNote}
-          noteOpen={noteOpen}
-          onNoteOpen={() => setNoteOpen(true)}
-        />
-      </div>
-
-      <div className="rz-enter rz-enter-3">
-        <ItemsSection
-          open={itemsOpen}
-          onToggle={() => setItemsOpen((o) => !o)}
-          items={items}
-          lines={lines}
-          categoryId={categoryId}
-          reconciliation={reconciliation}
-          onTapItem={tapItem}
-          onStep={stepLine}
-          onPriceChange={setLinePrice}
-          onItemCreated={(item) => {
-            setNewItems((xs) => [item, ...xs]);
-            // Could be an existing item (a family member added the same name just now).
-            tapItem(itemById.get(item.id) ?? item);
-          }}
-          onUseItemsTotal={() => {
-            if (reconciliation.kind === "use_items_total") {
-              setAmountText(paiseToInputValue(reconciliation.itemsTotal));
-            }
-          }}
-        />
-      </div>
-
-      {/* Stays above the floating tab bar so Save is always one tap away. */}
-      <div className="rz-save-bar sticky bottom-[var(--tabbar-clear)] mt-auto bg-gradient-to-t from-background from-70% to-transparent px-5 pt-4 pb-3">
-        <button
-          type="submit"
-          disabled={saving}
-          className={cn(
-            "flex h-14 w-full items-center justify-center gap-2 rounded-full text-[17px] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-            "transition-[scale,background-color,color] duration-[var(--dur-state)]",
-            saving ? "bg-sunk text-ink-3" : "bg-ink text-paper",
+    <>
+      <form onSubmit={save} className="flex flex-1 flex-col gap-7 pt-2" noValidate>
+        <div className="rz-enter flex flex-col gap-1.5 px-5">
+          <label htmlFor="amount" className="text-[15px] text-ink-2">
+            {t.add.amountLabel}
+          </label>
+          <AmountField
+            ref={amountRef}
+            id="amount"
+            name="amount"
+            inputMode="numeric"
+            autoComplete="off"
+            autoFocus={!isEdit || focusAmount}
+            enterKeyHint="done"
+            value={amountText}
+            onChange={(e) => setAmountText(e.target.value)}
+            invalid={showErrors && !!amount.error}
+            aria-describedby={amount.error ? "amount_error" : undefined}
+          />
+          {showHint && amountText.trim() === "" && (
+            <p className="text-[13px] text-ink-3">{t.add.firstRunHint}</p>
           )}
-        >
-          {saving ? (
-            t.common.saving
-          ) : justSaved ? (
-            <span key={justSaved} className="flex items-center gap-2" aria-live="polite">
-              <span className="rz-coin-pop size-2.5 rounded-full bg-gold" aria-hidden />
-              <Check className="size-5" aria-hidden />
-              {t.add.savedTick}
-            </span>
-          ) : isEdit ? (
-            t.common.update
-          ) : (
-            t.common.save
+          {amount.error && amountText.trim() !== "" && (
+            <p id="amount_error" className="text-[13px] text-danger">
+              {t.err[amount.error]}
+            </p>
           )}
-        </button>
-      </div>
-    </form>
+        </div>
+
+        <div className="rz-enter rz-enter-1">
+          <CategoryChips
+            ref={categoryRef}
+            categories={categories}
+            value={categoryId}
+            onChange={setCategoryId}
+            invalid={categoryMissing > 0}
+          />
+        </div>
+
+        <div className="rz-enter rz-enter-2 -my-1.5">
+          <BillMetaRow
+            date={date}
+            onDateChange={setDate}
+            paymentMode={paymentMode}
+            onPaymentModeChange={setPaymentMode}
+            note={note}
+            onNoteChange={setNote}
+            noteOpen={noteOpen}
+            onNoteOpen={() => setNoteOpen(true)}
+          />
+        </div>
+
+        <div className="rz-enter rz-enter-3">
+          <ItemsSection
+            open={itemsOpen}
+            onToggle={() => setItemsOpen((o) => !o)}
+            items={items}
+            lines={lines}
+            categoryId={categoryId}
+            reconciliation={reconciliation}
+            onTapItem={tapItem}
+            onStep={stepLine}
+            onPriceChange={setLinePrice}
+            onItemCreated={(item) => {
+              setNewItems((xs) => [item, ...xs]);
+              // Could be an existing item (a family member added the same name just now).
+              tapItem(itemById.get(item.id) ?? item);
+            }}
+            onUseItemsTotal={() => {
+              if (reconciliation.kind === "use_items_total") {
+                setAmountText(paiseToInputValue(reconciliation.itemsTotal));
+              }
+            }}
+          />
+        </div>
+
+        {/* Stays above the floating tab bar so Save is always one tap away. */}
+        <div className="rz-save-bar sticky bottom-[var(--tabbar-clear)] mt-auto bg-gradient-to-t from-background from-70% to-transparent px-5 pt-4 pb-3">
+          <button
+            type="submit"
+            disabled={saving}
+            className={cn(
+              "flex h-14 w-full items-center justify-center gap-2 rounded-full text-[17px] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+              "transition-[scale,background-color,color] duration-[var(--dur-state)]",
+              saving ? "bg-sunk text-ink-3" : "bg-ink text-paper",
+            )}
+          >
+            {saving ? (
+              t.common.saving
+            ) : justSaved ? (
+              <span key={justSaved} className="flex items-center gap-2" aria-live="polite">
+                <span className="rz-coin-pop size-2.5 rounded-full bg-gold" aria-hidden />
+                <Check className="size-5" aria-hidden />
+                {t.add.savedTick}
+              </span>
+            ) : isEdit ? (
+              t.common.update
+            ) : (
+              t.common.save
+            )}
+          </button>
+        </div>
+      </form>
+      {/* After the form, so it never moves or covers the next entry. */}
+      {familyCard && (
+        <FamilyCard
+          spaceName={familyCard.spaceName}
+          inviteCode={familyCard.inviteCode}
+          onClose={() => {
+            familyDue.current = null;
+            setFamilyCard(null);
+          }}
+        />
+      )}
+    </>
   );
 }

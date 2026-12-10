@@ -90,8 +90,8 @@ describe("prefs", () => {
 
 describe("errText", () => {
   it("translates error codes and passes other text through", () => {
-    expect(errText(getDict("english"), "categoryRequired")).toBe("Pick a category");
-    expect(errText(getDict("hinglish"), "categoryRequired")).toBe("Category chuno");
+    expect(errText(getDict("english"), "categoryRequired")).toBe("What was it for? Pick one");
+    expect(errText(getDict("hinglish"), "categoryRequired")).toBe("Kis cheez pe? Ek chuno");
     expect(errText(getDict("english"), "Some server text")).toBe("Some server text");
     expect(errText(getDict("english"), "toString")).toBe("toString");
   });

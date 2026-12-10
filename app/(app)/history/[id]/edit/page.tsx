@@ -57,6 +57,7 @@ export default async function EditBillPage({
         spaceId={ctx.space.id}
         initial={initial}
         doneHref={back}
+        focusAmount={query.focus === "amount"}
       />
     </main>
   );

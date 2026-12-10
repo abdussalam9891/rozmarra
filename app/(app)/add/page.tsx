@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { AddBillForm } from "@/components/add/add-bill-form";
 import { getAddScreenData, getTodayTotalPaise, hasAnyBill } from "@/lib/add-data";
 import { getT } from "@/lib/i18n/server";
-import { getCurrentContext } from "@/lib/spaces";
+import { getCurrentContext, getSpaceMembers } from "@/lib/spaces";
 
 export const metadata: Metadata = { title: "Add · Rozmarra" };
 
@@ -19,6 +19,15 @@ export default async function AddPage() {
     hasAnyBill(ctx.space.id),
   ]);
 
+  // Only for a brand-new home, so the usual Add load stays at the queries above.
+  const family = anyBill
+    ? undefined
+    : {
+        memberCount: (await getSpaceMembers(ctx.space.id)).length,
+        spaceName: ctx.space.name,
+        inviteCode: ctx.space.inviteCode,
+      };
+
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col">
       <h1 className="sr-only">{t.add.amountLabel}</h1>
@@ -29,6 +38,7 @@ export default async function AddPage() {
         spaceId={ctx.space.id}
         todayPaise={todayPaise}
         firstRun={!anyBill}
+        family={family}
       />
     </main>
   );

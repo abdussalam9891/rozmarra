@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/sheet";
 import { deleteBillAction, restoreBillAction } from "@/lib/actions/bills";
 import { dayLabel, formatTimeIST, type ISODate } from "@/lib/dates";
-import { firstName, type HistoryBill } from "@/lib/history";
+import { editBillHref, firstName, type HistoryBill } from "@/lib/history";
 import { formatINR } from "@/lib/money";
 import { PriceMissingTag } from "./price-missing-tag";
 
@@ -138,7 +138,7 @@ export function BillDetailSheet({ bill, today, backHref, onClose }: Props) {
             {bill.can_edit ? (
               <div className="grid grid-cols-2 gap-2 px-5 pt-2">
                 <Link
-                  href={`/history/${bill.id}/edit?back=${encodeURIComponent(backHref)}`}
+                  href={editBillHref(bill.id, backHref, bill.total_paise === null)}
                   className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-ink text-[15px] font-semibold text-paper outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
                 >
                   <Pencil className="size-[18px]" aria-hidden />

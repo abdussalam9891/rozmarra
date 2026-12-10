@@ -11,7 +11,9 @@ type Props = {
   categories: AddCategory[];
   value: string | null;
   onChange: (id: string) => void;
+  /** Save was tapped without a category: say so right above the tiles and outline them. */
   invalid?: boolean;
+  ref?: React.Ref<HTMLFieldSetElement>;
 };
 
 /** How many tiles show before "More". The list is most-used first. */
@@ -21,8 +23,9 @@ const TOP = 6;
  * Three-column grid of icon tiles, most-used six on top, the rest behind
  * "More". A selected category below the fold keeps the grid open.
  */
-export function CategoryChips({ categories, value, onChange, invalid }: Props) {
+export function CategoryChips({ categories, value, onChange, invalid, ref }: Props) {
   const t = useT();
+  const missing = invalid && !value;
   const [moreOpen, setMoreOpen] = useState(false);
   const selectedIndex = categories.findIndex((c) => c.id === value);
   const showAll = moreOpen || selectedIndex >= TOP;
@@ -30,13 +33,19 @@ export function CategoryChips({ categories, value, onChange, invalid }: Props) {
   const hasMore = categories.length > TOP;
 
   return (
-    <fieldset className="min-w-0 px-5">
+    <fieldset
+      ref={ref}
+      // Focused by the form when the category is missing: screen readers then read the legend.
+      tabIndex={-1}
+      // The margins keep it clear of the sticky header and Save bar when scrolled into view.
+      className="min-w-0 scroll-mt-20 scroll-mb-[calc(var(--tabbar-clear)+6rem)] px-5 outline-none"
+    >
       <legend
-        className={cn("eyebrow mb-3", invalid && !value && "text-danger")}
+        className={cn("mb-3", missing ? "text-[17px] font-semibold text-danger" : "eyebrow")}
       >
-        {t.add.categoryLegend}
+        {missing ? t.err.categoryRequired : t.add.categoryLegend}
       </legend>
-      <div role="radiogroup" aria-invalid={invalid || undefined} className="grid grid-cols-3 gap-2">
+      <div role="radiogroup" aria-invalid={missing || undefined} className="grid grid-cols-3 gap-2">
         {shown.map((c) => {
           const selected = c.id === value;
           return (
@@ -50,7 +59,7 @@ export function CategoryChips({ categories, value, onChange, invalid }: Props) {
                 "flex min-h-[76px] flex-col items-center justify-center gap-1.5 rounded-[18px] px-1.5 py-2.5 text-center outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 "transition-[scale,background-color,color] duration-[var(--dur-state)]",
                 selected ? "rz-select bg-ink text-paper" : "bg-surface text-ink",
-                invalid && !value && "ring-1 ring-danger/40",
+                missing && "ring-2 ring-danger",
               )}
             >
               <CategoryIcon emoji={c.emoji} inverted={selected} />

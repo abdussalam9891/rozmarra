@@ -81,29 +81,24 @@ export default async function HistoryPage({ searchParams }: PageProps<"/history"
           hrefFor={(m) => historyHref(filters, currentMonth, { month: m })}
         />
 
-        {/* Month and its total; tap the total to open that month in Insights. */}
-        <div className="flex items-end justify-between gap-3">
-          <div className="flex min-w-0 flex-col gap-1.5">
-            <p className="font-display truncate text-[28px]">
-              {monthTitle(filters.month, currentMonth, t.dates)}
-            </p>
-            <p className="text-[13px] text-ink-2">
-              {filtered ? t.history.filteredTotal : t.history.monthTotal}
-            </p>
-          </div>
-          <Link
-            href={filters.month === currentMonth ? "/insights" : `/insights?month=${filters.month}`}
-            className="-mr-2 flex shrink-0 flex-col items-end gap-1.5 rounded-[14px] px-2 py-1 outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <span className="font-display text-[28px] tabular-nums">
-              {formatINR(feed.month_total_paise)}
-            </span>
-            <span className="flex items-center gap-0.5 text-[13px] font-medium text-ink-2">
+        {/* The month's total, as big as on Insights. Tap it to open that month there. */}
+        <Link
+          href={filters.month === currentMonth ? "/insights" : `/insights?month=${filters.month}`}
+          className="-mx-2 flex flex-col rounded-[14px] px-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <span className="eyebrow">{monthTitle(filters.month, currentMonth, t.dates)}</span>
+          <span className="font-display mt-2 text-[56px] tabular-nums">
+            <span className="rupee">₹</span>
+            {formatINR(feed.month_total_paise).replace("₹", "")}
+          </span>
+          <span className="mt-1.5 flex items-center justify-between gap-3 text-[13px] text-ink-2">
+            {filtered ? t.history.filteredTotal : t.history.monthTotal}
+            <span className="flex items-center gap-0.5 font-medium">
               {t.history.seeDetails}
               <ChevronRight className="size-3.5" aria-hidden />
             </span>
-          </Link>
-        </div>
+          </span>
+        </Link>
       </div>
 
       <FilterChips

@@ -69,6 +69,13 @@ export function billTitle(bill: Pick<HistoryBill, "items" | "category_name">): s
   return names.length > 2 ? `${shown} +${names.length - 2}` : shown;
 }
 
+/** Edit screen of a bill. `focusAmount` opens it with the cursor in the amount. */
+export function editBillHref(billId: string, backHref: string, focusAmount = false): string {
+  const params = new URLSearchParams({ back: backHref });
+  if (focusAmount) params.set("focus", "amount");
+  return `/history/${billId}/edit?${params}`;
+}
+
 /** /history URL for a month and filters. Omits defaults so links stay short. */
 export function historyHref(
   filters: HistoryFilters,

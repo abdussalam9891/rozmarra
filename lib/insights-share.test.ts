@@ -54,8 +54,8 @@ describe("monthSummaryText", () => {
         "Pichle mahine ₹20,000 tha (↑25%)",
         "🧾 42 entries likhi gayi",
         "",
-        "📌 Fixed (rent, bills, fees): ₹15,000 (60%)",
-        "🛍️ Roz ka kharcha: ₹10,000 (40%)",
+        "📌 Har mahine ke (rent, bills, fees): ₹15,000 (60%)",
+        "🛍️ Roz ke kharche: ₹10,000 (40%)",
         "",
         "*Category se:*",
         "🏠 Rent: ₹15,000 (60%) · utna hi",
@@ -70,7 +70,7 @@ describe("monthSummaryText", () => {
         "👤 Abdus: ₹20,000 (30 entries)",
         "👤 Koi: ₹5,000 (12 entries)",
         "",
-        "⚠️ 2 entries mein price missing hai, ye total mein nahi gine.",
+        "⚠️ 2 entries ka daam abhi nahi dala, ye total mein nahi gine.",
       ].join("\n"),
     );
   });

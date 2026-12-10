@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { CategoryIcon } from "@/components/category-icon";
 import { EmptyState } from "@/components/empty-state";
 import { useT } from "@/components/i18n/i18n-provider";
 import { dayLabel, formatTimeIST, toISTDate, type ISODate } from "@/lib/dates";
-import { billTitle, firstName, type HistoryBill, type HistoryDay } from "@/lib/history";
+import { billTitle, editBillHref, firstName, type HistoryBill, type HistoryDay } from "@/lib/history";
 import { formatINR } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { BillDetailSheet } from "./bill-detail-sheet";
@@ -69,7 +70,7 @@ export function HistoryFeedView({ days, today, filtered, clearFiltersHref, backH
                   className={cn("group/row", animateRows && "rz-row")}
                   style={animateRows ? ({ "--i": rowIndex++ } as React.CSSProperties) : undefined}
                 >
-                  <BillRow bill={b} onOpen={() => setOpenBill(b)} />
+                  <BillRow bill={b} backHref={backHref} onOpen={() => setOpenBill(b)} />
                 </li>
               ))}
             </ul>
@@ -87,7 +88,15 @@ export function HistoryFeedView({ days, today, filtered, clearFiltersHref, backH
   );
 }
 
-function BillRow({ bill, onOpen }: { bill: HistoryBill; onOpen: () => void }) {
+function BillRow({
+  bill,
+  backHref,
+  onOpen,
+}: {
+  bill: HistoryBill;
+  backHref: string;
+  onOpen: () => void;
+}) {
   const t = useT();
   const title = billTitle(bill);
   const itemised = bill.items.length > 0;
@@ -98,26 +107,46 @@ function BillRow({ bill, onOpen }: { bill: HistoryBill; onOpen: () => void }) {
     .filter(Boolean)
     .join(" · ");
 
+  const addPriceHere = bill.total_paise === null && bill.can_edit;
+
   return (
-    <button
-      type="button"
-      onClick={onOpen}
-      className="flex min-h-16 w-full items-center gap-3 pl-3.5 text-left outline-none focus-visible:bg-brand-soft active:bg-sunk/60"
-    >
-      <CategoryIcon emoji={bill.category_emoji} size={40} />
-      {/* The hairline starts after the icon (inset), and not above the first row. */}
-      <span className="flex min-h-16 min-w-0 flex-1 items-center gap-3 border-t border-line py-2.5 pr-4 group-first/row:border-t-0">
-        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="truncate text-[15px] font-medium">{title}</span>
-          <span className="truncate text-[13px] text-ink-2">
-            {itemised && <span className="sr-only">{bill.category_name} · </span>}
-            {meta}
+    <div className="relative">
+      <button
+        type="button"
+        onClick={onOpen}
+        className="flex min-h-16 w-full items-center gap-3 pl-3.5 text-left outline-none focus-visible:bg-brand-soft active:bg-sunk/60"
+      >
+        <CategoryIcon emoji={bill.category_emoji} size={40} />
+        {/* The hairline starts after the icon (inset), and not above the first row. */}
+        <span className="flex min-h-16 min-w-0 flex-1 items-center gap-3 border-t border-line py-2.5 pr-4 group-first/row:border-t-0">
+          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <span className="truncate text-[15px] font-medium">{title}</span>
+            <span className="truncate text-[13px] text-ink-2">
+              {itemised && <span className="sr-only">{bill.category_name} · </span>}
+              {meta}
+            </span>
+          </span>
+          <span className="shrink-0 text-[17px] text-ink tabular-nums">
+            {bill.total_paise !== null ? (
+                formatINR(bill.total_paise)
+              ) : (
+                // Holds the place of the link below; a link can't sit inside a button.
+                <span className={cn(addPriceHere && "invisible")}>
+                  <PriceMissingTag />
+                </span>
+              )}
           </span>
         </span>
-        <span className="shrink-0 text-[17px] text-ink tabular-nums">
-          {bill.total_paise === null ? <PriceMissingTag /> : formatINR(bill.total_paise)}
-        </span>
-      </span>
-    </button>
+      </button>
+      {addPriceHere && (
+        <Link
+          href={editBillHref(bill.id, backHref, true)}
+          aria-label={`${t.common.priceMissing}: ${title}. ${t.history.addAmount}`}
+          className="group/tag absolute inset-y-0 right-0 flex min-w-12 items-center pr-4 pl-2 outline-none"
+        >
+          <PriceMissingTag className="group-focus-visible/tag:ring-2 group-focus-visible/tag:ring-ring group-active/tag:bg-[color-mix(in_srgb,var(--up)_20%,transparent)]" />
+        </Link>
+      )}
+    </div>
   );
 }
