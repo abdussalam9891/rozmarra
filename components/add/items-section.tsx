@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { ChevronDown, Plus, Search } from "lucide-react";
 import { toast } from "sonner";
 import { useBackend } from "@/components/backend/backend-provider";
@@ -11,6 +11,7 @@ import type { DraftLine, Reconciliation } from "@/lib/bill-draft";
 import { cn } from "@/lib/utils";
 import { ItemLine } from "./item-line";
 import { ItemVisual } from "./item-visual";
+import { OtherItemForm } from "./other-item-form";
 import { ReconciliationNote } from "./reconciliation-note";
 
 type Props = {
@@ -35,6 +36,15 @@ export function ItemsSection(props: Props) {
   const { createItem } = useBackend();
   const [query, setQuery] = useState("");
   const [creating, startCreate] = useTransition();
+  // "Other item" was tapped: its "what was it?" form is open.
+  const [naming, setNaming] = useState(false);
+  // That tile is at the end of a long grid, so afterwards show the picked items (and their price) again.
+  const [otherAdded, setOtherAdded] = useState(0);
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (otherAdded) panelRef.current?.scrollIntoView({ block: "start" });
+  }, [otherAdded]);
 
   const byId = useMemo(() => new Map(items.map((i) => [i.id, i])), [items]);
   const qtyById = useMemo(() => new Map(lines.map((l) => [l.itemId, l])), [lines]);
@@ -45,17 +55,33 @@ export function ItemsSection(props: Props) {
   const visible = q ? items.filter((i) => namesOf(i).some((n) => n.includes(q))) : items;
   const exactMatch = q !== "" && items.some((i) => namesOf(i).includes(q));
 
-  function addNewItem() {
-    const name = query;
+  function closeNaming() {
+    setNaming(false);
+    setOtherAdded((n) => n + 1);
+  }
+
+  function addOther(other: AddItem, name: string) {
+    const wanted = normalise(name);
+    // No name given, or one we already have: no new item needed.
+    const known = wanted === "" ? other : items.find((i) => namesOf(i).includes(wanted));
+    if (known) {
+      props.onTapItem(known);
+      closeNaming();
+    } else {
+      create(name, props.categoryId ?? other.categoryId, closeNaming);
+    }
+  }
+
+  function create(name: string, categoryId: string | null, done: () => void) {
     startCreate(async () => {
       try {
-        const res = await createItem({ name, categoryId: props.categoryId });
+        const res = await createItem({ name, categoryId });
         if (!res.ok) {
           toast.error(res.error);
           return;
         }
         props.onItemCreated(res.data);
-        setQuery("");
+        done();
       } catch {
         toast.error(t.add.itemOffline);
       }
@@ -92,7 +118,7 @@ export function ItemsSection(props: Props) {
       </button>
 
       {open && (
-        <div id="items-panel" className="rz-enter flex flex-col gap-3 px-5 pt-3">
+        <div id="items-panel" ref={panelRef} className="rz-enter flex scroll-mt-20 flex-col gap-3 px-5 pt-3">
           {lines.length > 0 && (
             <ul className="divide-y divide-line rounded-[18px] bg-surface px-3" aria-label={t.add.pickedItemsAria}>
               {lines.map((l) => {
@@ -132,12 +158,12 @@ export function ItemsSection(props: Props) {
             />
           </div>
 
-          <ul className="grid grid-cols-3 gap-2" aria-label={t.add.itemsAria}>
+          <ul className="grid grid-flow-dense grid-cols-3 gap-2" aria-label={t.add.itemsAria}>
             {q !== "" && !exactMatch && (
               <li>
                 <button
                   type="button"
-                  onClick={addNewItem}
+                  onClick={() => create(query, props.categoryId, () => setQuery(""))}
                   disabled={creating}
                   className="flex h-24 w-full flex-col items-center justify-center gap-1 rounded-[18px] border border-dashed border-ink/25 p-2 text-center text-ink disabled:text-ink-3"
                 >
@@ -151,27 +177,35 @@ export function ItemsSection(props: Props) {
             {visible.map((item) => {
               const line = qtyById.get(item.id);
               return (
-                <li key={item.id}>
-                  <button
-                    type="button"
-                    onClick={() => props.onTapItem(item)}
-                    aria-label={
-                      line ? t.add.itemPicked(item.name, `${line.qty} ${t.units[line.unit]}`) : item.name
-                    }
-                    className={cn(
-                      "relative flex h-24 w-full flex-col items-center justify-center gap-1 rounded-[18px] bg-surface p-2 text-center transition-[scale,box-shadow] duration-[var(--dur-state)] outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                      line && "ring-[1.5px] ring-ink",
-                    )}
-                  >
-                    <ItemVisual emoji={item.emoji} imageUrl={item.imageUrl} />
-                    <span className="line-clamp-2 text-[13px] leading-tight">{item.name}</span>
-                    {line && (
-                      <span className="rz-select absolute top-1.5 right-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-ink px-1.5 text-xs font-semibold text-paper tabular-nums">
-                        {line.qty}
-                      </span>
-                    )}
-                  </button>
-                </li>
+                <Fragment key={item.id}>
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => (item.isOther ? setNaming((o) => !o) : props.onTapItem(item))}
+                      aria-expanded={item.isOther ? naming : undefined}
+                      aria-label={
+                        line ? t.add.itemPicked(item.name, `${line.qty} ${t.units[line.unit]}`) : item.name
+                      }
+                      className={cn(
+                        "relative flex h-24 w-full flex-col items-center justify-center gap-1 rounded-[18px] bg-surface p-2 text-center transition-[scale,box-shadow] duration-[var(--dur-state)] outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                        line && "ring-[1.5px] ring-ink",
+                      )}
+                    >
+                      <ItemVisual emoji={item.emoji} imageUrl={item.imageUrl} />
+                      <span className="line-clamp-2 text-[13px] leading-tight">{item.name}</span>
+                      {line && (
+                        <span className="rz-select absolute top-1.5 right-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-ink px-1.5 text-xs font-semibold text-paper tabular-nums">
+                          {line.qty}
+                        </span>
+                      )}
+                    </button>
+                  </li>
+                  {item.isOther && naming && (
+                    <li className="col-span-3">
+                      <OtherItemForm busy={creating} onAdd={(name) => addOther(item, name)} />
+                    </li>
+                  )}
+                </Fragment>
               );
             })}
           </ul>

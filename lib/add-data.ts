@@ -20,6 +20,8 @@ export type AddItem = {
   imageUrl: string | null;
   unit: Unit;
   categoryId: string | null;
+  /** The built-in "Other item" tile: tapping it asks what the thing was. */
+  isOther?: boolean;
 };
 
 export type AddScreenData = {

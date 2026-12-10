@@ -22,6 +22,9 @@ export type LastPriceRow = {
   unit_price_paise: number | null;
 };
 
+/** Stored name of the built-in catch-all item (see the seed_globals migration). */
+const OTHER_ITEM = "Other item";
+
 export function toAddScreenData(
   t: Dict,
   rows: { categories: CategoryRow[]; items: ItemRow[]; prices: LastPriceRow[] },
@@ -48,6 +51,7 @@ export function toAddScreenData(
       imageUrl: i.image_url,
       unit: isUnit(i.default_unit) ? i.default_unit : "pcs",
       categoryId: i.category_id,
+      isOther: i.name === OTHER_ITEM,
     })),
     lastUnitPrices,
   };
