@@ -1,34 +1,21 @@
-"use client";
-
-import { useTransition } from "react";
-import { useRouter } from "next/navigation";
-import { useLang } from "@/components/i18n/i18n-provider";
-import { savePrefsAction } from "@/lib/actions/prefs";
+import Link from "next/link";
+import { Languages } from "lucide-react";
 
 /**
- * Small "English / Hinglish" switch on the login screen. Hinglish is the
- * default, so nobody has to pass a language screen before their first expense.
+ * "Change language" on the login screen: opens the language picker (/start),
+ * which comes back here. Worded in Hindi and English on purpose, so it can be
+ * found by someone who can't read the language the app is in.
  */
-export function LangSwitch() {
-  const lang = useLang();
-  const router = useRouter();
-  const [pending, start] = useTransition();
-  const other = lang === "hinglish" ? "english" : "hinglish";
-  const label = other === "english" ? "Use English" : "Hinglish mein dekho";
-
+export function LangSwitch({ next }: { next: string }) {
   return (
-    <button
-      type="button"
-      disabled={pending}
-      onClick={() =>
-        start(async () => {
-          await savePrefsAction({ lang: other });
-          router.refresh();
-        })
-      }
-      className="mx-auto flex min-h-12 items-center rounded-full px-4 text-[13px] font-medium text-ink-2 underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+    <Link
+      href={next === "/" ? "/start" : `/start?next=${encodeURIComponent(next)}`}
+      className="mx-auto flex min-h-12 items-center gap-2 rounded-full px-4 text-[13px] font-medium text-ink-2 underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
     >
-      {label}
-    </button>
+      <Languages className="size-4" aria-hidden />
+      <span>
+        <span lang="hi-IN">भाषा</span> · Language
+      </span>
+    </Link>
   );
 }

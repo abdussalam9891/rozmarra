@@ -6,7 +6,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(17);
+select plan(20);
 
 create schema tests;
 grant usage on schema tests to anon, authenticated;
@@ -81,10 +81,16 @@ select is((public.space_search(tests.id('space_a'), 'rent') -> 'month_total_pais
   'search matches the category name');
 select is(jsonb_array_length(public.space_search(tests.id('space_a'), '%') -> 'days'), 0,
   'a bare % is treated as text, not a wildcard');
+select is(jsonb_array_length(public.space_search(tests.id('space_a'), 'दूध') -> 'days'), 0,
+  'a translated name alone does not match the stored one');
+select is((public.space_search(tests.id('space_a'), 'दूध', array['Milk packet']) -> 'month_total_paise')::bigint, 7000::bigint,
+  'a built-in item is found by the stored name the app passes');
 
 select tests.login_as(tests.id('user_b'));
 select is(jsonb_array_length(public.space_search(tests.id('space_a'), 'milk') -> 'days'), 0,
   'an outsider finds nothing in another space');
+select is(jsonb_array_length(public.space_search(tests.id('space_a'), 'दूध', array['Milk packet']) -> 'days'), 0,
+  'passing names does not get an outsider in either');
 
 -- Reminders --------------------------------------------------------------------
 select tests.login_as(tests.id('user_a'));

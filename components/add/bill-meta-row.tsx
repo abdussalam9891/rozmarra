@@ -5,7 +5,6 @@ import { CalendarDays, NotebookPen } from "lucide-react";
 import { useT } from "@/components/i18n/i18n-provider";
 import { Input } from "@/components/ui/input";
 import {
-  PAYMENT_LABELS,
   PAYMENT_MODES,
   type DateChoice,
   type PaymentMode,
@@ -58,7 +57,7 @@ export function BillMetaRow(props: Props) {
         </Chip>
         <Chip selected={date.kind === "date"} onClick={openPicker} className="relative">
           <CalendarDays className="size-3.5" aria-hidden />
-          {date.kind === "date" ? dayLabel(date.value, today, dayWords) : t.add.pickDate}
+          {date.kind === "date" ? dayLabel(date.value, today, dayWords, t.dates) : t.add.pickDate}
           <input
             ref={dateInput}
             type="date"
@@ -81,7 +80,7 @@ export function BillMetaRow(props: Props) {
       <div className="flex gap-1.5 overflow-x-auto px-5 [scrollbar-width:none]" aria-label={t.add.howAria}>
         {PAYMENT_MODES.map((m) => (
           <Chip key={m} selected={paymentMode === m} onClick={() => onPaymentModeChange(m)}>
-            {PAYMENT_LABELS[m]}
+            {t.payment[m]}
           </Chip>
         ))}
         {!props.noteOpen && (

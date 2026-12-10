@@ -15,7 +15,7 @@ export function ExportCsvLink({ month }: { month: MonthKey | "all" }) {
         <Download className="size-5" aria-hidden />
       </IconBadge>
       <span className="flex-1">
-        {month === "all" ? t.settings.exportAll : t.settings.exportCsv(monthLabel(month))}
+        {month === "all" ? t.settings.exportAll : t.settings.exportCsv(monthLabel(month, t.dates))}
       </span>
       <RowChevron />
     </a>

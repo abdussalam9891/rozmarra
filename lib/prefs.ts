@@ -4,8 +4,22 @@
  * not in the database: each family member usually has their own phone.
  */
 
-export const LANGS = ["hinglish", "english"] as const;
+export const LANGS = ["hinglish", "english", "hindi"] as const;
 export type Lang = (typeof LANGS)[number];
+
+/** Each language's own name, so people find theirs whatever the app is showing. */
+export const LANG_NAMES: Record<Lang, string> = {
+  hinglish: "Hinglish",
+  english: "English",
+  hindi: "हिन्दी",
+};
+
+/** HTML `lang` values. The browser picks fonts by these, and globals.css its line heights. */
+export const LANG_TAGS: Record<Lang, string> = {
+  hinglish: "en-IN",
+  english: "en-IN",
+  hindi: "hi-IN",
+};
 
 /** Five clearly different colours. Old cookie values (red, teal, indigo) fall back to green. */
 export const THEMES = ["green", "blue", "purple", "pink", "orange"] as const;

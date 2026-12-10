@@ -7,7 +7,7 @@ import { useT } from "@/components/i18n/i18n-provider";
 import { Input } from "@/components/ui/input";
 import { createItemAction } from "@/lib/actions/bills";
 import type { AddItem } from "@/lib/add-data";
-import { UNIT_LABELS, type DraftLine, type Reconciliation } from "@/lib/bill-draft";
+import type { DraftLine, Reconciliation } from "@/lib/bill-draft";
 import { cn } from "@/lib/utils";
 import { ItemLine } from "./item-line";
 import { ItemVisual } from "./item-visual";
@@ -39,8 +39,10 @@ export function ItemsSection(props: Props) {
   const qtyById = useMemo(() => new Map(lines.map((l) => [l.itemId, l])), [lines]);
 
   const q = normalise(query);
-  const visible = q ? items.filter((i) => normalise(i.name).includes(q)) : items;
-  const exactMatch = q !== "" && items.some((i) => normalise(i.name) === q);
+  // People mix languages, so match the item's name in any of them.
+  const namesOf = (i: AddItem) => [i.name, ...(i.aliases ?? [])].map(normalise);
+  const visible = q ? items.filter((i) => namesOf(i).some((n) => n.includes(q))) : items;
+  const exactMatch = q !== "" && items.some((i) => namesOf(i).includes(q));
 
   function addNewItem() {
     const name = query;
@@ -153,7 +155,7 @@ export function ItemsSection(props: Props) {
                     type="button"
                     onClick={() => props.onTapItem(item)}
                     aria-label={
-                      line ? t.add.itemPicked(item.name, `${line.qty} ${UNIT_LABELS[line.unit]}`) : item.name
+                      line ? t.add.itemPicked(item.name, `${line.qty} ${t.units[line.unit]}`) : item.name
                     }
                     className={cn(
                       "relative flex h-24 w-full flex-col items-center justify-center gap-1 rounded-[18px] bg-surface p-2 text-center transition-[scale,box-shadow] duration-[var(--dur-state)] outline-none focus-visible:ring-2 focus-visible:ring-ring",

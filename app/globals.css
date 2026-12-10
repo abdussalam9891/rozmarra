@@ -444,3 +444,20 @@
 @keyframes rz-splash-out {
   to { opacity: 0; visibility: hidden; }
 }
+
+/*
+ * Hindi. Our two fonts have no Devanagari letters, so the
+ * phone's own (Noto on Android, system fonts on iPhone) are used: no download.
+ * It stacks marks above and below the line, joins letters along a
+ * headline, and has no italics, so it needs taller lines, no letter-spacing
+ * and upright text. Unlayered, so it wins over the utility classes.
+ */
+:is(.font-display:not(.tabular-nums), .leading-none, .leading-tight, .leading-\[1\.2\]):lang(hi) {
+  line-height: 1.35;
+}
+:is(.font-display, .eyebrow, .uppercase, .rz-splash-tagline):lang(hi):not(input) {
+  letter-spacing: 0;
+}
+.italic:lang(hi) {
+  font-style: normal;
+}

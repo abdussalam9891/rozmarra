@@ -73,14 +73,21 @@ export function yesterdayIST(now: Date = new Date()): ISODate {
 
 // Fixed names instead of Intl: ICU output (commas, abbreviations) varies across
 // browsers/Android versions, and these labels must be identical everywhere.
-const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
-const MONTHS_SHORT = [
-  "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
-] as const;
-const MONTHS_LONG = [
-  "January", "February", "March", "April", "May", "June",
-  "July", "August", "September", "October", "November", "December",
-] as const;
+/** Weekday (Sunday first) and month names in one language: `t.dates`. */
+export type DateNames = {
+  weekdays: readonly string[];
+  monthsShort: readonly string[];
+  monthsLong: readonly string[];
+};
+
+const ENGLISH_NAMES: DateNames = {
+  weekdays: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+  monthsShort: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+  monthsLong: [
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December",
+  ],
+};
 
 /**
  * Day label: "Aaj", "Kal", "Sat, 5 Dec", or "Fri, 5 Dec 2025" for other years.
@@ -90,11 +97,12 @@ export function dayLabel(
   date: ISODate,
   today: ISODate = todayIST(),
   words: { today: string; yesterday: string } = { today: "Aaj", yesterday: "Kal" },
+  names: DateNames = ENGLISH_NAMES,
 ): string {
   if (date === today) return words.today;
   if (date === addDays(today, -1)) return words.yesterday;
   const d = parseISODate(date);
-  const label = `${WEEKDAYS[d.getUTCDay()]}, ${d.getUTCDate()} ${MONTHS_SHORT[d.getUTCMonth()]}`;
+  const label = `${names.weekdays[d.getUTCDay()]}, ${d.getUTCDate()} ${names.monthsShort[d.getUTCMonth()]}`;
   return date.slice(0, 4) === today.slice(0, 4) ? label : `${label} ${d.getUTCFullYear()}`;
 }
 
@@ -152,22 +160,26 @@ export function monthRange(month: MonthKey): {
 }
 
 /** "December 2026" */
-export function monthLabel(month: MonthKey): string {
+export function monthLabel(month: MonthKey, names: DateNames = ENGLISH_NAMES): string {
   if (!isMonthKey(month)) throw new Error(`Invalid month key: ${month}`);
   const [y, m] = month.split("-").map(Number);
-  return `${MONTHS_LONG[m - 1]} ${y}`;
+  return `${names.monthsLong[m - 1]} ${y}`;
 }
 
 /** "Dec 2026" (month switcher pill). */
-export function monthLabelShort(month: MonthKey): string {
+export function monthLabelShort(month: MonthKey, names: DateNames = ENGLISH_NAMES): string {
   if (!isMonthKey(month)) throw new Error(`Invalid month key: ${month}`);
   const [y, m] = month.split("-").map(Number);
-  return `${MONTHS_SHORT[m - 1]} ${y}`;
+  return `${names.monthsShort[m - 1]} ${y}`;
 }
 
 /** "December" in the current year, "December 2025" otherwise (screen titles). */
-export function monthTitle(month: MonthKey, currentMonth: MonthKey): string {
+export function monthTitle(
+  month: MonthKey,
+  currentMonth: MonthKey,
+  names: DateNames = ENGLISH_NAMES,
+): string {
   if (!isMonthKey(month)) throw new Error(`Invalid month key: ${month}`);
   const [y, m] = month.split("-").map(Number);
-  return month.slice(0, 4) === currentMonth.slice(0, 4) ? MONTHS_LONG[m - 1] : `${MONTHS_LONG[m - 1]} ${y}`;
+  return month.slice(0, 4) === currentMonth.slice(0, 4) ? names.monthsLong[m - 1] : `${names.monthsLong[m - 1]} ${y}`;
 }

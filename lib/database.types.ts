@@ -116,6 +116,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "bills_recurring_id_fkey"
+            columns: ["recurring_id"]
+            isOneToOne: false
+            referencedRelation: "recurring_bills"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "bills_space_id_fkey"
             columns: ["space_id"]
             isOneToOne: false
@@ -219,9 +226,34 @@ export type Database = {
         ]
       }
       push_subscriptions: {
-        Row: { auth: string; created_at: string; endpoint: string; id: string; lang: string; p256dh: string; user_id: string }
-        Insert: { auth: string; created_at?: string; endpoint: string; id?: string; lang?: string; p256dh: string; user_id?: string }
-        Update: { auth?: string; created_at?: string; endpoint?: string; id?: string; lang?: string; p256dh?: string; user_id?: string }
+        Row: {
+          auth: string
+          created_at: string
+          endpoint: string
+          id: string
+          lang: string
+          p256dh: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          auth: string
+          created_at?: string
+          endpoint: string
+          id?: string
+          lang?: string
+          p256dh: string
+          user_id?: string
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          endpoint?: string
+          id?: string
+          lang?: string
+          p256dh?: string
+          user_id?: string
+        }
         Relationships: []
       }
       recurring_bills: {
@@ -237,6 +269,7 @@ export type Database = {
           starts_on: string
           total_paise: number
         }
+        ComputedFields: never
         Insert: {
           category_id: string
           created_at?: string
@@ -261,7 +294,22 @@ export type Database = {
           starts_on?: string
           total_paise?: number
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "recurring_bills_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recurring_bills_space_id_fkey"
+            columns: ["space_id"]
+            isOneToOne: false
+            referencedRelation: "spaces"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       space_members: {
         Row: {
@@ -357,16 +405,6 @@ export type Database = {
       }
     }
     Functions: {
-      leave_space: { Args: { p_space_id: string }; Returns: undefined }
-      post_due_recurring: { Args: { p_space_id: string }; Returns: number }
-      reminder_targets: {
-        Args: never
-        Returns: { auth: string; endpoint: string; id: string; lang: string; p256dh: string }[]
-      }
-      space_search: { Args: { p_query: string; p_space_id: string }; Returns: Json }
-      log_app_error: { Args: { p_message: string; p_where: string }; Returns: undefined }
-      remove_member: { Args: { p_space_id: string; p_user_id: string }; Returns: undefined }
-      rotate_invite_code: { Args: { p_space_id: string }; Returns: string }
       create_space: {
         Args: { p_display_name?: string; p_name: string }
         Returns: {
@@ -409,6 +447,27 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      leave_space: { Args: { p_space_id: string }; Returns: undefined }
+      log_app_error: {
+        Args: { p_message: string; p_where: string }
+        Returns: undefined
+      }
+      post_due_recurring: { Args: { p_space_id: string }; Returns: number }
+      reminder_targets: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          auth: string
+          endpoint: string
+          id: string
+          lang: string
+          p256dh: string
+        }[]
+      }
+      remove_member: {
+        Args: { p_space_id: string; p_user_id: string }
+        Returns: undefined
+      }
+      rotate_invite_code: { Args: { p_space_id: string }; Returns: string }
       save_bill: {
         Args: {
           p_category_id: string
@@ -456,6 +515,10 @@ export type Database = {
           sort_order: number
           use_count: number
         }[]
+      }
+      space_search: {
+        Args: { p_names?: string[]; p_query: string; p_space_id: string }
+        Returns: Json
       }
     }
     Enums: {

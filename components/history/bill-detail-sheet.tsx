@@ -16,7 +16,6 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { deleteBillAction, restoreBillAction } from "@/lib/actions/bills";
-import { PAYMENT_LABELS, UNIT_LABELS } from "@/lib/bill-draft";
 import { dayLabel, formatTimeIST, type ISODate } from "@/lib/dates";
 import { firstName, type HistoryBill } from "@/lib/history";
 import { formatINR } from "@/lib/money";
@@ -93,7 +92,7 @@ export function BillDetailSheet({ bill, today, backHref, onClose }: Props) {
             <dl className="mx-5 grid grid-cols-[auto_1fr] gap-x-4 rounded-[18px] bg-sunk/60 px-4 py-1 text-[15px] [&>dd]:py-2.5 [&>dt]:py-2.5">
               <dt className="text-ink-2">{t.history.when}</dt>
               <dd>
-                {dayLabel(bill.spent_on, today, { today: t.common.today, yesterday: t.common.yesterday })}
+                {dayLabel(bill.spent_on, today, { today: t.common.today, yesterday: t.common.yesterday }, t.dates)}
                 <span className="text-ink-2">
                   {" "}
                   · {t.history.loggedAt(formatTimeIST(bill.created_at))}
@@ -102,7 +101,7 @@ export function BillDetailSheet({ bill, today, backHref, onClose }: Props) {
               <dt className="text-ink-2">{t.history.by}</dt>
               <dd>{firstName(bill.added_by_name, t.common.someone)}</dd>
               <dt className="text-ink-2">{t.history.paidVia}</dt>
-              <dd>{PAYMENT_LABELS[bill.payment_mode] ?? bill.payment_mode}</dd>
+              <dd>{t.payment[bill.payment_mode] ?? bill.payment_mode}</dd>
               {bill.note && (
                 <>
                   <dt className="text-ink-2">{t.history.note}</dt>
@@ -120,7 +119,7 @@ export function BillDetailSheet({ bill, today, backHref, onClose }: Props) {
                       <ItemVisual emoji={i.emoji} imageUrl={i.image_url} className="w-7 text-center text-xl" />
                       <span className="min-w-0 flex-1 truncate">{i.name}</span>
                       <span className="text-[13px] text-ink-2 tabular-nums">
-                        {i.qty} {UNIT_LABELS[i.unit] ?? i.unit}
+                        {i.qty} {t.units[i.unit] ?? i.unit}
                       </span>
                       <span className="w-16 text-right tabular-nums">
                         {i.price_paise === null ? "—" : formatINR(i.price_paise)}

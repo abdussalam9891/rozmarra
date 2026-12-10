@@ -22,7 +22,7 @@ export function monthSummaryText(
   const pct = (paise: number) => percentOf(paise, data.total_paise);
 
   // Heading and the month's total.
-  const head = [t.share.title(spaceName, `${monthLabel(month)}${isCurrent ? ` ${t.share.soFar}` : ""}`)];
+  const head = [t.share.title(spaceName, `${monthLabel(month, t.dates)}${isCurrent ? ` ${t.share.soFar}` : ""}`)];
   head.push("", t.share.total(formatINR(data.total_paise)));
   const totalChange = changeLabel(percentChange(data.total_paise, data.prev_total_paise), t.insights.same);
   if (data.prev_total_paise > 0 && totalChange) {

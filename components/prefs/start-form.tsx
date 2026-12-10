@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { savePrefsAction } from "@/lib/actions/prefs";
 import { getDict } from "@/lib/i18n";
-import type { Lang } from "@/lib/prefs";
+import { LANG_TAGS, type Lang } from "@/lib/prefs";
 import { LangPicker } from "./pickers";
 
 /**
@@ -34,11 +34,11 @@ export function StartForm({
   }
 
   return (
-    <div className="rz-enter rz-enter-2 flex flex-1 flex-col gap-8">
+    <div lang={LANG_TAGS[lang]} className="rz-enter rz-enter-2 flex flex-1 flex-col gap-8">
       <section className="flex flex-col gap-3">
         <h2 className="text-[17px] font-semibold">
           {t.start.langHeading}
-          {lang === "hinglish" && <span className="font-normal text-ink-2"> · Choose language</span>}
+          {lang !== "english" && <span className="font-normal text-ink-2"> · Choose language</span>}
         </h2>
         <LangPicker value={lang} onChange={setLang} label={t.start.langHeading} />
       </section>

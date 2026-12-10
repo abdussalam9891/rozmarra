@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import webpush from "web-push";
 import type { Database } from "@/lib/database.types";
 import { getDict } from "@/lib/i18n";
+import { parseLang } from "@/lib/prefs";
 import { getReminderEnv } from "@/lib/server-env";
 
 // Runs on Vercel Cron at 20:00 IST (vercel.json). Never cached, never prerendered.
@@ -42,7 +43,7 @@ export async function GET(request: Request) {
     const batch = targets!.slice(i, i + 20);
     await Promise.all(
       batch.map(async (s) => {
-        const t = getDict(s.lang === "english" ? "english" : "hinglish");
+        const t = getDict(parseLang(s.lang));
         const payload = JSON.stringify({ title: t.reminders.pushTitle, body: t.reminders.pushBody, url: "/add" });
         try {
           await webpush.sendNotification(

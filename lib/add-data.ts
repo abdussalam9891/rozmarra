@@ -1,6 +1,6 @@
 import { todayIST } from "@/lib/dates";
 import { isUnit, lastPriceKey, type Unit } from "@/lib/bill-draft";
-import { displayName } from "@/lib/i18n";
+import { allNames, displayName } from "@/lib/i18n";
 import { getT } from "@/lib/i18n/server";
 import { toPaise } from "@/lib/money";
 import { createClient } from "@/lib/supabase/server";
@@ -15,6 +15,8 @@ export type AddCategory = {
 export type AddItem = {
   id: string;
   name: string;
+  /** Built-in items: the same item's name in the other languages, for search. */
+  aliases?: string[];
   emoji: string;
   imageUrl: string | null;
   unit: Unit;
@@ -63,6 +65,7 @@ export async function getAddScreenData(spaceId: string): Promise<AddScreenData> 
     items: (items.data ?? []).map((i) => ({
       id: i.id,
       name: displayName(t, i.name),
+      aliases: allNames(i.name),
       emoji: i.emoji,
       imageUrl: i.image_url,
       unit: isUnit(i.default_unit) ? i.default_unit : "pcs",

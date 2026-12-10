@@ -1,0 +1,58 @@
+/** Privacy page text. Keep it true to the code, and change every language together. */
+export const hinglish = {
+  updated: "Aakhri badlav: 10 December 2026",
+  intro:
+    "Rozmarra ghar ka kharcha likhne ke liye hai. Hum sirf wahi data rakhte hain jo app chalane ke liye chahiye. Na ads hain, na tracking, aur hum aapka data bechte nahi.",
+  sections: [
+    {
+      title: "Kya save hota hai",
+      points: [
+        "Login: aapka email. Google se login karo to Google se aapka naam aur profile photo ka link bhi milta hai. Aapka Google password humein kabhi nahi milta.",
+        "Ghar: ghar ka naam, aapka naam, aur kaun us ghar mein hai.",
+        "Kharcha: amount, tareekh, category, items, payment ka tareeka, note, aur kisne likha.",
+        "Technical jaankari: server ke logs mein IP address aur phone ya browser ki jaankari aa sakti hai. Yeh login aur security ke liye hai.",
+        "Reminder: agar aap roz ka reminder on karte ho, to aapke phone ka notification address (push subscription) save hota hai. Settings mein reminder band karte hi yeh delete ho jata hai.",
+        "Errors: agar app mein save fail ho ya koi screen na khule, to error ka chhota sa message aur aapka user ID save hota hai, taaki galti theek ki ja sake. Isme aapke kharche ki details nahi hoti.",
+      ],
+    },
+    {
+      title: "Kaun dekh sakta hai",
+      points: [
+        "Aapke ghar ke sab members us ghar ka poora kharcha aur sabke naam dekh sakte hain, purani entries bhi.",
+        "Invite code se koi bhi aapke ghar mein jud sakta hai, isliye code sirf apnon ko do.",
+        "Doosre gharon ke log aapka data nahi dekh sakte.",
+        "App chalane wala database sambhalta hai, isliye woh technically data dekh sakta hai. Aisa sirf app theek karne ya aapki request poori karne ke liye hota hai.",
+      ],
+    },
+    {
+      title: "Data kahan rehta hai",
+      points: [
+        "Database aur login Supabase pe hai, aur app Vercel pe chalta hai. Google login Google se hota hai. Yeh companies app chalane ke liye data process karti hain.",
+        "Database Mumbai mein hai. In companies ka kuch kaam India ke bahar ke servers pe bhi ho sakta hai.",
+      ],
+    },
+    {
+      title: "Cookies aur aapka phone",
+      points: [
+        "Cookies sirf login, bhasha, rang aur chune hue ghar ko yaad rakhne ke liye hain. Tracking wali koi cookie nahi.",
+        "App bina internet ke khule, isliye kuch pages phone pe save hote hain. Logout karne pe yeh hat jaate hain.",
+        "Jo entries abhi sync nahi hui, woh logout ke baad bhi phone pe rehti hain, taaki kho na jaayein. Browser ya app ka data clear karne se woh bhi hat jaati hain.",
+      ],
+    },
+    {
+      title: "Data nikalna aur hatana",
+      points: [
+        "Settings se kisi bhi mahine ka kharcha CSV file mein nikal sakte ho.",
+        "Delete ki hui entry app mein nahi dikhti, par database mein rehti hai. Hamesha ke liye hatwane ke liye humein batao.",
+        "Account hatane ke liye Settings mein sabse neeche “Account delete karo” dabao. Aapka login, email aur naam turant hat jaata hai. Jis ghar mein sirf aap ho, uska poora hisaab bhi hat jaata hai.",
+        "Ghar mein aur log hain to aapki likhi entries unke hisaab mein bina naam ke rehti hain. Woh bhi hatwani hain to account delete karne se pehle humein likho.",
+      ],
+    },
+  ],
+  contactTitle: "Sawaal ya request",
+  contactBefore: "Data dekhne, sudharne ya hatwane ke liye yahan likho:",
+  contactFallback: "Data dekhne, sudharne ya hatwane ke liye usse baat karo jisne aapko Rozmarra diya.",
+  changes: "Yeh page badlega to upar ki tareekh bhi badlegi.",
+};
+
+export type PrivacyCopy = typeof hinglish;

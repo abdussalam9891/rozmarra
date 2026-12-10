@@ -4,7 +4,7 @@ import { Minus, Plus } from "lucide-react";
 import { useT } from "@/components/i18n/i18n-provider";
 import { Input } from "@/components/ui/input";
 import type { AddItem } from "@/lib/add-data";
-import { UNIT_LABELS, linePrice, type DraftLine } from "@/lib/bill-draft";
+import { linePrice, type DraftLine } from "@/lib/bill-draft";
 import { ItemVisual } from "./item-visual";
 
 type Props = {
@@ -22,7 +22,7 @@ type Props = {
 export function ItemLine({ item, line, onStep, onPriceChange }: Props) {
   const t = useT();
   const invalid = linePrice(line).invalid;
-  const qtyText = `${line.qty} ${UNIT_LABELS[line.unit]}`;
+  const qtyText = `${line.qty} ${t.units[line.unit]}`;
   const priceId = `price_${item.id}`;
 
   return (

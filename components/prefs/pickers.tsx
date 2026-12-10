@@ -2,12 +2,10 @@
 
 import { Check } from "lucide-react";
 import { getDict } from "@/lib/i18n";
-import { LANGS, THEMES, THEME_HEX, type Lang, type Theme } from "@/lib/prefs";
+import { LANGS, LANG_NAMES, LANG_TAGS, THEMES, THEME_HEX, type Lang, type Theme } from "@/lib/prefs";
 import { cn } from "@/lib/utils";
 
-const LANG_NAMES: Record<Lang, string> = { hinglish: "Hinglish", english: "English" };
-
-/** Two big cards, each showing a sample line in that language. */
+/** Big cards, two per row, each showing a sample line in that language. */
 export function LangPicker({
   value,
   onChange,
@@ -26,10 +24,11 @@ export function LangPicker({
             key={l}
             type="button"
             role="radio"
+            lang={LANG_TAGS[l]}
             aria-checked={selected}
             onClick={() => onChange(l)}
             className={cn(
-              "flex min-h-16 flex-col items-start justify-center gap-0.5 rounded-[14px] px-3.5 py-2 text-left outline-none transition-colors duration-[var(--dur-state)] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+              "flex min-h-16 last:odd:col-span-2 flex-col items-start justify-center gap-0.5 rounded-[14px] px-3.5 py-2 text-left outline-none transition-colors duration-[var(--dur-state)] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
               selected ? "rz-select bg-ink text-paper" : "bg-sunk text-ink",
             )}
           >

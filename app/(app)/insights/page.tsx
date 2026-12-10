@@ -74,7 +74,7 @@ export default async function InsightsPage({
 
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col">
-      <h1 className="sr-only">Insights</h1>
+      <h1 className="sr-only">{t.nav.insights}</h1>
       <MonthSwitcher
         month={month}
         currentMonth={currentMonth}
@@ -93,7 +93,7 @@ export default async function InsightsPage({
           {/* 1. Hero: the month's total, how it moved, the one-line story, the split */}
           <section aria-labelledby="totals" className="rz-enter rz-enter-1 flex flex-col">
             <h2 id="totals" className="eyebrow">
-              <span aria-hidden>{monthTitle(month, currentMonth)}</span>
+              <span aria-hidden>{monthTitle(month, currentMonth, t.dates)}</span>
               <span className="sr-only">{t.insights.monthTotal(isCurrent)}</span>
             </h2>
             <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">

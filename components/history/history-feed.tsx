@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { CategoryIcon } from "@/components/category-icon";
 import { EmptyState } from "@/components/empty-state";
 import { useT } from "@/components/i18n/i18n-provider";
-import { PAYMENT_LABELS } from "@/lib/bill-draft";
 import { dayLabel, formatTimeIST, toISTDate, type ISODate } from "@/lib/dates";
 import { billTitle, firstName, type HistoryBill, type HistoryDay } from "@/lib/history";
 import { formatINR } from "@/lib/money";
@@ -54,7 +53,7 @@ export function HistoryFeedView({ days, today, filtered, clearFiltersHref, backH
               className="sticky top-[calc(4rem+env(safe-area-inset-top))] z-10 flex items-baseline justify-between gap-3 bg-background/95 px-5 py-2 text-[13px] font-semibold tracking-[0.06em] text-ink-2 uppercase backdrop-blur-md"
             >
               <span className="tabular-nums">
-                {dayLabel(d.day, today, { today: t.common.today, yesterday: t.common.yesterday })} ·{" "}
+                {dayLabel(d.day, today, { today: t.common.today, yesterday: t.common.yesterday }, t.dates)} ·{" "}
                 {formatINR(d.total_paise)}
               </span>
               {d.price_missing_count > 0 && (
@@ -95,7 +94,7 @@ function BillRow({ bill, onOpen }: { bill: HistoryBill; onOpen: () => void }) {
   const who = firstName(bill.added_by_name, t.common.someone);
   // Time only when logged on the day it's dated: for a back-dated bill it would be misleading.
   const time = toISTDate(bill.created_at) === bill.spent_on ? formatTimeIST(bill.created_at) : null;
-  const meta = [who, time, PAYMENT_LABELS[bill.payment_mode], bill.note]
+  const meta = [who, time, t.payment[bill.payment_mode], bill.note]
     .filter(Boolean)
     .join(" · ");
 

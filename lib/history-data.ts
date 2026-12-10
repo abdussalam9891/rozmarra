@@ -1,5 +1,5 @@
 import type { HistoryFeed, HistoryFilters } from "@/lib/history";
-import { displayName } from "@/lib/i18n";
+import { displayName, storedNamesMatching } from "@/lib/i18n";
 import { getT } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 
@@ -39,7 +39,12 @@ export async function getHistory(spaceId: string, filters: HistoryFilters): Prom
  */
 export async function searchHistory(spaceId: string, q: string): Promise<HistoryFeed> {
   const [supabase, t] = await Promise.all([createClient(), getT()]);
-  const { data, error } = await supabase.rpc("space_search", { p_space_id: spaceId, p_query: q });
+  const { data, error } = await supabase.rpc("space_search", {
+    p_space_id: spaceId,
+    p_query: q,
+    // Built-in names are stored in one language: "दूध" must still find "Milk packet".
+    p_names: storedNamesMatching(q),
+  });
   if (error) throw error;
   const feed = data as unknown as HistoryFeed;
   const name = (n: string) => displayName(t, n);

@@ -3,8 +3,9 @@ import Link from "next/link";
 import { BackButton } from "@/components/settings/back-button";
 import { getContactEmail } from "@/lib/env";
 import { getDict } from "@/lib/i18n";
+import { getPrivacyCopy } from "@/lib/i18n/privacy";
 import { getPrefs } from "@/lib/i18n/server";
-import { isLang, type Lang } from "@/lib/prefs";
+import { LANGS, LANG_NAMES, LANG_TAGS, isLang, type Lang } from "@/lib/prefs";
 import { OPENED_PRIVACY_KEY } from "@/lib/privacy";
 
 export const metadata: Metadata = { title: "Privacy · Rozmarra" };
@@ -17,17 +18,17 @@ export const metadata: Metadata = { title: "Privacy · Rozmarra" };
 export default async function PrivacyPage({ searchParams }: PageProps<"/privacy">) {
   const [params, prefs] = await Promise.all([searchParams, getPrefs()]);
   const lang: Lang = isLang(params.lang) ? params.lang : prefs.lang;
-  const otherLang: Lang = lang === "english" ? "hinglish" : "english";
-  const t = getDict(lang).privacy;
+  const title = getDict(lang).privacy.title;
+  const t = getPrivacyCopy(lang);
   const email = getContactEmail();
 
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div lang={LANG_TAGS[lang]} className="flex min-h-dvh flex-col">
       <header className="sticky top-0 z-30 bg-background/90 pt-[env(safe-area-inset-top)] backdrop-blur-md">
         <div className="mx-auto flex h-16 w-full max-w-md items-center gap-2 px-5">
           {/* /login sends signed-in people on to the app. */}
           <BackButton fallback="/login" openedKey={OPENED_PRIVACY_KEY} />
-          <h1 className="font-display text-[28px]">{t.title}</h1>
+          <h1 className="font-display text-[28px]">{title}</h1>
         </div>
       </header>
 
@@ -35,13 +36,20 @@ export default async function PrivacyPage({ searchParams }: PageProps<"/privacy"
         <div className="flex flex-col gap-2">
           <p className="text-[17px]">{t.intro}</p>
           <p className="text-[13px] text-ink-2">{t.updated}</p>
-          <Link
-            href={`/privacy?lang=${otherLang}`}
-            replace
-            className="flex h-12 items-center self-start rounded-full text-[15px] font-medium underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            {t.otherLang}
-          </Link>
+          <nav aria-label="Language" className="flex flex-wrap gap-x-5">
+            {LANGS.filter((l) => l !== lang).map((l) => (
+              <Link
+                key={l}
+                href={`/privacy?lang=${l}`}
+                lang={LANG_TAGS[l]}
+                replace
+                prefetch={false}
+                className="flex h-12 items-center rounded-full text-[15px] font-medium underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {LANG_NAMES[l]}
+              </Link>
+            ))}
+          </nav>
         </div>
 
         {t.sections.map((section) => (

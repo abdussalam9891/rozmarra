@@ -6,7 +6,7 @@ import { Splash, SPLASH_ONCE_SCRIPT } from "@/components/pwa/splash";
 import { Toaster } from "@/components/ui/toaster";
 import { getDict } from "@/lib/i18n";
 import { getPrefs } from "@/lib/i18n/server";
-import { THEME_HEX } from "@/lib/prefs";
+import { LANG_TAGS, THEME_HEX } from "@/lib/prefs";
 import "./globals.css";
 
 // Built into Next.js (self-hosted at build time, no runtime request to Google).
@@ -75,7 +75,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
 
   return (
     <html
-      lang="en-IN"
+      lang={LANG_TAGS[lang]}
       data-theme={theme}
       className={`${sans.variable} ${serif.variable} h-full antialiased`}
       // The splash script below may set data-splash before React hydrates.

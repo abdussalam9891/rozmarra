@@ -38,8 +38,8 @@ export async function MonthSwitcher({
         className="flex h-full items-center rounded-full bg-surface px-3.5 text-[13px] font-semibold text-ink tabular-nums"
         aria-live="polite"
       >
-        <span aria-hidden>{monthLabelShort(month)}</span>
-        <span className="sr-only">{monthLabel(month)}</span>
+        <span aria-hidden>{monthLabelShort(month, t.dates)}</span>
+        <span className="sr-only">{monthLabel(month, t.dates)}</span>
       </p>
       {hasNext ? (
         <Link href={hrefFor(next)} className={side}>

@@ -71,7 +71,7 @@ export default async function HistoryPage({ searchParams }: PageProps<"/history"
 
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col">
-      <h1 className="sr-only">History</h1>
+      <h1 className="sr-only">{t.nav.history}</h1>
 
       <div className="rz-enter flex flex-col gap-4 px-5 pt-1">
         <SearchBox q="" placeholder={t.history.searchPlaceholder} clearLabel={t.history.searchClear} />
@@ -85,7 +85,7 @@ export default async function HistoryPage({ searchParams }: PageProps<"/history"
         <div className="flex items-end justify-between gap-3">
           <div className="flex min-w-0 flex-col gap-1.5">
             <p className="font-display truncate text-[28px]">
-              {monthTitle(filters.month, currentMonth)}
+              {monthTitle(filters.month, currentMonth, t.dates)}
             </p>
             <p className="text-[13px] text-ink-2">
               {filtered ? t.history.filteredTotal : t.history.monthTotal}
