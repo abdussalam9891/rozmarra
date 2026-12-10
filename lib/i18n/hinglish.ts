@@ -1,5 +1,5 @@
 /**
- * Hinglish copy (the default). Every user-facing string lives here and in
+ * Hinglish copy. Every user-facing string lives here and in
  * english.ts, which must have the same keys (enforced by its type).
  * Plain, short, WhatsApp-style Hinglish.
  */
