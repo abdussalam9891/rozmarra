@@ -24,19 +24,27 @@ describe("firstName", () => {
 
 describe("billTitle", () => {
   it("uses the category when there are no items", () => {
-    expect(billTitle({ category_name: "Doodh & Dairy", items: [] })).toBe("Doodh & Dairy");
+    expect(billTitle({ category_name: "Doodh & Dairy", note: null, items: [] })).toBe("Doodh & Dairy");
   });
   it("lists up to two items, then +N", () => {
-    expect(billTitle({ category_name: "x", items: [item("Milk")] })).toBe("Milk");
-    expect(billTitle({ category_name: "x", items: [item("Milk"), item("Bread")] })).toBe(
+    expect(billTitle({ category_name: "x", note: null, items: [item("Milk")] })).toBe("Milk");
+    expect(billTitle({ category_name: "x", note: null, items: [item("Milk"), item("Bread")] })).toBe(
       "Milk, Bread",
     );
     expect(
       billTitle({
         category_name: "x",
+        note: null,
         items: [item("Milk"), item("Bread"), item("Eggs"), item("Butter")],
       }),
     ).toBe("Milk, Bread +2");
+  });
+  it('uses the note for "Other", unless there are items', () => {
+    const other = { category_name: "अन्य", is_other: true, note: "Birthday gift", items: [] };
+    expect(billTitle(other)).toBe("Birthday gift");
+    expect(billTitle({ ...other, note: null })).toBe("अन्य");
+    expect(billTitle({ ...other, items: [item("Milk")] })).toBe("Milk");
+    expect(billTitle({ ...other, category_name: "Rent", is_other: false })).toBe("Rent");
   });
 });
 

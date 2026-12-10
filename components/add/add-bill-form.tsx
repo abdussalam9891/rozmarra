@@ -33,6 +33,7 @@ import { BillMetaRow } from "./bill-meta-row";
 import { CategoryChips } from "./category-chips";
 import { FamilyCard } from "./family-card";
 import { ItemsSection } from "./items-section";
+import { OtherCategoryField } from "./other-category-field";
 
 const newId = () => crypto.randomUUID();
 
@@ -77,6 +78,14 @@ export function AddBillForm({
   const [paymentMode, setPaymentMode] = useState<PaymentMode>(initial?.paymentMode ?? "upi");
   const [note, setNote] = useState(initial?.note ?? "");
   const [noteOpen, setNoteOpen] = useState(Boolean(initial?.note));
+  // "Other" picked: the note is asked for right under the tiles, as "what was it?".
+  // "saved" = an Other bill opened in Edit: shown, but the cursor isn't moved there.
+  const [askOther, setAskOther] = useState<"no" | "tapped" | "saved">(() =>
+    initial?.lines.length === 0 &&
+    data.categories.some((c) => c.isOther && c.id === initial.categoryId)
+      ? "saved"
+      : "no",
+  );
   const [lines, setLines] = useState<DraftLine[]>(initial?.lines ?? []);
   const [itemsOpen, setItemsOpen] = useState((initial?.lines.length ?? 0) > 0);
   const [newItems, setNewItems] = useState<AddItem[]>([]);
@@ -109,6 +118,17 @@ export function AddBillForm({
     const id = setTimeout(() => setJustSaved(0), 1400);
     return () => clearTimeout(id);
   }, [justSaved]);
+
+  function pickCategory(id: string) {
+    setCategoryId(id);
+    if (data.categories.some((c) => c.isOther && c.id === id)) {
+      setAskOther("tapped");
+    } else if (askOther !== "no") {
+      setAskOther("no");
+      // What was typed isn't lost: it stays as an ordinary note.
+      setNoteOpen(note.trim() !== "");
+    }
+  }
 
   function celebrate() {
     setJustSaved(Date.now());
@@ -196,6 +216,7 @@ export function AddBillForm({
     setPaymentMode("upi");
     setNote("");
     setNoteOpen(false);
+    setAskOther("no");
     setLines([]);
     setItemsOpen(false);
     setShowErrors(false);
@@ -267,7 +288,7 @@ export function AddBillForm({
       totalPaise,
       categoryId: categoryId!,
       paymentMode,
-      note: noteOpen ? note : null,
+      note: noteOpen || askOther !== "no" ? note : null,
       items: lines.map((l) => ({
         itemId: l.itemId,
         qty: l.qty,
@@ -401,9 +422,12 @@ export function AddBillForm({
             ref={categoryRef}
             categories={categories}
             value={categoryId}
-            onChange={setCategoryId}
+            onChange={pickCategory}
             invalid={categoryMissing > 0}
           />
+          {askOther !== "no" && (
+            <OtherCategoryField value={note} onChange={setNote} autoFocus={askOther === "tapped"} />
+          )}
         </div>
 
         <div className="rz-enter rz-enter-2 -my-1.5">
@@ -416,6 +440,7 @@ export function AddBillForm({
             onNoteChange={setNote}
             noteOpen={noteOpen}
             onNoteOpen={() => setNoteOpen(true)}
+            noteAbove={askOther !== "no"}
           />
         </div>
 

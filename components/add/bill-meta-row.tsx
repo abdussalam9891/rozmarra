@@ -23,6 +23,8 @@ type Props = {
   onNoteChange: (n: string) => void;
   noteOpen: boolean;
   onNoteOpen: () => void;
+  /** "Other" is picked: the note is being asked for under the tiles instead. */
+  noteAbove: boolean;
 };
 
 /** Date (Aaj / Kal / pick), payment mode, and an optional note. */
@@ -31,8 +33,8 @@ export function BillMetaRow(props: Props) {
   const dateInput = useRef<HTMLInputElement>(null);
   const today = todayIST();
   const t = useT();
-  // A saved note is open from the start (Edit): only a tap on "Note" moves the cursor there.
-  const [hadNote] = useState(props.noteOpen);
+  // The note can also be open without a tap (a saved one, in Edit): then it leaves the cursor alone.
+  const [noteTapped, setNoteTapped] = useState(false);
   const dayWords = { today: t.common.today, yesterday: t.common.yesterday };
 
   function openPicker() {
@@ -85,22 +87,28 @@ export function BillMetaRow(props: Props) {
             {t.payment[m]}
           </Chip>
         ))}
-        {!props.noteOpen && (
-          <Chip onClick={props.onNoteOpen}>
+        {!props.noteOpen && !props.noteAbove && (
+          <Chip
+            onClick={() => {
+              setNoteTapped(true);
+              props.onNoteOpen();
+            }}
+          >
             <NotebookPen className="size-3.5" aria-hidden />
             {t.add.note}
           </Chip>
         )}
       </div>
 
-      {props.noteOpen && (
+      {props.noteOpen && !props.noteAbove && (
         <div className="px-5 pt-1.5">
           <label htmlFor="bill_note" className="sr-only">
             {t.add.note}
           </label>
           <Input
             id="bill_note"
-            autoFocus={!hadNote}
+            autoFocus={noteTapped}
+            onBlur={() => setNoteTapped(false)}
             maxLength={200}
             placeholder={t.add.notePlaceholder}
             value={props.note}

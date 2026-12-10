@@ -3,6 +3,7 @@ import type { AddScreenData } from "@/lib/add-data";
 import { isUnit, lastPriceKey } from "@/lib/bill-draft";
 import { allNames, displayName, type Dict } from "@/lib/i18n";
 import { toPaise } from "@/lib/money";
+import { OTHER_CATEGORY, OTHER_ITEM } from "@/lib/other";
 
 /** Columns used from space_categories(). */
 export type CategoryRow = { id: string; name: string; emoji: string; is_fixed: boolean };
@@ -22,9 +23,6 @@ export type LastPriceRow = {
   unit_price_paise: number | null;
 };
 
-/** Stored name of the built-in catch-all item (see the seed_globals migration). */
-const OTHER_ITEM = "Other item";
-
 export function toAddScreenData(
   t: Dict,
   rows: { categories: CategoryRow[]; items: ItemRow[]; prices: LastPriceRow[] },
@@ -42,6 +40,7 @@ export function toAddScreenData(
       name: displayName(t, c.name),
       emoji: c.emoji,
       isFixed: c.is_fixed,
+      isOther: c.name === OTHER_CATEGORY,
     })),
     items: rows.items.map((i) => ({
       id: i.id,

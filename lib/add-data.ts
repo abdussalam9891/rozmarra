@@ -9,6 +9,8 @@ export type AddCategory = {
   name: string;
   emoji: string;
   isFixed: boolean;
+  /** The built-in "Other": picking it asks what the thing was. */
+  isOther: boolean;
 };
 
 export type AddItem = {

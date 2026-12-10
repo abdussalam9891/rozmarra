@@ -12,13 +12,14 @@ const item = (name: string): ItemRow => ({
   category_id: null,
 });
 
-it("marks the built-in Other item in every language, and nothing else", () => {
+it("marks the built-in Other item and category in every language, and nothing else", () => {
   for (const lang of LANGS) {
-    const { items } = toAddScreenData(getDict(lang), {
-      categories: [],
+    const { items, categories } = toAddScreenData(getDict(lang), {
+      categories: ["Rent", "Other"].map((name) => ({ id: name, name, emoji: "➕", is_fixed: false })),
       items: [item("Milk"), item("Other item")],
       prices: [],
     });
     expect(items.map((i) => i.isOther), lang).toEqual([false, true]);
+    expect(categories.map((c) => c.isOther), lang).toEqual([false, true]);
   }
 });

@@ -5,6 +5,7 @@
 import type { PaymentMode, Unit } from "@/lib/bill-draft";
 import type { ISODate, MonthKey } from "@/lib/dates";
 import { displayName, type Dict } from "@/lib/i18n";
+import { OTHER_CATEGORY } from "@/lib/other";
 
 export type HistoryItem = {
   item_id: string;
@@ -27,6 +28,8 @@ export type HistoryBill = {
   category_id: string;
   category_name: string;
   category_emoji: string;
+  /** In the built-in "Other" category, in any language (set by localiseFeed). */
+  is_other?: boolean;
   added_by: string | null;
   added_by_name: string | null;
   can_edit: boolean;
@@ -59,11 +62,19 @@ export function firstName(name: string | null | undefined, fallback = "Koi"): st
   return first || fallback;
 }
 
+/** The row shows the note as its title, so it needn't repeat it below. */
+export function titledByNote(bill: Pick<HistoryBill, "items" | "is_other" | "note">): boolean {
+  return Boolean(bill.is_other && bill.note && bill.items.length === 0);
+}
+
 /**
  * Row title: the first items when the bill is itemised ("Milk, Bread +2"),
- * otherwise the category name.
+ * otherwise the category name. "Other" says nothing, so there the note is the title.
  */
-export function billTitle(bill: Pick<HistoryBill, "items" | "category_name">): string {
+export function billTitle(
+  bill: Pick<HistoryBill, "items" | "category_name" | "is_other" | "note">,
+): string {
+  if (titledByNote(bill)) return bill.note!;
   const names = bill.items.map((i) => i.name);
   if (names.length === 0) return bill.category_name;
   const shown = names.slice(0, 2).join(", ");
@@ -93,6 +104,7 @@ export function localiseFeed(t: Dict, feed: HistoryFeed): HistoryFeed {
       bills: d.bills.map((b) => ({
         ...b,
         category_name: name(b.category_name),
+        is_other: b.category_name === OTHER_CATEGORY,
         items: b.items.map((i) => ({ ...i, name: name(i.name) })),
       })),
     })),

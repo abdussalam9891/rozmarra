@@ -7,7 +7,14 @@ import { useBackend } from "@/components/backend/backend-provider";
 import { EmptyState } from "@/components/empty-state";
 import { useT } from "@/components/i18n/i18n-provider";
 import { dayLabel, formatTimeIST, toISTDate, type ISODate } from "@/lib/dates";
-import { billTitle, editBillHref, firstName, type HistoryBill, type HistoryDay } from "@/lib/history";
+import {
+  billTitle,
+  editBillHref,
+  firstName,
+  titledByNote,
+  type HistoryBill,
+  type HistoryDay,
+} from "@/lib/history";
 import { formatINR } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { BillDetailSheet } from "./bill-detail-sheet";
@@ -102,11 +109,12 @@ function BillRow({
   const t = useT();
   const { paths } = useBackend();
   const title = billTitle(bill);
-  const itemised = bill.items.length > 0;
+  const noteIsTitle = titledByNote(bill);
+  const namesCategory = bill.items.length === 0 && !noteIsTitle;
   const who = firstName(bill.added_by_name, t.common.someone);
   // Time only when logged on the day it's dated: for a back-dated bill it would be misleading.
   const time = toISTDate(bill.created_at) === bill.spent_on ? formatTimeIST(bill.created_at) : null;
-  const meta = [who, time, t.payment[bill.payment_mode], bill.note]
+  const meta = [who, time, t.payment[bill.payment_mode], noteIsTitle ? null : bill.note]
     .filter(Boolean)
     .join(" · ");
 
@@ -125,7 +133,7 @@ function BillRow({
           <span className="flex min-w-0 flex-1 flex-col gap-0.5">
             <span className="truncate text-[15px] font-medium">{title}</span>
             <span className="truncate text-[13px] text-ink-2">
-              {itemised && <span className="sr-only">{bill.category_name} · </span>}
+              {!namesCategory && <span className="sr-only">{bill.category_name} · </span>}
               {meta}
             </span>
           </span>
