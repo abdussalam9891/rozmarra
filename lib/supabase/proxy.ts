@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "@/lib/database.types";
 import { getPublicEnv, hasSupabaseEnv } from "@/lib/env";
+import { isDemoPath } from "@/lib/paths";
 
 /** Paths reachable while signed out. */
 function isPublicPath(pathname: string): boolean {
@@ -21,6 +22,9 @@ function isPublicPath(pathname: string): boolean {
  */
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
+
+  // The public demo never talks to Supabase, not even to check for a session.
+  if (isDemoPath(request.nextUrl.pathname)) return response;
 
   // Allow the app to boot before Supabase is configured.
   if (!hasSupabaseEnv()) return response;

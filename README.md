@@ -65,6 +65,8 @@ Keep the Vercel function region next to the database: every page makes several d
 
 Demo data: `supabase/demo/seed-demo.sql` fills one home (named in `v_home_name`) with about 6 months of bills. `supabase/demo/clear-demo.sql` removes demo bills from every home and keeps bills typed in the app.
 
+Public demo: `/demo` runs the real Add, History and Insights screens on a generated sample family (`lib/demo/`), held in memory in the visitor's tab. It never calls Supabase. Components reach data through `useBackend()` (`components/backend/`), so they must not import server actions directly. `lib/demo/queries.ts` repeats the read SQL in TypeScript: after changing one of those SQL functions, update it and run `npm run demo:fixture`.
+
 ## Database (Supabase CLI)
 
 The CLI is a dev dependency, so use it through `npx supabase` or the npm scripts.

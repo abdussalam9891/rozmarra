@@ -56,6 +56,7 @@ export const english: Dict = {
   },
 
   login: {
+    demo: "See a demo",
     tagline: "Daily spending, for the whole family.",
     headlineTop: "Daily spending,",
     headlineEm: "made clear.",
@@ -83,6 +84,10 @@ export const english: Dict = {
     tooManyTries: "Too many tries. Please wait a bit and try again.",
     emailFailed: "Couldn't send the email. Try again or use Google.",
     codeWrong: "The code is wrong or has expired. Please check it.",
+  },
+
+  demo: {
+    banner: "Demo with a sample family. Nothing you add is saved, and a refresh starts over.",
   },
 
   welcome: {

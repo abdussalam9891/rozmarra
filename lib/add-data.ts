@@ -1,8 +1,7 @@
 import { todayIST } from "@/lib/dates";
-import { isUnit, lastPriceKey, type Unit } from "@/lib/bill-draft";
-import { allNames, displayName } from "@/lib/i18n";
+import { toAddScreenData } from "@/lib/add-screen";
+import type { Unit } from "@/lib/bill-draft";
 import { getT } from "@/lib/i18n/server";
-import { toPaise } from "@/lib/money";
 import { createClient } from "@/lib/supabase/server";
 
 export type AddCategory = {
@@ -48,31 +47,11 @@ export async function getAddScreenData(spaceId: string): Promise<AddScreenData> 
   if (items.error) throw items.error;
   if (prices.error) throw prices.error;
 
-  const lastUnitPrices: Record<string, number> = {};
-  for (const p of prices.data ?? []) {
-    if (p.item_id && p.unit && p.unit_price_paise !== null) {
-      lastUnitPrices[lastPriceKey(p.item_id, p.unit)] = toPaise(p.unit_price_paise);
-    }
-  }
-
-  return {
-    categories: (cats.data ?? []).map((c) => ({
-      id: c.id,
-      name: displayName(t, c.name),
-      emoji: c.emoji,
-      isFixed: c.is_fixed,
-    })),
-    items: (items.data ?? []).map((i) => ({
-      id: i.id,
-      name: displayName(t, i.name),
-      aliases: allNames(i.name),
-      emoji: i.emoji,
-      imageUrl: i.image_url,
-      unit: isUnit(i.default_unit) ? i.default_unit : "pcs",
-      categoryId: i.category_id,
-    })),
-    lastUnitPrices,
-  };
+  return toAddScreenData(t, {
+    categories: cats.data ?? [],
+    items: items.data ?? [],
+    prices: prices.data ?? [],
+  });
 }
 
 /** Today's (IST) spending in this space, for the "Aaj ka total" line after a save. RLS-scoped. */

@@ -4,6 +4,7 @@
  */
 import type { PaymentMode, Unit } from "@/lib/bill-draft";
 import type { ISODate, MonthKey } from "@/lib/dates";
+import { displayName, type Dict } from "@/lib/i18n";
 
 export type HistoryItem = {
   item_id: string;
@@ -69,11 +70,29 @@ export function billTitle(bill: Pick<HistoryBill, "items" | "category_name">): s
   return names.length > 2 ? `${shown} +${names.length - 2}` : shown;
 }
 
-/** /history URL for a month and filters. Omits defaults so links stay short. */
+/** Built-in category and item names in the user's language. */
+export function localiseFeed(t: Dict, feed: HistoryFeed): HistoryFeed {
+  const name = (n: string) => displayName(t, n);
+  return {
+    ...feed,
+    categories: feed.categories.map((c) => ({ ...c, name: name(c.name) })),
+    days: feed.days.map((d) => ({
+      ...d,
+      bills: d.bills.map((b) => ({
+        ...b,
+        category_name: name(b.category_name),
+        items: b.items.map((i) => ({ ...i, name: name(i.name) })),
+      })),
+    })),
+  };
+}
+
+/** History URL for a month and filters. Omits defaults so links stay short. */
 export function historyHref(
   filters: HistoryFilters,
   currentMonth: MonthKey,
   patch: Partial<HistoryFilters> = {},
+  path = "/history",
 ): string {
   const f = { ...filters, ...patch };
   const params = new URLSearchParams();
@@ -81,5 +100,5 @@ export function historyHref(
   if (f.member) params.set("member", f.member);
   if (f.category) params.set("category", f.category);
   const qs = params.toString();
-  return qs ? `/history?${qs}` : "/history";
+  return qs ? `${path}?${qs}` : path;
 }

@@ -1,0 +1,46 @@
+"use client";
+
+import { createContext, useContext } from "react";
+import type { AddItem } from "@/lib/add-data";
+import type { AppPaths } from "@/lib/paths";
+import type { SaveBillInput } from "@/lib/validation/bills";
+
+type Result<T = undefined> = { ok: true; data: T } | { ok: false; error: string };
+
+/**
+ * Everything the Add and History components write to. Two implementations:
+ *   - RealBackend (server actions + offline queue), mounted by app/(app)/layout.tsx
+ *   - DemoStore (memory only), mounted by app/demo/layout.tsx
+ * Components never import server actions themselves, so the demo's code can't
+ * reach the database at all.
+ */
+export type Backend = {
+  /** Links between screens: the app's own, or the demo's. */
+  paths: AppPaths;
+  saveBill(input: SaveBillInput, spaceId: string): Promise<Result<{ id: string }>>;
+  deleteBill(id: string): Promise<Result>;
+  restoreBill(id: string): Promise<Result>;
+  createItem(input: { name: string; categoryId: string | null }): Promise<Result<AddItem>>;
+  /** Where a new bill goes when there is no network. Null: saving needs no network. */
+  offline: {
+    queue(input: SaveBillInput, spaceId: string): Promise<void>;
+    undo(id: string): Promise<boolean>;
+  } | null;
+  logError(where: string, message: string): void;
+};
+
+const BackendContext = createContext<Backend | null>(null);
+
+export function BackendProvider({ value, children }: { value: Backend; children: React.ReactNode }) {
+  return <BackendContext.Provider value={value}>{children}</BackendContext.Provider>;
+}
+
+/**
+ * No default on purpose: falling back to the real actions would let a demo
+ * screen write into a signed-in visitor's own home.
+ */
+export function useBackend(): Backend {
+  const backend = useContext(BackendContext);
+  if (!backend) throw new Error("useBackend: no BackendProvider above this component");
+  return backend;
+}

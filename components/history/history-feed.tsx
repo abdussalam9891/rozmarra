@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { CategoryIcon } from "@/components/category-icon";
+import { useBackend } from "@/components/backend/backend-provider";
 import { EmptyState } from "@/components/empty-state";
 import { useT } from "@/components/i18n/i18n-provider";
 import { dayLabel, formatTimeIST, toISTDate, type ISODate } from "@/lib/dates";
@@ -27,6 +28,7 @@ export function HistoryFeedView({ days, today, filtered, clearFiltersHref, backH
   const [openBill, setOpenBill] = useState<HistoryBill | null>(null);
   const [animateRows] = useState(() => !introPlayed);
   const t = useT();
+  const { paths } = useBackend();
 
   useEffect(() => {
     introPlayed = true;
@@ -36,7 +38,7 @@ export function HistoryFeedView({ days, today, filtered, clearFiltersHref, backH
     return filtered ? (
       <EmptyState line={t.history.emptyFiltered} href={clearFiltersHref} action={t.history.showAll} quiet />
     ) : (
-      <EmptyState line={t.history.empty} href="/add" action={t.common.addExpense} />
+      <EmptyState line={t.history.empty} href={paths.add} action={t.common.addExpense} />
     );
   }
 

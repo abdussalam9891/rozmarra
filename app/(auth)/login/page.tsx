@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { Play } from "lucide-react";
 import { LoginForm } from "@/components/auth/login-form";
 import { PrivacyLink } from "@/components/privacy/privacy-link";
 import { LogoMark } from "@/components/logo-mark";
 import { LangSwitch } from "@/components/prefs/lang-switch";
 import { safeNext } from "@/lib/auth/safe-next";
 import { getT } from "@/lib/i18n/server";
+import { DEMO_PATHS } from "@/lib/paths";
 
 export const metadata: Metadata = { title: "Login · Rozmarra" };
 
@@ -39,6 +42,13 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           </p>
         )}
         <LoginForm next={next} />
+        <Link
+          href={DEMO_PATHS.add}
+          className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-surface px-3 text-[15px] font-semibold text-ink outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <Play className="size-[18px] text-ink-2" aria-hidden />
+          {t.login.demo}
+        </Link>
         <LangSwitch next={next} />
         <PrivacyLink className="flex h-12 items-center justify-center self-center rounded-full px-3 text-[13px] text-ink-2 underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring">
           {t.privacy.title}

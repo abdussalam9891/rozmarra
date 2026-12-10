@@ -1,25 +1,27 @@
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { monthLabel, monthLabelShort, shiftMonth, type MonthKey } from "@/lib/dates";
-import { getT } from "@/lib/i18n/server";
+import type { Dict } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 /**
  * Segmented pill: ‹ Pichla · Dec 2026 · Agla ›. No going past the current
- * month. The arrows keep their words (every icon has a label).
+ * month. The arrows keep their words (every icon has a label). Takes `t` as a
+ * prop so it renders on the server (app) and in the browser (demo).
  */
-export async function MonthSwitcher({
+export function MonthSwitcher({
+  t,
   month,
   currentMonth,
   hrefFor,
   className,
 }: {
+  t: Dict;
   month: MonthKey;
   currentMonth: MonthKey;
   hrefFor: (month: MonthKey) => string;
   className?: string;
 }) {
-  const t = await getT();
   const next = shiftMonth(month, 1);
   const hasNext = next <= currentMonth;
   const side =

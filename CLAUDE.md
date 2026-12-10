@@ -16,6 +16,7 @@ Rozmarra ("roz ka hisaab") is a mobile-first PWA for a family to log household s
 - `npm run test` — Vitest
 - `npx supabase db push` / `npx supabase migration new <name>` — migrations
 - `npx supabase db query --remote --yes -f supabase/demo/seed-demo.sql` — ~6 months of demo bills for the "abdus family" home; `supabase/demo/clear-demo.sql` removes them (hard delete)
+- `npm run demo:fixture` — re-record what the real SQL returns for the `/demo` data (throwaway Docker Postgres, never Supabase); run after changing a read SQL function, then update `lib/demo/queries.ts`
 (Update this list if the scripts change.)
 
 ## Non-negotiable rules

@@ -8,6 +8,9 @@
  */
 import type { SaveBillInput } from "@/lib/validation/bills";
 
+/** How long a save may take before we treat it as "no network" and queue it. */
+export const SAVE_TIMEOUT_MS = 12_000;
+
 export type QueuedBill = {
   id: string;
   /** The space it was logged in, so switching spaces before sync can't misfile it. */

@@ -58,6 +58,7 @@ export const hinglish = {
   },
 
   login: {
+    demo: "Demo dekho",
     tagline: "Roz ka hisaab, poore ghar ka.",
     /** Login headline: two lines, the second in serif italic. */
     headlineTop: "Roz ka hisaab,",
@@ -86,6 +87,10 @@ export const hinglish = {
     tooManyTries: "Bahut zyada try ho gaye. Thodi der baad dobara karo.",
     emailFailed: "Email nahi gaya. Dobara try karo ya Google se login karo.",
     codeWrong: "Code galat hai ya expire ho gaya. Dobara check karo.",
+  },
+
+  demo: {
+    banner: "Yeh demo hai, sample family ke saath. Yahan kuch save nahi hota, refresh karne pe sab reset.",
   },
 
   welcome: {

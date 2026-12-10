@@ -135,6 +135,11 @@ export function isMonthKey(value: string): value is MonthKey {
   return Boolean(m) && Number(m![2]) >= 1 && Number(m![2]) <= 12;
 }
 
+/** The month asked for in a URL; missing, bad or future months fall back to the current one. */
+export function monthFromQuery(value: string | null, currentMonth: MonthKey): MonthKey {
+  return value && isMonthKey(value) && value <= currentMonth ? value : currentMonth;
+}
+
 /** Move a month key by n months: shiftMonth("2026-01", -1) → "2025-12". */
 export function shiftMonth(month: MonthKey, n: number): MonthKey {
   if (!isMonthKey(month)) throw new Error(`Invalid month key: ${month}`);
