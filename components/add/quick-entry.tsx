@@ -1,29 +1,38 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { PencilLine } from "lucide-react";
+import { toast } from "sonner";
 import { useBackend } from "@/components/backend/backend-provider";
+import { CountTo } from "@/components/count-to";
 import { useT } from "@/components/i18n/i18n-provider";
 import type { AddCategory } from "@/lib/add-data";
 import { todayIST } from "@/lib/dates";
 import { formatINR } from "@/lib/money";
-import { cardsToBills, cardsTotal, categoryFor, toCards, type Card } from "@/lib/parse/cards";
+import { cardAmount, cardsToBills, cardsTotal, categoryFor, toCards, type Card } from "@/lib/parse/cards";
 import { rulesOnly } from "@/lib/parse/pipeline";
 import { parseWithRules } from "@/lib/parse/rules";
-import { isLongText, MAX_TEXT, WARN_TEXT, type ParsedItem, type ParseResult } from "@/lib/parse/types";
+import type { ParsedItem, ParseResult } from "@/lib/parse/types";
+import { UNDO_TOAST_MS } from "@/lib/toast";
 import { cn } from "@/lib/utils";
-import { QuickCard } from "./quick-card";
+import { Composer } from "./composer";
+import { cardAmountId, QuickCard } from "./quick-card";
 import type { useSaveBills } from "./use-save-bills";
 
 const newId = () => crypto.randomUUID();
+/** How long the tick stays over the empty box after a save. */
+const DONE_MS = 1200;
 
 type Props = {
   categories: AddCategory[];
   saveBills: ReturnType<typeof useSaveBills>["saveBills"];
   saving: boolean;
-  /** Cards are showing: the form below steps aside. */
-  onCardsOpen: (open: boolean) => void;
+  /** The result is showing: the form below steps aside. */
+  onResult: (showing: boolean) => void;
   /** Puts one half-understood expense into the form. False if the form is already in use. */
   onPrefill: (item: ParsedItem, categoryId: string | null) => boolean;
+  /** Off while the form below is open: it needs the room. */
+  examples: boolean;
   onSynced: () => void;
   toastOptions: (firstId: string) => { onAutoClose: () => void; onDismiss: () => void };
 };
@@ -33,30 +42,62 @@ type Props = {
  * Nothing is saved before "Save sab". The rules read it on the phone; only what
  * they can't read is sent to the server.
  */
-export function QuickEntry({ categories, saveBills, saving, onCardsOpen, onPrefill, onSynced, toastOptions }: Props) {
+export function QuickEntry({
+  categories,
+  saveBills,
+  saving,
+  onResult,
+  onPrefill,
+  examples,
+  onSynced,
+  toastOptions,
+}: Props) {
   const t = useT();
   const backend = useBackend();
   const [text, setText] = useState("");
+  /** The text the cards came from. */
+  const [readText, setReadText] = useState("");
   const [reading, setReading] = useState(false);
   const [failed, setFailed] = useState(false);
   // Expenses left out of the result: always said, never silent.
   const [missed, setMissed] = useState(0);
-  const [cards, setCardsState] = useState<Card[]>([]);
-  // Never cut off: over the limit it all stays in the box, and "Samjho" waits.
-  const tooLong = text.length > MAX_TEXT;
-  const box = useRef<HTMLTextAreaElement>(null);
+  const [cards, setCards] = useState<Card[]>([]);
+  // The summary was tapped: the composer is back, and the cards wait behind it.
+  const [editing, setEditing] = useState(false);
+  /** The first card without a price, when the cards appeared. */
+  const [askId, setAskId] = useState<string | null>(null);
+  // Cards that come back with Undo don't wait for a turn in the stagger.
+  const [stagger, setStagger] = useState(true);
+  const [done, setDone] = useState(false);
+  /** "Removed · Undo" toasts still on screen; useless once these cards are gone. */
+  const undoToasts = useRef<string[]>([]);
+  const result = cards.length > 0 && !editing;
 
-  // One line, growing with the text up to four (max-height does the stopping).
-  useLayoutEffect(() => {
-    const el = box.current;
-    if (!el) return;
-    el.style.height = "auto";
-    el.style.height = `${el.scrollHeight}px`;
-  }, [text]);
+  useEffect(() => {
+    if (!done) return;
+    const id = setTimeout(() => setDone(false), DONE_MS);
+    return () => clearTimeout(id);
+  }, [done]);
 
-  function setCards(next: Card[]) {
-    setCardsState(next);
-    onCardsOpen(next.length > 0);
+  function dropUndo() {
+    for (const id of undoToasts.current) toast.dismiss(id);
+    undoToasts.current = [];
+  }
+
+  function clearCards() {
+    dropUndo();
+    setCards([]);
+    setEditing(false);
+    setFailed(false);
+    setMissed(0);
+    onResult(false);
+  }
+
+  function type(next: string) {
+    setText(next);
+    setDone(false);
+    // Emptying the box is how a result is thrown away.
+    if (next === "" || cards.length === 0) clearCards();
   }
 
   async function understand(typed: string): Promise<ParseResult> {
@@ -75,32 +116,72 @@ export function QuickEntry({ categories, saveBills, saving, onCardsOpen, onPrefi
 
   async function read() {
     if (reading || saving) return;
-    if (tooLong) return;
     const typed = text.trim();
-    if (typed === "") {
-      box.current?.focus();
+    // Nothing was changed: the same cards again, with the edits made on them.
+    if (cards.length > 0 && typed === readText) {
+      setEditing(false);
+      onResult(true);
       return;
     }
+    clearCards();
     setReading(true);
-    setFailed(false);
-    setMissed(0);
     try {
       const { items, failed: notAll, missed: left } = await understand(typed);
       setFailed(notAll);
-      // With nothing understood, "fill it in below" already says it.
-      setMissed(items.length > 0 ? left : 0);
+      setReadText(typed);
       const only = notAll && items.length === 1 ? items[0] : null;
-      if (only && onPrefill(only, categoryFor(only.category, categories)?.id ?? null)) setCards([]);
-      else setCards(toCards(items, categories, newId));
+      if (only && onPrefill(only, categoryFor(only.category, categories)?.id ?? null)) return;
+      // With nothing understood, "fill it in below" already says it.
+      if (items.length === 0) return;
+      const next = toCards(items, categories, newId);
+      setMissed(left);
+      setAskId(next.find((c) => c.amountText === "")?.id ?? null);
+      setStagger(true);
+      setCards(next);
+      onResult(true);
+      window.scrollTo({ top: 0 });
     } finally {
       setReading(false);
     }
   }
 
-  function close() {
-    setCards([]);
-    setFailed(false);
-    setMissed(0);
+  function edit() {
+    setEditing(true);
+    onResult(false);
+  }
+
+  function remove(card: Card) {
+    const at = cards.findIndex((c) => c.id === card.id);
+    if (at < 0) return;
+    const left = cards.filter((c) => c.id !== card.id);
+    setCards(left);
+    setStagger(false);
+    setAskId(null);
+    if (left.length === 0) {
+      setFailed(false);
+      onResult(false);
+    }
+    const id = `quick-${card.id}`;
+    undoToasts.current.push(id);
+    toast(t.common.deleted, {
+      id,
+      duration: UNDO_TOAST_MS,
+      action: {
+        label: t.common.undo,
+        onClick: () => {
+          setCards((now) => (now.some((c) => c.id === card.id) ? now : [...now.slice(0, at), card, ...now.slice(at)]));
+          setEditing(false);
+          onResult(true);
+        },
+      },
+    });
+  }
+
+  /** Puts the cursor in the first amount that is missing or wrong. False: there is none. */
+  function goToMissing(except?: string): boolean {
+    const card = cards.find((c) => c.id !== except && cardAmount(c).error !== null);
+    if (card) document.getElementById(cardAmountId(card.id))?.focus();
+    return card !== undefined;
   }
 
   // Null while any card has no (or a wrong) amount: then there is nothing to save yet.
@@ -108,8 +189,13 @@ export function QuickEntry({ categories, saveBills, saving, onCardsOpen, onPrefi
   const total = cardsTotal(cards);
 
   async function saveAll() {
-    if (saving || !bills) return;
-    const sum = formatINR(bills.reduce((n, b) => n + (b.totalPaise ?? 0), 0));
+    if (saving) return;
+    if (!bills) {
+      goToMissing();
+      return;
+    }
+    dropUndo();
+    const sum = formatINR(total.paise);
     const res = await saveBills(bills, {
       text: {
         saved: t.add.quickAdded(sum, bills.length),
@@ -121,115 +207,83 @@ export function QuickEntry({ categories, saveBills, saving, onCardsOpen, onPrefi
     });
     if (res.ok) {
       setText("");
-      close();
+      clearCards();
+      setDone(true);
+      window.scrollTo({ top: 0 });
     } else if (res.removedIds.length > 0) {
-      setCardsState((all) => all.map((c) => (res.removedIds.includes(c.id) ? { ...c, id: newId() } : c)));
+      setCards((all) => all.map((c) => (res.removedIds.includes(c.id) ? { ...c, id: newId() } : c)));
     }
   }
 
-  return (
-    <section aria-labelledby="quick_label" className={cn("flex flex-col gap-2 px-5 pt-2 pb-4", cards.length > 0 && "flex-1")}>
-      <label id="quick_label" htmlFor="quick_text" className="text-[15px] text-ink-2">
-        {t.add.quickLabel}
-      </label>
-      <div className="flex items-end gap-2">
-        <textarea
-          ref={box}
-          id="quick_text"
-          rows={1}
-          autoComplete="off"
-          placeholder={t.add.quickPlaceholder}
-          value={text}
-          onChange={(e) => {
-            setText(e.target.value);
-            setFailed(false);
-            // Stays while the cards it's about are on screen.
-            if (cards.length === 0) setMissed(0);
-          }}
-          aria-invalid={tooLong || undefined}
-          aria-describedby="quick_message quick_count"
-          // 4 lines of 24px + padding.
-          className="max-h-[120px] min-h-12 min-w-0 flex-1 resize-none rounded-[14px] bg-surface px-4 py-3 text-base leading-6 outline-none placeholder:text-ink-3 focus-visible:ring-2 focus-visible:ring-ring"
+  if (!result) {
+    return (
+      <section className="px-5 pt-2">
+        <Composer
+          text={text}
+          onText={type}
+          onRead={() => void read()}
+          reading={reading}
+          failed={failed && cards.length === 0}
+          done={done}
+          examples={examples}
         />
+      </section>
+    );
+  }
+
+  return (
+    <section className="flex flex-1 flex-col px-5 pt-2">
+      <button
+        type="button"
+        onClick={edit}
+        disabled={saving}
+        aria-label={t.add.quickEdit(text)}
+        className="rz-enter flex h-12 shrink-0 items-center gap-3 rounded-[16px] bg-sunk px-4 text-left text-[15px] text-ink-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <span className="min-w-0 flex-1 truncate">{text}</span>
+        <PencilLine className="size-[18px] shrink-0" aria-hidden />
+      </button>
+
+      <h2 className="rz-enter font-display pt-6 pb-4 text-[32px] tabular-nums">
+        <CountTo paise={total.paise} from={0} format={(amount) => t.add.quickTotal(total.count, amount)} />
+      </h2>
+
+      {(missed > 0 || failed) && (
+        <p role="status" className="mb-3 rounded-[14px] bg-up/10 px-4 py-2.5 text-[13px] font-medium text-up-ink">
+          {missed > 0 ? t.add.quickMissed(missed) : t.add.quickFailed}
+        </p>
+      )}
+
+      <ul className="flex flex-col gap-2 pb-2" aria-label={t.add.quickCardsAria}>
+        {cards.map((card, i) => (
+          <QuickCard
+            key={card.id}
+            card={card}
+            index={stagger ? i : 0}
+            categories={categories}
+            askAmount={card.id === askId}
+            onChange={(patch) => setCards((all) => all.map((c) => (c.id === card.id ? { ...c, ...patch } : c)))}
+            onRemove={() => remove(card)}
+            onAmountDone={() => void goToMissing(card.id)}
+          />
+        ))}
+      </ul>
+
+      <div className="rz-save-bar sticky bottom-[var(--tabbar-clear)] z-10 -mx-5 mt-auto bg-gradient-to-t from-background from-70% to-transparent px-5 pt-4 pb-3">
         <button
           type="button"
-          onClick={() => void read()}
-          disabled={reading || saving || tooLong}
+          onClick={() => void saveAll()}
+          disabled={saving}
+          // Still tappable: the tap goes to the amount that is missing.
+          aria-disabled={!bills || undefined}
           className={cn(
-            "h-12 shrink-0 rounded-full px-5 text-[15px] font-semibold outline-none transition-colors duration-[var(--dur-state)] focus-visible:ring-2 focus-visible:ring-ring",
-            reading || saving || tooLong || text.trim() === "" ? "bg-sunk text-ink-2" : "bg-ink text-paper",
+            "h-14 w-full rounded-full text-[17px] font-semibold tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+            saving || !bills ? "bg-sunk text-ink-2" : "bg-ink text-paper",
           )}
         >
-          {reading ? t.add.quickReading : t.add.quickRead}
+          {saving ? t.common.saving : t.add.quickSaveAll(formatINR(total.paise))}
         </button>
       </div>
-      <div className="flex items-start justify-between gap-3 text-[13px]">
-        <div role="status" id="quick_message" className="font-medium text-danger">
-          {tooLong ? (
-            t.add.quickTooLong
-          ) : reading && isLongText(text) ? (
-            <span className="text-ink-2">{t.add.quickReadingLong}</span>
-          ) : missed > 0 ? (
-            t.add.quickMissed(missed)
-          ) : failed ? (
-            t.add.quickFailed
-          ) : null}
-        </div>
-        {text !== "" && (
-          <p
-            id="quick_count"
-            className={cn("shrink-0 tabular-nums", text.length > WARN_TEXT ? "font-semibold text-danger" : "text-ink-2")}
-          >
-            {text.length}/{MAX_TEXT}
-          </p>
-        )}
-      </div>
-
-      {cards.length > 0 && (
-        <>
-          <p id="quick_total" className="text-[17px] font-semibold tabular-nums">
-            {t.add.quickTotal(total.count, formatINR(total.paise))}
-          </p>
-          <ul className="flex flex-col gap-2" aria-label={t.add.quickCardsAria}>
-            {cards.map((card) => (
-              <QuickCard
-                key={card.id}
-                card={card}
-                categories={categories}
-                onChange={(patch) =>
-                  setCardsState((all) => all.map((c) => (c.id === card.id ? { ...c, ...patch } : c)))
-                }
-                onRemove={() => {
-                  const left = cards.filter((c) => c.id !== card.id);
-                  if (left.length > 0) setCardsState(left);
-                  else close();
-                }}
-              />
-            ))}
-          </ul>
-          <div className="rz-save-bar sticky bottom-[var(--tabbar-clear)] z-10 -mx-5 mt-auto flex gap-2 bg-gradient-to-t from-background from-70% to-transparent px-5 pt-4 pb-3">
-            <button
-              type="button"
-              onClick={close}
-              disabled={saving}
-              className="h-14 rounded-full bg-sunk px-5 text-[15px] font-medium text-ink outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              {t.add.quickDiscard}
-            </button>
-            <button
-              type="button"
-              onClick={() => void saveAll()}
-              disabled={saving || !bills}
-              className={cn(
-                "h-14 flex-1 rounded-full text-[17px] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                saving || !bills ? "bg-sunk text-ink-3" : "bg-ink text-paper",
-              )}
-            >
-              {saving ? t.common.saving : t.add.quickSaveAll}
-            </button>
-          </div>
-        </>
-      )}
     </section>
   );
 }

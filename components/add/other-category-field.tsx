@@ -32,8 +32,7 @@ export function OtherCategoryField({
         placeholder={t.add.otherItemPlaceholder}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        // Keeps it clear of the sticky Save bar when focus scrolls it into view.
-        className="h-12 scroll-mb-[calc(var(--tabbar-clear)+7rem)] rounded-[14px] border-transparent bg-sunk px-4 text-base"
+        className="h-12 rounded-[14px] border-transparent bg-sunk px-4 text-base"
       />
     </div>
   );

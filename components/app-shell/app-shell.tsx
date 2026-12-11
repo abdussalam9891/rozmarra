@@ -1,4 +1,5 @@
 import { BottomNav } from "./bottom-nav";
+import { HeaderTodaySlot } from "./header-today";
 
 /** Header (home name + one action), the screen, and the tab bar. Used by the app and the demo. */
 export function AppShell({
@@ -22,7 +23,10 @@ export function AppShell({
       {/* On paper, no border: the content scrolls under a soft paper veil. */}
       <header className="sticky top-0 z-30 bg-background/90 pt-[env(safe-area-inset-top)] backdrop-blur-md">
         <div className="mx-auto flex h-16 w-full max-w-md items-center justify-between gap-3 px-5">
-          <p className="font-display truncate text-[22px]">{name}</p>
+          <div className="min-w-0">
+            <p className="font-display truncate text-[22px]">{name}</p>
+            <HeaderTodaySlot />
+          </div>
           {action}
         </div>
         {status}

@@ -5,29 +5,19 @@ export default async function AddLoading() {
   const t = await getT();
   return (
     <main
-      className="mx-auto flex w-full max-w-md flex-1 flex-col gap-7 px-5 pt-2"
+      className="mx-auto flex w-full max-w-md flex-1 flex-col gap-2 px-5 pt-2"
       aria-busy="true"
       aria-label={t.common.loading}
     >
-      <div className="flex flex-col gap-1.5">
+      <div className="flex h-[162px] flex-col justify-between rounded-[20px] bg-surface p-4">
         <div className="h-5 w-44 animate-pulse rounded-full bg-sunk" />
-        <div className="h-[72px] w-32 animate-pulse rounded-[18px] bg-sunk" />
+        <div className="h-10 w-28 animate-pulse self-end rounded-full bg-sunk" />
       </div>
-      <div className="flex flex-col gap-3">
-        <div className="h-3 w-28 animate-pulse rounded-full bg-sunk" />
-        <div className="grid grid-cols-3 gap-2">
-          {Array.from({ length: 6 }, (_, i) => (
-            <div key={i} className="h-[76px] animate-pulse rounded-[18px] bg-surface" />
-          ))}
-        </div>
-      </div>
-      <div className="flex gap-1.5">
-        {Array.from({ length: 3 }, (_, i) => (
-          <div key={i} className="h-9 w-20 animate-pulse rounded-full bg-sunk" />
+      <div className="flex flex-wrap gap-x-2 gap-y-3 py-1.5">
+        {["w-36", "w-36", "w-28"].map((width, i) => (
+          <div key={i} className={`h-9 animate-pulse rounded-full bg-sunk ${width}`} />
         ))}
       </div>
-      <div className="h-[52px] w-full animate-pulse rounded-[18px] bg-surface" />
-      <div className="mt-auto mb-3 h-14 w-full animate-pulse rounded-full bg-sunk" />
     </main>
   );
 }

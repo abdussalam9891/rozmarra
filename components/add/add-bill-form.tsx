@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
-import { Check } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
+import { HeaderToday } from "@/components/app-shell/header-today";
 import { useBackend } from "@/components/backend/backend-provider";
 import { useT } from "@/components/i18n/i18n-provider";
 import type { AddItem, AddScreenData } from "@/lib/add-data";
@@ -106,8 +108,12 @@ export function AddBillForm({
   const [categoryMissing, setCategoryMissing] = useState(0);
   const categoryRef = useRef<HTMLFieldSetElement>(null);
   const { saveBills, saving, justSaved } = useSaveBills(spaceId, todayPaise);
-  // "Likh ke daalo" cards are on screen: the form steps aside (and keeps its draft).
-  const [cardsOpen, setCardsOpen] = useState(false);
+  // "Ya khud bharo": the form is the second way in, so it starts closed. Closing keeps its draft.
+  const [manualOpen, setManualOpen] = useState(isEdit);
+  // "Likh ke daalo" cards are on screen: the form steps aside too.
+  const [resultOpen, setResultOpen] = useState(false);
+  const formShown = manualOpen && !resultOpen;
+  const toggleRef = useRef<HTMLButtonElement>(null);
   const amountRef = useRef<HTMLInputElement>(null);
   const [showHint, setShowHint] = useState(firstRun && !isEdit);
   // Kept in state: after the first save the server stops sending `family`.
@@ -122,6 +128,15 @@ export function AddBillForm({
     tiles.scrollIntoView({ block: "nearest", behavior: still ? "auto" : "smooth" });
     tiles.focus({ preventScroll: true });
   }, [categoryMissing]);
+
+  function toggleManual() {
+    if (manualOpen) return setManualOpen(false);
+    // Drawn at once: iPhones open the keyboard only for a focus() inside the tap itself.
+    flushSync(() => setManualOpen(true));
+    amountRef.current?.focus({ preventScroll: true });
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    toggleRef.current?.scrollIntoView({ block: "start", behavior: still ? "auto" : "smooth" });
+  }
 
   function tapCategory(id: string) {
     setSplitAsk(null);
@@ -367,25 +382,47 @@ export function AddBillForm({
       if (itemCategoryId) setPicked({ ...emptySplit, ids: [itemCategoryId] });
       if (other) setAskOther("saved");
     }
+    setManualOpen(true);
     return true;
   }
 
   return (
-    <>
+    <div className="rz-add flex flex-1 flex-col">
       {!isEdit && (
-        <QuickEntry
-          categories={categories}
-          saveBills={saveBills}
-          saving={saving}
-          onCardsOpen={setCardsOpen}
-          onPrefill={prefill}
-          onSynced={afterSync}
-          toastOptions={familyCardAfterToast}
-        />
+        <>
+          <HeaderToday paise={todayPaise} spaceId={spaceId} />
+          <QuickEntry
+            categories={categories}
+            saveBills={saveBills}
+            saving={saving}
+            onResult={setResultOpen}
+            examples={!manualOpen}
+            onPrefill={prefill}
+            onSynced={afterSync}
+            toastOptions={familyCardAfterToast}
+          />
+          {!resultOpen && (
+            <button
+              ref={toggleRef}
+              type="button"
+              onClick={toggleManual}
+              aria-expanded={manualOpen}
+              aria-controls="manual_form"
+              className="mx-4 mt-3 flex h-12 shrink-0 items-center gap-1.5 self-start rounded-full px-1 text-[15px] font-medium text-ink-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {t.add.manualToggle}
+              <ChevronDown
+                className={cn("size-[18px] transition-transform duration-[var(--dur-state)]", manualOpen && "rotate-180")}
+                aria-hidden
+              />
+            </button>
+          )}
+        </>
       )}
       <form
+        id="manual_form"
         onSubmit={save}
-        className={cn("flex flex-1 flex-col gap-7 pt-2", cardsOpen && "hidden")}
+        className={cn("flex flex-1 flex-col gap-7 pt-2", !formShown && "hidden")}
         noValidate
       >
         <div className="rz-enter flex flex-col gap-1.5 px-5">
@@ -398,7 +435,7 @@ export function AddBillForm({
             name="amount"
             inputMode="numeric"
             autoComplete="off"
-            autoFocus={!isEdit || focusAmount}
+            autoFocus={focusAmount}
             enterKeyHint="done"
             value={amountText}
             onChange={(e) => setAmountText(e.target.value)}
@@ -406,7 +443,7 @@ export function AddBillForm({
             aria-describedby={amount.error ? "amount_error" : undefined}
           />
           {showHint && amountText.trim() === "" && (
-            <p className="text-[13px] text-ink-3">{t.add.firstRunHint}</p>
+            <p className="text-[13px] text-ink-2">{t.add.firstRunHint}</p>
           )}
           {amount.error && amountText.trim() !== "" && (
             <p id="amount_error" className="text-[13px] text-danger">
@@ -486,34 +523,37 @@ export function AddBillForm({
           </div>
         )}
 
-        {/* Stays above the floating tab bar so Save is always one tap away. */}
-        <div className="rz-save-bar sticky bottom-[var(--tabbar-clear)] mt-auto bg-gradient-to-t from-background from-70% to-transparent px-5 pt-4 pb-3">
-          <button
-            type="submit"
-            disabled={saving}
-            // Still tappable: the tap says which box to fix.
-            aria-disabled={splitBlocked || undefined}
-            className={cn(
-              "flex h-14 w-full items-center justify-center gap-2 rounded-full text-[17px] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-              "transition-[scale,background-color,color] duration-[var(--dur-state)]",
-              saving || splitBlocked ? "bg-sunk text-ink-3" : "bg-ink text-paper",
-            )}
-          >
-            {saving ? (
-              t.common.saving
-            ) : justSaved ? (
-              <span key={justSaved} className="flex items-center gap-2" aria-live="polite">
-                <span className="rz-coin-pop size-2.5 rounded-full bg-gold" aria-hidden />
-                <Check className="size-5" aria-hidden />
-                {t.add.savedTick}
-              </span>
-            ) : isEdit ? (
-              t.common.update
-            ) : (
-              t.common.save
-            )}
-          </button>
-        </div>
+        {/* Stays above the floating tab bar so Save is always one tap away. Not drawn while
+            the form is closed: toasts look for it to know how high to float. */}
+        {formShown && (
+          <div className="rz-save-bar sticky bottom-[var(--tabbar-clear)] mt-auto bg-gradient-to-t from-background from-70% to-transparent px-5 pt-4 pb-3">
+            <button
+              type="submit"
+              disabled={saving}
+              // Still tappable: the tap says which box to fix.
+              aria-disabled={splitBlocked || undefined}
+              className={cn(
+                "flex h-14 w-full items-center justify-center gap-2 rounded-full text-[17px] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                "transition-[scale,background-color,color] duration-[var(--dur-state)]",
+                saving || splitBlocked ? "bg-sunk text-ink-2" : "bg-ink text-paper",
+              )}
+            >
+              {saving ? (
+                t.common.saving
+              ) : justSaved ? (
+                <span key={justSaved} className="flex items-center gap-2" aria-live="polite">
+                  <span className="rz-coin-pop size-2.5 rounded-full bg-gold" aria-hidden />
+                  <Check className="size-5" aria-hidden />
+                  {t.add.savedTick}
+                </span>
+              ) : isEdit ? (
+                t.common.update
+              ) : (
+                t.common.save
+              )}
+            </button>
+          </div>
+        )}
       </form>
       {/* After the form, so it never moves or covers the next entry. */}
       {familyCard && (
@@ -526,6 +566,6 @@ export function AddBillForm({
           }}
         />
       )}
-    </>
+    </div>
   );
 }

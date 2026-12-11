@@ -1,155 +1,226 @@
 "use client";
 
 import { useState } from "react";
-import { CalendarDays, X } from "lucide-react";
+import { X } from "lucide-react";
+import { CategoryIcon } from "@/components/category-icon";
 import { useT } from "@/components/i18n/i18n-provider";
-import { Input } from "@/components/ui/input";
 import type { AddCategory } from "@/lib/add-data";
 import { dateChoiceFor, PAYMENT_MODES } from "@/lib/bill-draft";
 import { dayLabel, todayIST, yesterdayIST } from "@/lib/dates";
+import { groupAmountInput } from "@/lib/money";
 import { cardAmount, type Card } from "@/lib/parse/cards";
 import { cn } from "@/lib/utils";
 import { DateChips } from "./bill-meta-row";
 import { Chip } from "./chip";
+import { SwipeRow } from "./swipe-row";
 
-// Keeps a field clear of the sticky Save bar when focus scrolls it into view.
-const field =
-  "h-12 scroll-mb-[calc(var(--tabbar-clear)+7rem)] rounded-[14px] border-transparent bg-sunk text-base";
+/** The amount box's element id, so "Save sab" can go to the one still missing. */
+export const cardAmountId = (cardId: string) => `quick_amount_${cardId}`;
+
+const focusRing = "outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring";
+const panel = "flex flex-wrap gap-x-1.5 border-t border-line px-3 py-1.5";
+/** 48px to tap, but the text sits at the top, close under the name. */
+const metaButton = `flex h-12 min-w-12 items-start rounded-[12px] pt-1 text-left text-[13px] leading-5 text-ink-2 ${focusRing}`;
 
 type Props = {
   card: Card;
+  /** Place in the list, for the stagger. */
+  index: number;
   categories: AddCategory[];
+  /** No price in the text: open with the cursor in its amount. */
+  askAmount: boolean;
   onChange: (patch: Partial<Card>) => void;
   onRemove: () => void;
+  /** Enter in the amount: on to the next card that has none. */
+  onAmountDone: () => void;
 };
 
-/** One expense understood from the text. Everything on it can be changed. */
-export function QuickCard({ card, categories, onChange, onRemove }: Props) {
+/** One expense understood from the text. Looks like a row to read; every part of it can be tapped and changed. */
+export function QuickCard({ card, index, categories, askAmount, onChange, onRemove, onAmountDone }: Props) {
   const t = useT();
   const [open, setOpen] = useState<"category" | "date" | "payment" | null>(null);
   const toggle = (what: typeof open) => setOpen((o) => (o === what ? null : what));
+  const [typing, setTyping] = useState(false);
   const today = todayIST();
   const category = categories.find((c) => c.id === card.categoryId);
   const { error } = cardAmount(card);
-  // No price yet: the box asks for it. That's a question, not an error.
+  // No price yet: the card asks for it. That's a question, not an error.
   const empty = card.amountText.trim() === "";
   const showError = error !== null && !empty;
-  const amountId = `quick_amount_${card.id}`;
+  const amountId = cardAmountId(card.id);
+  // Commas only while reading: they would move the cursor while typing.
+  const amountShown = typing ? card.amountText : groupAmountInput(card.amountText);
 
   return (
-    <li className="rz-enter flex flex-col gap-1.5 rounded-[18px] bg-surface p-3">
-      <div className="flex items-center gap-2">
-        <Input
-          aria-label={t.add.quickItem}
-          placeholder={t.add.quickItem}
-          autoComplete="off"
-          maxLength={200}
-          value={card.item}
-          onChange={(e) => onChange({ item: e.target.value })}
-          className={`${field} min-w-0 flex-1 px-3`}
-        />
-        <div className="relative w-24 shrink-0">
-          {!empty && (
-            <span
-              aria-hidden
-              className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[15px] text-ink-3"
-            >
-              ₹
-            </span>
-          )}
-          <Input
-            id={amountId}
-            aria-label={t.add.quickAmount}
-            inputMode="numeric"
-            autoComplete="off"
-            enterKeyHint="done"
-            placeholder={t.add.quickHowMuch}
-            value={card.amountText}
-            onChange={(e) => onChange({ amountText: e.target.value })}
-            aria-invalid={showError || undefined}
-            aria-describedby={showError ? `${amountId}_error` : undefined}
-            className={cn(
-              field,
-              "pr-2 tabular-nums",
-              empty ? "bg-paper pl-3 ring-2 ring-gold placeholder:text-ink-2" : "pl-7",
-            )}
-          />
-        </div>
-        <button
-          type="button"
-          onClick={onRemove}
-          aria-label={t.add.quickRemove(card.item)}
-          className="-mr-2 flex size-12 shrink-0 items-center justify-center rounded-full text-ink-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <X className="size-5" aria-hidden />
-        </button>
-      </div>
-      {showError && (
-        <p id={`${amountId}_error`} className="text-[13px] text-danger">
-          {t.err[error]}
-        </p>
-      )}
+    <li className="rz-card" style={{ "--i": index } as React.CSSProperties}>
+      <SwipeRow
+        onRemove={onRemove}
+        className={cn("bg-surface", empty && "ring-2 ring-gold ring-inset", showError && "ring-2 ring-danger ring-inset")}
+      >
+        <div className="flex">
+          <button
+            type="button"
+            onClick={() => toggle("category")}
+            aria-label={`${t.add.categoryLegend} ${category?.name ?? ""}`}
+            aria-expanded={open === "category"}
+            className={`flex w-[60px] shrink-0 items-center justify-center rounded-[18px] ${focusRing}`}
+          >
+            <CategoryIcon emoji={category?.emoji ?? "➕"} size={40} />
+          </button>
 
-      <div className="flex flex-wrap gap-x-1.5">
-        <Chip aria-pressed={undefined} aria-expanded={open === "category"} onClick={() => toggle("category")}>
-          <span aria-hidden>{category?.emoji}</span>
-          {category?.name}
-        </Chip>
-        <Chip aria-pressed={undefined} aria-expanded={open === "date"} onClick={() => toggle("date")}>
-          <CalendarDays className="size-3.5" aria-hidden />
-          {dayLabel(card.date, today, t.common, t.dates)}
-        </Chip>
-        {card.paymentSaid && (
-          <Chip aria-pressed={undefined} aria-expanded={open === "payment"} onClick={() => toggle("payment")}>
-            {t.payment[card.payment]}
-          </Chip>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-stretch">
+              <input
+                aria-label={t.add.quickItem}
+                placeholder={t.add.quickItem}
+                autoComplete="off"
+                enterKeyHint="done"
+                maxLength={200}
+                value={card.item}
+                onChange={(e) => onChange({ item: e.target.value })}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") e.currentTarget.blur();
+                }}
+                className={`h-12 min-w-0 flex-1 truncate rounded-[12px] bg-transparent pt-4 text-base leading-6 font-medium placeholder:font-normal placeholder:text-ink-2 ${focusRing}`}
+              />
+              <label
+                htmlFor={amountId}
+                className="flex h-12 min-w-24 shrink-0 items-baseline justify-end pt-[15px] pr-4 pl-2 text-[20px] leading-7 font-semibold tabular-nums"
+              >
+                {!empty && (
+                  <span aria-hidden className="mr-0.5 text-[15px] font-medium text-ink-2">
+                    ₹
+                  </span>
+                )}
+                {/* The hidden copy gives the box exactly the width of its text. */}
+                <span className="relative">
+                  <span aria-hidden className={cn("invisible block h-7 whitespace-pre", empty && "text-[17px] font-medium")}>
+                    {empty ? t.add.quickHowMuch : amountShown}
+                  </span>
+                  <input
+                    id={amountId}
+                    maxLength={14}
+                    aria-label={t.add.quickAmount}
+                    inputMode="numeric"
+                    autoComplete="off"
+                    enterKeyHint="done"
+                    autoFocus={askAmount}
+                    placeholder={t.add.quickHowMuch}
+                    value={amountShown}
+                    onFocus={() => setTyping(true)}
+                    onBlur={() => setTyping(false)}
+                    onChange={(e) => onChange({ amountText: e.target.value })}
+                    onKeyDown={(e) => {
+                      if (e.key !== "Enter") return;
+                      e.currentTarget.blur();
+                      onAmountDone();
+                    }}
+                    aria-invalid={showError || undefined}
+                    aria-describedby={showError ? `${amountId}_error` : undefined}
+                    className={cn(
+                      "absolute inset-0 h-7 w-full bg-transparent text-right outline-none placeholder:text-[17px] placeholder:font-medium placeholder:text-ink-2",
+                      showError && "text-danger",
+                    )}
+                  />
+                </span>
+              </label>
+            </div>
+
+            <div className="flex items-start">
+              <button
+                type="button"
+                onClick={() => toggle("category")}
+                aria-expanded={open === "category"}
+                className={cn(metaButton, "min-w-0 shrink")}
+              >
+                <span className="truncate">{category?.name}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => toggle("date")}
+                aria-expanded={open === "date"}
+                className={cn(metaButton, "shrink-0 whitespace-nowrap")}
+              >
+                <Dot />
+                {dayLabel(card.date, today, t.common, t.dates)}
+              </button>
+              <button
+                type="button"
+                onClick={() => toggle("payment")}
+                aria-expanded={open === "payment"}
+                className={cn(metaButton, "shrink-0 whitespace-nowrap")}
+              >
+                <Dot />
+                {t.payment[card.payment]}
+              </button>
+              <button
+                type="button"
+                onClick={onRemove}
+                aria-label={t.add.quickRemove(card.item)}
+                className={`ml-auto flex size-12 shrink-0 items-center justify-center rounded-full text-ink-2 ${focusRing}`}
+              >
+                <X className="size-[18px]" aria-hidden />
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {showError && (
+          <p id={`${amountId}_error`} className="px-4 pb-3 text-right text-[13px] text-danger">
+            {t.err[error]}
+          </p>
         )}
-      </div>
 
-      {open === "category" && (
-        <div role="group" aria-label={t.add.categoryLegend} className="flex flex-wrap gap-x-1.5 border-t border-line pt-1.5">
-          {categories.map((c) => (
-            <Chip
-              key={c.id}
-              selected={c.id === card.categoryId}
-              onClick={() => {
-                onChange({ categoryId: c.id });
+        {open === "category" && (
+          <div role="group" aria-label={t.add.categoryLegend} className={panel}>
+            {categories.map((c) => (
+              <Chip
+                key={c.id}
+                selected={c.id === card.categoryId}
+                onClick={() => {
+                  onChange({ categoryId: c.id });
+                  setOpen(null);
+                }}
+              >
+                {c.name}
+              </Chip>
+            ))}
+          </div>
+        )}
+        {open === "date" && (
+          <div role="group" aria-label={t.add.whenAria} className={panel}>
+            <DateChips
+              date={dateChoiceFor(card.date, today, yesterdayIST())}
+              onDateChange={(d) => {
+                onChange({ date: d.kind === "today" ? today : d.kind === "yesterday" ? yesterdayIST() : d.value });
                 setOpen(null);
               }}
-            >
-              <span aria-hidden>{c.emoji}</span>
-              {c.name}
-            </Chip>
-          ))}
-        </div>
-      )}
-      {open === "date" && (
-        <div role="group" aria-label={t.add.whenAria} className="flex flex-wrap gap-x-1.5 border-t border-line pt-1.5">
-          <DateChips
-            date={dateChoiceFor(card.date, today, yesterdayIST())}
-            onDateChange={(d) => {
-              onChange({ date: d.kind === "today" ? today : d.kind === "yesterday" ? yesterdayIST() : d.value });
-              setOpen(null);
-            }}
-          />
-        </div>
-      )}
-      {open === "payment" && (
-        <div role="group" aria-label={t.add.howAria} className="flex flex-wrap gap-x-1.5 border-t border-line pt-1.5">
-          {PAYMENT_MODES.map((m) => (
-            <Chip
-              key={m}
-              selected={m === card.payment}
-              onClick={() => {
-                onChange({ payment: m });
-                setOpen(null);
-              }}
-            >
-              {t.payment[m]}
-            </Chip>
-          ))}
-        </div>
-      )}
+            />
+          </div>
+        )}
+        {open === "payment" && (
+          <div role="group" aria-label={t.add.howAria} className={panel}>
+            {PAYMENT_MODES.map((m) => (
+              <Chip
+                key={m}
+                selected={m === card.payment}
+                onClick={() => {
+                  onChange({ payment: m });
+                  setOpen(null);
+                }}
+              >
+                {t.payment[m]}
+              </Chip>
+            ))}
+          </div>
+        )}
+      </SwipeRow>
     </li>
   );
 }
+
+const Dot = () => (
+  <span aria-hidden className="flex-1 px-1.5 text-center">
+    ·
+  </span>
+);

@@ -5,7 +5,7 @@
  */
 import { deleteBillAction, saveBillAction } from "@/lib/actions/bills";
 import type { SaveBillInput } from "@/lib/validation/bills";
-import { getQueueStore } from "./idb-store";
+import { getQueueStore, QUEUE_CHANGED_EVENT } from "./idb-store";
 import { SAVE_TIMEOUT_MS, syncQueue, toQueued, withTimeout, type SyncResult } from "./queue";
 
 /** One save: usually one bill, several for a split. */
@@ -15,6 +15,21 @@ export async function queueBills(inputs: SaveBillInput[], spaceId: string): Prom
 
 export async function pendingCount(): Promise<number> {
   return (await getQueueStore().list()).length;
+}
+
+/** What is still waiting here for `day` in this space: the server's total for that day doesn't have it yet. */
+export async function pendingPaise(spaceId: string, day: string): Promise<number> {
+  const queued = await getQueueStore().list();
+  return queued.reduce(
+    (sum, b) => sum + (b.spaceId === spaceId && b.input.spentOn === day ? (b.input.totalPaise ?? 0) : 0),
+    0,
+  );
+}
+
+/** Calls `onChange` whenever something enters or leaves the queue. Returns the unsubscribe. */
+export function watchQueue(onChange: () => void): () => void {
+  window.addEventListener(QUEUE_CHANGED_EVENT, onChange);
+  return () => window.removeEventListener(QUEUE_CHANGED_EVENT, onChange);
 }
 
 /**

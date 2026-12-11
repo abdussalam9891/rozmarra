@@ -51,7 +51,7 @@ export function DemoAdd() {
   const data = useAddData(db, t);
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col">
-      <h1 className="sr-only">{t.add.amountLabel}</h1>
+      <h1 className="sr-only">{t.add.quickLabel}</h1>
       <AddBillForm data={data} spaceId={DEMO_SPACE_ID} todayPaise={dayTotal(db, todayIST())} />
     </main>
   );

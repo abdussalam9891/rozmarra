@@ -48,11 +48,11 @@ export function AmountField({ value, invalid, className, ...inputProps }: Props)
           invalid ? "text-danger" : "text-ink",
         )}
       >
-        <span className="rupee self-start pt-[0.28em]">₹</span>
+        <span className="rupee self-start text-ink-2! pt-[0.28em]">₹</span>
         {value === "" ? (
           <>
             <Caret />
-            <span className="text-ink-3">0</span>
+            <span className="text-ink-2">0</span>
           </>
         ) : (
           <>

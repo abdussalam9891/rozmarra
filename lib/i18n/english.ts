@@ -176,10 +176,11 @@ export const english: Dict = {
       `Saved offline · ${amount} split in ${n} · will sync when you're online`,
     familyCard: "Add your family to see the full picture",
     quickLabel: "Type it in",
-    quickPlaceholder: "milk 70, vegetables 120",
+    quickExamples: ["milk 70, vegetables 120", "yesterday petrol 500 cash", "electricity bill 1450", "5 kg atta 250, rice 320"],
+    quickExamplesAria: "Examples",
     quickRead: "Read it",
     quickReading: "Reading…",
-    quickReadingLong: "Reading… it's long, so this takes a little time",
+    quickReadingLong: "It's long, so this takes a little time",
     /** The number is MAX_TEXT (lib/parse/types.ts). */
     quickTooLong: "Not more than 1000 characters",
     quickTotal: (n: number, amount: string) => (n === 1 ? `1 item · ${amount}` : `${n} items · ${amount}`),
@@ -192,8 +193,10 @@ export const english: Dict = {
     /** In an empty amount box, which is narrow. */
     quickHowMuch: "₹ price?",
     quickRemove: (name: string) => `Remove ${name || "this expense"}`,
-    quickDiscard: "Cancel",
-    quickSaveAll: "Save all",
+    quickSaveAll: (amount) => `Save all · ${amount}`,
+    quickEdit: (text) => `Edit: ${text}`,
+    manualToggle: "Or fill it in yourself",
+    todayShort: (amount) => `Today ${amount}`,
     quickAdded: (amount: string, n: number) => (n === 1 ? `Added · ${amount}` : `Added · ${amount} (${n} expenses)`),
     quickSavedOffline: (amount: string, n: number) =>
       `Saved offline · ${amount}${n === 1 ? "" : ` (${n} expenses)`} · will sync when you're online`,

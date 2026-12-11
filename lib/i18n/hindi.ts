@@ -176,10 +176,11 @@ export const hindi: Dict = {
       `फ़ोन में सेव हो गया · ${amount} (${n} श्रेणियाँ) · इंटरनेट आते ही भेज देंगे`,
     familyCard: "घर वालों को जोड़ें — तभी पूरा हिसाब दिखेगा",
     quickLabel: "लिखकर डालें",
-    quickPlaceholder: "दूध 70, सब्ज़ी 120",
+    quickExamples: ["दूध 70, सब्ज़ी 120", "कल पेट्रोल 500 कैश", "बिजली बिल 1450", "5 किलो आटा 250, चावल 320"],
+    quickExamplesAria: "मिसाल",
     quickRead: "समझो",
-    quickReading: "पढ़ रहे हैं…",
-    quickReadingLong: "समझ रहे हैं… लंबा है, थोड़ा समय लगेगा",
+    quickReading: "समझ रहे हैं…",
+    quickReadingLong: "लंबा है, थोड़ा समय लगेगा",
     /** The number is MAX_TEXT (lib/parse/types.ts). */
     quickTooLong: "1000 से ज़्यादा नहीं",
     quickTotal: (n: number, amount: string) => (n === 1 ? `1 चीज़ · ${amount}` : `${n} चीज़ें · ${amount}`),
@@ -192,8 +193,10 @@ export const hindi: Dict = {
     /** In an empty amount box, which is narrow. */
     quickHowMuch: "₹ कितना?",
     quickRemove: (name: string) => `${name || "यह खर्च"} हटाएँ`,
-    quickDiscard: "रहने दें",
-    quickSaveAll: "सब सेव करें",
+    quickSaveAll: (amount) => `सब सेव करें · ${amount}`,
+    quickEdit: (text) => `बदलें: ${text}`,
+    manualToggle: "या खुद भरें",
+    todayShort: (amount) => `आज ${amount}`,
     quickAdded: (amount: string, n: number) => (n === 1 ? `लिख लिया · ${amount}` : `लिख लिया · ${amount} (${n} खर्च)`),
     quickSavedOffline: (amount: string, n: number) =>
       `फ़ोन में सेव हो गया · ${amount}${n === 1 ? "" : ` (${n} खर्च)`} · इंटरनेट आते ही भेज देंगे`,

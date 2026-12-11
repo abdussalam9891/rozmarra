@@ -29,14 +29,14 @@ export function OtherItemForm({ busy, onAdd }: { busy: boolean; onAdd: (name: st
           e.preventDefault();
           if (!busy) onAdd(name);
         }}
-        // Keeps the button below it clear of the sticky Save bar too.
-        className="h-12 scroll-mb-[calc(var(--tabbar-clear)+10rem)] rounded-[14px] border-transparent bg-sunk px-4 text-base"
+        // Room for the button below it, when focus scrolls it into view.
+        className="h-12 scroll-mb-18 rounded-[14px] border-transparent bg-sunk px-4 text-base"
       />
       <button
         type="button"
         onClick={() => onAdd(name)}
         disabled={busy}
-        className="min-h-12 rounded-full bg-ink px-4 text-[15px] font-semibold break-words text-paper outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:bg-sunk disabled:text-ink-3"
+        className="min-h-12 rounded-full bg-ink px-4 text-[15px] font-semibold break-words text-paper outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:bg-sunk disabled:text-ink-2"
       >
         {busy ? t.add.adding : name.trim() ? t.add.addNew(name.trim()) : t.add.otherItemSkip}
       </button>

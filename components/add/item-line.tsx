@@ -61,7 +61,7 @@ export function ItemLine({ item, line, onStep, onPriceChange }: Props) {
         <div className="relative w-28">
           <span
             aria-hidden
-            className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[15px] text-ink-3"
+            className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[15px] text-ink-2"
           >
             ₹
           </span>
@@ -73,7 +73,7 @@ export function ItemLine({ item, line, onStep, onPriceChange }: Props) {
             value={line.priceText}
             onChange={(e) => onPriceChange(e.target.value)}
             aria-invalid={invalid || undefined}
-            className="h-12 rounded-[14px] border-transparent bg-sunk pl-7 text-base tabular-nums placeholder:text-[13px] placeholder:text-ink-3"
+            className="h-12 rounded-[14px] border-transparent bg-sunk pl-7 text-base tabular-nums placeholder:text-[13px] placeholder:text-ink-2"
           />
         </div>
         {invalid && (

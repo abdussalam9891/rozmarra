@@ -180,10 +180,12 @@ export const hinglish = {
       `Offline save ho gaya · ${amount} (${n} categories) · net aate hi sync hoga`,
     familyCard: "Ghar walon ko jodo — tabhi poora hisaab dikhega",
     quickLabel: "Likh ke daalo",
-    quickPlaceholder: "doodh 70, sabzi 120",
+    /** Shown in turn in the empty box; the first three are also chips. The rules must read all of them (cards.test.ts). */
+    quickExamples: ["doodh 70, sabzi 120", "kal petrol 500 cash", "bijli bill 1450", "5 kg atta 250, chawal 320"],
+    quickExamplesAria: "Misaal",
     quickRead: "Samjho",
-    quickReading: "Padh rahe hain…",
-    quickReadingLong: "Samajh rahe hain… lamba hai, thoda time lagega",
+    quickReading: "Samajh rahe hain…",
+    quickReadingLong: "Lamba hai, thoda time lagega",
     /** The number is MAX_TEXT (lib/parse/types.ts). */
     quickTooLong: "1000 se zyada nahi",
     quickTotal: (n: number, amount: string) => (n === 1 ? `1 cheez · ${amount}` : `${n} cheezein · ${amount}`),
@@ -196,8 +198,12 @@ export const hinglish = {
     /** In an empty amount box, which is narrow. */
     quickHowMuch: "₹ kitna?",
     quickRemove: (name: string) => `${name || "Yeh kharcha"} hatao`,
-    quickDiscard: "Rehne do",
-    quickSaveAll: "Save sab",
+    quickSaveAll: (amount: string) => `Save sab · ${amount}`,
+    /** The one-line summary of what was typed, above the cards. */
+    quickEdit: (text: string) => `Badlo: ${text}`,
+    manualToggle: "Ya khud bharo",
+    /** Header: today's total so far. */
+    todayShort: (amount: string) => `Aaj ${amount}`,
     quickAdded: (amount: string, n: number) => (n === 1 ? `Added · ${amount}` : `Added · ${amount} (${n} kharche)`),
     quickSavedOffline: (amount: string, n: number) =>
       `Offline save ho gaya · ${amount}${n === 1 ? "" : ` (${n} kharche)`} · net aate hi sync hoga`,

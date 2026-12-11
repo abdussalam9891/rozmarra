@@ -14,9 +14,8 @@ export type Card = {
   amountText: string;
   categoryId: string;
   date: ISODate;
+  /** As typed, else the form's default. */
   payment: PaymentMode;
-  /** The text said how it was paid: shown on the card. Otherwise it's the form's default. */
-  paymentSaid: boolean;
 };
 
 /** This home's category for a key: the built-in one, else "Other", else the first. */
@@ -33,7 +32,6 @@ export function toCards(items: ParsedItem[], categories: AddCategory[], newId: (
     categoryId: categoryFor(it.category, categories)?.id ?? "",
     date: it.date,
     payment: it.payment ?? "upi",
-    paymentSaid: it.payment !== undefined,
   }));
 }
 

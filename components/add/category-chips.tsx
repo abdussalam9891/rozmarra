@@ -40,8 +40,7 @@ export function CategoryChips({ categories, value, multiple, onChange, invalid, 
       ref={ref}
       // Focused by the form when the category is missing: screen readers then read the legend.
       tabIndex={-1}
-      // The margins keep it clear of the sticky header and Save bar when scrolled into view.
-      className="min-w-0 scroll-mt-20 scroll-mb-[calc(var(--tabbar-clear)+6rem)] px-5 outline-none"
+      className="min-w-0 px-5 outline-none"
     >
       <legend
         className={cn("mb-3", missing ? "text-[17px] font-semibold text-danger" : "eyebrow")}

@@ -110,7 +110,7 @@ export function ItemsSection(props: Props) {
         </span>
         <ChevronDown
           className={cn(
-            "size-5 text-ink-3 transition-transform duration-[var(--dur-state)]",
+            "size-5 text-ink-2 transition-transform duration-[var(--dur-state)]",
             open && "rotate-180",
           )}
           aria-hidden
@@ -141,7 +141,7 @@ export function ItemsSection(props: Props) {
 
           <div className="relative">
             <Search
-              className="pointer-events-none absolute top-1/2 left-3.5 size-[18px] -translate-y-1/2 text-ink-3"
+              className="pointer-events-none absolute top-1/2 left-3.5 size-[18px] -translate-y-1/2 text-ink-2"
               aria-hidden
             />
             <label htmlFor="item_search" className="sr-only">
@@ -154,7 +154,7 @@ export function ItemsSection(props: Props) {
               placeholder={t.add.searchPlaceholder}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              className="h-12 rounded-[14px] border-transparent bg-surface pl-10 text-base placeholder:text-ink-3"
+              className="h-12 rounded-[14px] border-transparent bg-surface pl-10 text-base placeholder:text-ink-2"
             />
           </div>
 
@@ -165,7 +165,7 @@ export function ItemsSection(props: Props) {
                   type="button"
                   onClick={() => create(query, props.categoryId, () => setQuery(""))}
                   disabled={creating}
-                  className="flex h-24 w-full flex-col items-center justify-center gap-1 rounded-[18px] border border-dashed border-ink/25 p-2 text-center text-ink disabled:text-ink-3"
+                  className="flex h-24 w-full flex-col items-center justify-center gap-1 rounded-[18px] border border-dashed border-ink/25 p-2 text-center text-ink disabled:text-ink-2"
                 >
                   <Plus className="size-6" aria-hidden />
                   <span className="line-clamp-2 text-[13px] leading-tight font-medium break-words">

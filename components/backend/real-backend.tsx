@@ -3,7 +3,7 @@
 import { createItemAction, deleteBillAction, restoreBillAction, saveBillAction } from "@/lib/actions/bills";
 import { logAppErrorAction } from "@/lib/actions/spaces";
 import { familyCardShown, markFamilyCardShown } from "@/lib/family-card-storage";
-import { queueBills, undoQueuedBill } from "@/lib/offline/client";
+import { pendingPaise, queueBills, undoQueuedBill, watchQueue } from "@/lib/offline/client";
 import { withTimeout } from "@/lib/offline/queue";
 import { isLongText, type ParseResult } from "@/lib/parse/types";
 import { APP_PATHS } from "@/lib/paths";
@@ -33,7 +33,7 @@ const real: Backend = {
   restoreBill: restoreBillAction,
   createItem: createItemAction,
   parseExpenses,
-  offline: { queue: queueBills, undo: undoQueuedBill },
+  offline: { queue: queueBills, undo: undoQueuedBill, pendingPaise, watch: watchQueue },
   familyCard: { shown: familyCardShown, markShown: markFamilyCardShown },
   logError: (where, message) => void logAppErrorAction(where, message),
 };

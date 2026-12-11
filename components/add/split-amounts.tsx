@@ -60,7 +60,7 @@ export function SplitAmounts({ categories, split, texts, onType, onLeave, tried 
               <div className="relative w-32 shrink-0">
                 <span
                   aria-hidden
-                  className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[15px] text-ink-3"
+                  className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[15px] text-ink-2"
                 >
                   ₹
                 </span>
@@ -81,8 +81,7 @@ export function SplitAmounts({ categories, split, texts, onType, onLeave, tried 
                   onBlur={() => onLeave(part.id)}
                   aria-invalid={part.invalid || (tried && problem?.id === part.id) || undefined}
                   aria-describedby="split_left split_help"
-                  // Keeps it clear of the sticky Save bar when focus scrolls it into view.
-                  className="h-12 scroll-mb-[calc(var(--tabbar-clear)+9rem)] rounded-[14px] border-transparent bg-sunk pl-7 text-base tabular-nums placeholder:text-ink-3"
+                  className="h-12 rounded-[14px] border-transparent bg-sunk pl-7 text-base tabular-nums placeholder:text-ink-2"
                 />
               </div>
             </li>

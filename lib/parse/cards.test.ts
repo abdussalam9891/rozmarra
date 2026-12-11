@@ -3,6 +3,7 @@ import { toAddScreenData } from "@/lib/add-screen";
 import { todayIST } from "@/lib/dates";
 import { DEMO_CATEGORIES } from "@/lib/demo/catalog";
 import { getDict } from "@/lib/i18n";
+import { LANGS } from "@/lib/prefs";
 import { saveBillSchema } from "@/lib/validation/bills";
 import { cardsToBills, cardsTotal, toCards } from "./cards";
 import { CATEGORY_KEYS } from "./categories";
@@ -118,4 +119,16 @@ describe("pipeline", () => {
     expect(rulesOnly(parseWithRules("chacha 500", today), today)).toMatchObject({ failed: false, items: [{ item: "chacha" }] });
     expect(rulesOnly(parseWithRules("500", today), today)).toMatchObject({ failed: true, items: [{ item: "", amount_paise: 50000 }] });
   });
+});
+
+it("the examples on the Add screen are read completely, without the AI, in every language", () => {
+  for (const lang of LANGS) {
+    const { quickExamples } = getDict(lang).add;
+    expect(quickExamples, lang).toHaveLength(4);
+    for (const example of quickExamples) {
+      const { items, complete } = parseWithRules(example, today);
+      expect({ example, complete }).toEqual({ example, complete: true });
+      expect(items.every((i) => i.amount_paise !== null && i.category !== "other"), example).toBe(true);
+    }
+  }
 });

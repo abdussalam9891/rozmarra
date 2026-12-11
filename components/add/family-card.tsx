@@ -25,7 +25,7 @@ export function FamilyCard({
   return (
     <section
       aria-labelledby="family-card"
-      className="rz-enter mx-5 mt-2 flex flex-col gap-3 rounded-[20px] bg-surface p-4"
+      className="rz-enter relative z-20 mx-5 mt-2 flex flex-col gap-3 rounded-[20px] bg-surface p-4"
     >
       <p id="family-card" className="text-[15px] font-semibold">
         {t.add.familyCard}

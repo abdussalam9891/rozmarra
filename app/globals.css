@@ -159,6 +159,19 @@
 }
 :root:has(.rz-save-bar) {
   --toast-bottom: calc(var(--tabbar-clear) + 84px + 6px);
+  /* A focused field scrolls to a spot clear of the Save bar and the header. */
+  scroll-padding-top: calc(env(safe-area-inset-top) + 72px);
+  scroll-padding-bottom: calc(var(--tabbar-clear) + 96px);
+}
+/* Paper from the Save bar down to the screen's edge, so nothing on the page
+   shows in the gap between the bar and the tabs. */
+.rz-save-bar::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 100%;
+  height: var(--tabbar-clear);
+  background: var(--background);
 }
 
 /*
@@ -226,6 +239,13 @@
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
+    /* Staggered rows would still pop in one by one. */
+    *,
+    *::before,
+    *::after {
+      animation-delay: 0s !important;
+      transition-delay: 0s !important;
+    }
     a:active,
     button:active,
     [role="button"]:active,
@@ -282,6 +302,38 @@
 }
 
 /* Add screen ------------------------------------------------------------ */
+/* Everything here enters in 240ms: this screen is used in a hurry. */
+.rz-add {
+  --dur-enter: 240ms;
+}
+/* Understood expenses: 40ms apart (set --i), capped so the last is never waited for. */
+.rz-card {
+  animation: rz-enter 240ms var(--ease-out) both;
+  animation-delay: calc(min(var(--i, 0), 10) * 40ms);
+}
+/* The example in the empty composer, each time it changes. */
+.rz-example {
+  animation: rz-digit 220ms var(--ease-out);
+}
+/* While the text is being read: a light band crosses the button, the card's edge breathes. */
+.rz-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 25%, rgba(255, 255, 255, 0.18) 50%, transparent 75%);
+  transform: translateX(-100%);
+  animation: rz-shimmer 1.5s var(--ease-out) infinite;
+}
+.rz-thinking {
+  animation: rz-thinking 900ms ease-in-out infinite alternate;
+}
+@keyframes rz-shimmer {
+  to { transform: translateX(100%); }
+}
+@keyframes rz-thinking {
+  from { opacity: 0.3; }
+  to { opacity: 1; }
+}
 /* Selected category tile / item badge: a small spring pop. */
 .rz-select {
   animation: rz-select var(--dur-enter) var(--ease-spring);
@@ -300,7 +352,7 @@
 }
 /* Gold coin on the Save button after a save. */
 .rz-coin-pop {
-  animation: rz-coin-pop 420ms var(--ease-spring) both;
+  animation: rz-coin-pop 250ms var(--ease-spring) both;
 }
 @keyframes rz-select {
   from { scale: 0.94; }

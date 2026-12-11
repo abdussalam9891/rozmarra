@@ -29,6 +29,10 @@ export type Backend = {
     /** All bills of one save (several for a split). */
     queue(inputs: SaveBillInput[], spaceId: string): Promise<void>;
     undo(id: string): Promise<boolean>;
+    /** Waiting on this phone for that day, so not in the server's total yet. */
+    pendingPaise(spaceId: string, day: string): Promise<number>;
+    /** Runs `onChange` when the waiting bills change; returns the unsubscribe. */
+    watch(onChange: () => void): () => void;
   } | null;
   /** Remembers on this phone that the one-time family card was shown. Null: never show it. */
   familyCard: { shown(spaceId: string): boolean; markShown(spaceId: string): void } | null;
