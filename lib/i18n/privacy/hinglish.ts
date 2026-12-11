@@ -55,7 +55,7 @@ export const hinglish = {
   /** Replaces AI_POINT, for the AI company that LLM_PROVIDER names. */
   aiPoint: {
     anthropic: "“Likh ke daalo” mein likha text: pehle app khud padhta hai. Jo samajh na aaye, woh text ek AI company (Anthropic) ko sirf padhne ke liye bheja jata hai. Rozmarra woh text save nahi karta, sirf yeh ginti rakhta hai ki din mein kitni baar AI use hua.",
-    gemini: "“Likh ke daalo” mein jo text aap likhte ho, woh padhne ke liye Google Gemini ko bheja jata hai. Google use apne products behtar banane ke liye istemal kar sakta hai. Rozmarra yeh text save nahi karta, sirf yeh ginti rakhta hai ki din mein kitni baar AI use hua.",
+    gemini: "“Likh ke daalo” mein jo text aap likhte ho, woh padhne ke liye Google Gemini ko bheja jata hai. Google ise apne products behtar banane ke liye istemal kar sakta hai, aur uske reviewers ise padh sakte hain, isliye wahan kuch private mat likho. Rozmarra yeh text save nahi karta, sirf yeh ginti rakhta hai ki din mein kitni baar AI use hua.",
   },
   contactTitle: "Sawaal ya request",
   contactBefore: "Data dekhne, sudharne ya hatwane ke liye yahan likho:",

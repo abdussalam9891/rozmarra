@@ -145,7 +145,7 @@ describe("askAi", () => {
     expect(late.parseExpenses).toHaveBeenCalledTimes(1);
   });
 
-  it("doesn't retry a used-up daily quota, and skips the AI until the next IST day", async () => {
+  it("doesn't retry a used-up daily quota, and skips the AI until Google resets it", async () => {
     const p = provider(() => Promise.reject(new AiQuotaUsedUp()));
     await expect(ask(p)).rejects.toThrow(AiQuotaUsedUp);
     expect(p.parseExpenses).toHaveBeenCalledTimes(1);
@@ -154,9 +154,16 @@ describe("askAi", () => {
     await expect(ask(next)).rejects.toThrow(AiQuotaUsedUp);
     expect(next.parseExpenses).not.toHaveBeenCalled();
 
-    markQuotaUsedUp(new Date("2026-12-11T18:00:00Z")); // 23:30 IST
-    expect(isQuotaUsedUp(new Date("2026-12-11T18:29:00Z"))).toBe(true);
-    expect(isQuotaUsedUp(new Date("2026-12-11T18:30:00Z"))).toBe(false); // midnight IST
+    const at = (ist: string) => new Date(`${ist}:00+05:30`);
+    // Winter: used up in the evening, back at 13:30 IST the next day.
+    markQuotaUsedUp(at("2026-12-11T21:00"));
+    expect(isQuotaUsedUp(at("2026-12-12T00:30"))).toBe(true);
+    expect(isQuotaUsedUp(at("2026-12-12T13:29"))).toBe(true);
+    expect(isQuotaUsedUp(at("2026-12-12T13:30"))).toBe(false);
+    // Summer: 12:30 IST.
+    markQuotaUsedUp(at("2026-07-10T21:00"));
+    expect(isQuotaUsedUp(at("2026-07-11T12:29"))).toBe(true);
+    expect(isQuotaUsedUp(at("2026-07-11T12:30"))).toBe(false);
   });
 
   it("stops at the time limit even if the provider never answers", async () => {

@@ -114,9 +114,9 @@ The typed text is never stored or logged. Error reports hold only a short code.
 | `ALLOW_GEMINI_IN_PRODUCTION` | `true` lets production use Gemini (see below); anything else doesn't |
 | `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` | for `anthropic`; the model must support structured outputs and the `effort` setting |
 
-**Gemini in production is opt-in.** On the free tier Google may use what people type to improve its products, so with `LLM_PROVIDER=gemini` production answers 503 and logs it (the app carries on with the rules alone) unless `ALLOW_GEMINI_IN_PRODUCTION=true`. Set it only if everyone using the app has been told. `/privacy` names the company in `LLM_PROVIDER`.
+**Gemini in production is opt-in.** On the free tier Google may use what people type to improve its products, and its reviewers may read it, so with `LLM_PROVIDER=gemini` production answers 503 and logs it (the app carries on with the rules alone) unless `ALLOW_GEMINI_IN_PRODUCTION=true`. Set it only if everyone using the app has been told. `/privacy` names the company in `LLM_PROVIDER`.
 
-**Gemini's daily quota** (500 requests a day for the whole app on the free tier) is separate from the 30 a day per user. Once Gemini says it's used up, the AI is skipped for the rest of the IST day, without retries. The flag is in memory (`lib/ai/quota.ts`), so each server instance learns it with one refused request, and a redeploy clears it. Google resets the quota at midnight Pacific time (12:30 or 13:30 IST), not at midnight IST.
+**Gemini's daily quota** (500 requests a day for the whole app on the free tier) is separate from the 30 a day per user. Once Gemini says it's used up, the AI is skipped, without retries, until Google resets the quota at midnight Pacific time (12:30 IST in summer, 13:30 in winter). The flag is in memory (`lib/ai/quota.ts`), so each server instance learns it with one refused request, and a redeploy clears it.
 
 **Switching to Anthropic:** in Vercel → Environment Variables (Production):
 1. Set `LLM_PROVIDER=anthropic`.

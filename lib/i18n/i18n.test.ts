@@ -68,6 +68,7 @@ describe("dictionaries", () => {
       getPrivacyCopy(lang, namedProvider({ LLM_PROVIDER })).sections.flatMap((s) => s.points).join("\n");
     for (const lang of LANGS) {
       expect(page(lang, "gemini"), lang).toContain("Google Gemini");
+      expect(page(lang, "gemini"), lang).toMatch(/reviewers|रिव्यूअर/);
       expect(page(lang, "gemini"), lang).not.toContain("Anthropic");
       for (const other of ["anthropic", undefined]) {
         expect(page(lang, other), lang).toContain("Anthropic");
