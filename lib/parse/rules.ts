@@ -108,6 +108,8 @@ export function isRecentDate(date: string, today: ISODate): boolean {
 }
 
 const NUMBER = /^(?:\d{1,3}(?:,\d{2,3})*,\d{3}(?!\d)|\d+)(?:\.\d+)?/;
+/** "5:30", "17:45" */
+const CLOCK = /^(?:[01]?\d|2[0-3]):[0-5]\d(?!\d)/;
 const WORD = /^[\p{L}\p{M}][\p{L}\p{M}\p{N}'’]*/u;
 
 /** Raw pieces: numbers, words, ₹, separators. Other punctuation only splits words. */
@@ -116,6 +118,7 @@ function pieces(text: string): string[] {
   let s = text;
   while (s) {
     const m =
+      CLOCK.exec(s) ??
       /^\d{1,2}[/-]\d{1,2}(?:[/-](?:\d{4}|\d{2}))?(?![\d/-])/.exec(s) ?? NUMBER.exec(s) ?? WORD.exec(s);
     if (m) {
       out.push(m[0]);
@@ -132,6 +135,23 @@ function pieces(text: string): string[] {
 
 const isNumber = (p: string | undefined) => p !== undefined && /^[\d,]+(\.\d+)?$/.test(p) && p !== ",";
 
+/**
+ * How many pieces from `i` are a time of day, which is never an amount:
+ * "5 baje", "5-6 baje", "5:30", "5:30 pm", "5 pm". 0 = not a time.
+ */
+function timeLength(lower: string[], i: number): number {
+  const [w, next] = [lower[i], lower[i + 1] ?? ""];
+  const clock = CLOCK.test(w);
+  if (!clock && !/^\d/.test(w)) return 0;
+  if (/^(baje|bje|bajey|बजे)$/.test(next)) return 2;
+  // Only up to 12: "rent 5000 pm" is per month.
+  if (clock || (/^\d{1,2}(\.[0-5]\d)?$/.test(w) && Number(w) >= 1 && Number(w) < 13)) {
+    if (/^[ap]m$/.test(next)) return 2;
+    if (/^[ap]$/.test(next) && lower[i + 2] === "m") return 3;
+  }
+  return clock ? 1 : 0;
+}
+
 function tokenize(text: string, today: ISODate): Token[] {
   const p = pieces(text);
   const lower = p.map((x) => x.toLowerCase());
@@ -143,6 +163,12 @@ function tokenize(text: string, today: ISODate): Token[] {
 
     if (w === ",") {
       out.push({ t: "sep" });
+      continue;
+    }
+
+    const time = timeLength(lower, i);
+    if (time > 0) {
+      i += time - 1;
       continue;
     }
 
