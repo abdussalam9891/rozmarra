@@ -38,12 +38,16 @@ beforeEach(() => {
 afterEach(() => void vi.unstubAllEnvs());
 
 describe("POST /api/parse", () => {
-  it("needs a login and a text of 1 to 500 characters", async () => {
+  it("needs a login and a text of 1 to 1000 characters", async () => {
     mocks.user.mockResolvedValueOnce(null);
     expect((await send({ text: SECRET })).status).toBe(401);
-    for (const body of [null, {}, { text: "  " }, { text: "x".repeat(501) }]) expect((await send(body)).status).toBe(400);
+    for (const body of [null, {}, { text: "  " }, { text: "x".repeat(1001) }]) expect((await send(body)).status).toBe(400);
     expect(mocks.rpc).not.toHaveBeenCalled();
     expect(mocks.parse).not.toHaveBeenCalled();
+  });
+
+  it("accepts a full 1000 characters", async () => {
+    expect((await send({ text: "x".repeat(1000) })).status).toBe(200);
   });
 
   it("uses neither the limit nor the AI when the rules are enough", async () => {

@@ -179,6 +179,10 @@ export const english: Dict = {
     quickPlaceholder: "milk 70, vegetables 120",
     quickRead: "Read it",
     quickReading: "Reading…",
+    quickReadingLong: "Reading… it's long, so this takes a little time",
+    /** The number is MAX_TEXT (lib/parse/types.ts). */
+    quickTooLong: "Not more than 1000 characters",
+    quickTotal: (n: number, amount: string) => (n === 1 ? `1 item · ${amount}` : `${n} items · ${amount}`),
     quickFailed: "Couldn't understand that. Please fill it in below",
     quickMissed: (n: number) =>
       n === 1 ? "1 thing wasn't understood — please add it yourself" : `${n} things weren't understood — please add them yourself`,

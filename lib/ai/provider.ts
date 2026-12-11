@@ -1,13 +1,13 @@
 // Server only.
 import type { ISODate } from "@/lib/dates";
 import type { CategoryKey } from "@/lib/parse/categories";
-import type { AiItems } from "@/lib/parse/types";
+import { isLongText, type AiItems } from "@/lib/parse/types";
 import type { AiConfig } from "./config";
 import { AiError, AiQuotaUsedUp, AiRateLimited } from "./errors";
 import { isQuotaUsedUp, markQuotaUsedUp } from "./quota";
 
 /** One AI request, all included: the first try, the wait and the retry. */
-export const AI_TIMEOUT_MS = 10_000;
+export const aiTimeoutMs = (text: string) => (isLongText(text) ? 20_000 : 10_000);
 
 export interface ExpenseProvider {
   /** Checked items, or throws AiError / AiRateLimited. One request, no retries. */
@@ -34,13 +34,13 @@ function retryWait(err: unknown): number | null {
   return null;
 }
 
-/** Asks the provider, with a 10 s limit and one retry (429 or overloaded) if the wait fits in it. */
+/** Asks the provider, with a time limit and one retry (429 or overloaded) if the wait fits in it. */
 export async function askAi(
   provider: ExpenseProvider,
   text: string,
   categories: readonly CategoryKey[],
   todayIST: ISODate,
-  timeoutMs = AI_TIMEOUT_MS,
+  timeoutMs = aiTimeoutMs(text),
 ): Promise<AiItems> {
   if (isQuotaUsedUp()) throw new AiQuotaUsedUp();
   const deadline = Date.now() + timeoutMs;

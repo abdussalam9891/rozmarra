@@ -4,7 +4,7 @@ import { todayIST } from "@/lib/dates";
 import { DEMO_CATEGORIES } from "@/lib/demo/catalog";
 import { getDict } from "@/lib/i18n";
 import { saveBillSchema } from "@/lib/validation/bills";
-import { cardsToBills, toCards } from "./cards";
+import { cardsToBills, cardsTotal, toCards } from "./cards";
 import { CATEGORY_KEYS } from "./categories";
 import { parsePipeline, rulesOnly } from "./pipeline";
 import { parseWithRules } from "./rules";
@@ -46,6 +46,14 @@ it("an item without a price becomes a card that blocks saving until it has one, 
   expect(cardsToBills([doodh, sabzi])).toBeNull();
   expect(cardsToBills([doodh, { ...sabzi, amountText: "120" }])).toHaveLength(2);
   expect(cardsToBills([doodh])).toHaveLength(1);
+});
+
+it("cardsTotal follows every edit, and ignores amounts that aren't there yet", () => {
+  const cards = cardsFor("doodh 70, sabzi 120.50, bread");
+  expect(cardsTotal(cards)).toEqual({ count: 3, paise: 19050 });
+  expect(cardsTotal([cards[0], cards[1], { ...cards[2], amountText: "45" }])).toEqual({ count: 3, paise: 23550 });
+  expect(cardsTotal(cards.slice(1))).toEqual({ count: 2, paise: 12050 });
+  expect(cardsTotal([])).toEqual({ count: 0, paise: 0 });
 });
 
 describe("pipeline", () => {

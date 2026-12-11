@@ -6,10 +6,10 @@ import { useT } from "@/components/i18n/i18n-provider";
 import type { AddCategory } from "@/lib/add-data";
 import { todayIST } from "@/lib/dates";
 import { formatINR } from "@/lib/money";
-import { cardsToBills, categoryFor, toCards, type Card } from "@/lib/parse/cards";
+import { cardsToBills, cardsTotal, categoryFor, toCards, type Card } from "@/lib/parse/cards";
 import { rulesOnly } from "@/lib/parse/pipeline";
 import { parseWithRules } from "@/lib/parse/rules";
-import { MAX_TEXT, type ParsedItem, type ParseResult } from "@/lib/parse/types";
+import { isLongText, MAX_TEXT, WARN_TEXT, type ParsedItem, type ParseResult } from "@/lib/parse/types";
 import { cn } from "@/lib/utils";
 import { QuickCard } from "./quick-card";
 import type { useSaveBills } from "./use-save-bills";
@@ -42,6 +42,8 @@ export function QuickEntry({ categories, saveBills, saving, onCardsOpen, onPrefi
   // Expenses left out of the result: always said, never silent.
   const [missed, setMissed] = useState(0);
   const [cards, setCardsState] = useState<Card[]>([]);
+  // Never cut off: over the limit it all stays in the box, and "Samjho" waits.
+  const tooLong = text.length > MAX_TEXT;
   const box = useRef<HTMLTextAreaElement>(null);
 
   // One line, growing with the text up to four (max-height does the stopping).
@@ -73,6 +75,7 @@ export function QuickEntry({ categories, saveBills, saving, onCardsOpen, onPrefi
 
   async function read() {
     if (reading || saving) return;
+    if (tooLong) return;
     const typed = text.trim();
     if (typed === "") {
       box.current?.focus();
@@ -102,6 +105,7 @@ export function QuickEntry({ categories, saveBills, saving, onCardsOpen, onPrefi
 
   // Null while any card has no (or a wrong) amount: then there is nothing to save yet.
   const bills = cardsToBills(cards);
+  const total = cardsTotal(cards);
 
   async function saveAll() {
     if (saving || !bills) return;
@@ -133,7 +137,6 @@ export function QuickEntry({ categories, saveBills, saving, onCardsOpen, onPrefi
           ref={box}
           id="quick_text"
           rows={1}
-          maxLength={MAX_TEXT}
           autoComplete="off"
           placeholder={t.add.quickPlaceholder}
           value={text}
@@ -143,32 +146,50 @@ export function QuickEntry({ categories, saveBills, saving, onCardsOpen, onPrefi
             // Stays while the cards it's about are on screen.
             if (cards.length === 0) setMissed(0);
           }}
-          aria-describedby={failed || missed > 0 ? "quick_message" : undefined}
+          aria-invalid={tooLong || undefined}
+          aria-describedby="quick_message quick_count"
           // 4 lines of 24px + padding.
           className="max-h-[120px] min-h-12 min-w-0 flex-1 resize-none rounded-[14px] bg-surface px-4 py-3 text-base leading-6 outline-none placeholder:text-ink-3 focus-visible:ring-2 focus-visible:ring-ring"
         />
         <button
           type="button"
           onClick={() => void read()}
-          disabled={reading || saving}
+          disabled={reading || saving || tooLong}
           className={cn(
             "h-12 shrink-0 rounded-full px-5 text-[15px] font-semibold outline-none transition-colors duration-[var(--dur-state)] focus-visible:ring-2 focus-visible:ring-ring",
-            reading || saving || text.trim() === "" ? "bg-sunk text-ink-2" : "bg-ink text-paper",
+            reading || saving || tooLong || text.trim() === "" ? "bg-sunk text-ink-2" : "bg-ink text-paper",
           )}
         >
           {reading ? t.add.quickReading : t.add.quickRead}
         </button>
       </div>
-      <div role="status">
-        {(failed || missed > 0) && (
-          <p id="quick_message" className="text-[13px] font-medium text-danger">
-            {missed > 0 ? t.add.quickMissed(missed) : t.add.quickFailed}
+      <div className="flex items-start justify-between gap-3 text-[13px]">
+        <div role="status" id="quick_message" className="font-medium text-danger">
+          {tooLong ? (
+            t.add.quickTooLong
+          ) : reading && isLongText(text) ? (
+            <span className="text-ink-2">{t.add.quickReadingLong}</span>
+          ) : missed > 0 ? (
+            t.add.quickMissed(missed)
+          ) : failed ? (
+            t.add.quickFailed
+          ) : null}
+        </div>
+        {text !== "" && (
+          <p
+            id="quick_count"
+            className={cn("shrink-0 tabular-nums", text.length > WARN_TEXT ? "font-semibold text-danger" : "text-ink-2")}
+          >
+            {text.length}/{MAX_TEXT}
           </p>
         )}
       </div>
 
       {cards.length > 0 && (
         <>
+          <p id="quick_total" className="text-[17px] font-semibold tabular-nums">
+            {t.add.quickTotal(total.count, formatINR(total.paise))}
+          </p>
           <ul className="flex flex-col gap-2" aria-label={t.add.quickCardsAria}>
             {cards.map((card) => (
               <QuickCard

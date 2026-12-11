@@ -13,7 +13,8 @@ import { getSessionUser } from "@/lib/spaces";
 import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
-export const maxDuration = 20;
+// More than the AI's longest time limit (20 s).
+export const maxDuration = 30;
 
 const bodySchema = z.object({ text: z.string().trim().min(1).max(MAX_TEXT) });
 

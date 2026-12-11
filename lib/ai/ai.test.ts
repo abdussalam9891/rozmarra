@@ -4,7 +4,7 @@ import type { AiItems } from "@/lib/parse/types";
 import { getAiConfig } from "./config";
 import { AiError, AiQuotaUsedUp, AiRateLimited, aiErrorCode, retryAfterFromHeaders } from "./errors";
 import { systemPrompt, userPrompt } from "./prompt";
-import { askAi, type ExpenseProvider } from "./provider";
+import { aiTimeoutMs, askAi, type ExpenseProvider } from "./provider";
 import { isDailyQuota, retryDelayFromBody } from "./providers/gemini";
 import { isQuotaUsedUp, markQuotaUsedUp, resetQuota } from "./quota";
 import { checkItems, resolveDate } from "./validate";
@@ -62,7 +62,7 @@ describe("checkItems", () => {
     expect(
       check("gift 300", { ...item, item: "" }, { ...item, item: "x".repeat(61) }, { ...item, amount_paise: "300" }, { ...item, category: "hacked" }),
     ).toMatchObject([{ category: "other" }]);
-    expect(check("gift 300", ...Array(25).fill(item))).toHaveLength(20);
+    expect(check("gift 300", ...Array(45).fill(item))).toHaveLength(40);
   });
 
   it("keeps an item without a price", () => {
@@ -164,6 +164,10 @@ describe("askAi", () => {
     markQuotaUsedUp(at("2026-07-10T21:00"));
     expect(isQuotaUsedUp(at("2026-07-11T12:29"))).toBe(true);
     expect(isQuotaUsedUp(at("2026-07-11T12:30"))).toBe(false);
+  });
+
+  it("gives a text over 500 characters 20 s, and a short one 10 s", async () => {
+    expect([aiTimeoutMs("x".repeat(500)), aiTimeoutMs("x".repeat(501))]).toEqual([10_000, 20_000]);
   });
 
   it("stops at the time limit even if the provider never answers", async () => {

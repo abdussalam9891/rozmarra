@@ -2,8 +2,14 @@ import type { PaymentMode } from "@/lib/bill-draft";
 import type { ISODate } from "@/lib/dates";
 import type { CategoryKey } from "./categories";
 
-export const MAX_TEXT = 500;
-export const MAX_ITEMS = 20;
+/** Enough for a week's catch-up in one go. */
+export const MAX_TEXT = 1000;
+/** From here the counter turns red. */
+export const WARN_TEXT = 900;
+export const MAX_ITEMS = 40;
+
+/** A long text gets more time: the AI has more to read and write. */
+export const isLongText = (text: string) => text.length > 500;
 /** ₹10,00,000 */
 export const MAX_ITEM_PAISE = 100_000_000;
 /** How far back a typed date may go. */

@@ -5,6 +5,7 @@ import { whatsAppInviteUrl } from "@/lib/invite";
 import { DEFAULT_LANG, DEFAULT_THEME, LANGS, THEMES, THEME_HEX, parseLang, parseTheme } from "@/lib/prefs";
 import { hinglish } from "./hinglish";
 import { allNames, displayName, errText, getDict, storedNamesMatching } from "./index";
+import { MAX_TEXT } from "@/lib/parse/types";
 import { namedProvider } from "@/lib/ai/config";
 import { getPrivacyCopy, PRIVACY_COPY } from "./privacy";
 
@@ -87,6 +88,10 @@ describe("dictionaries", () => {
       }
     }
   });
+});
+
+it("the too-long message says the real limit in every language", () => {
+  for (const lang of LANGS) expect(getDict(lang).add.quickTooLong, lang).toContain(String(MAX_TEXT));
 });
 
 describe("prefs", () => {

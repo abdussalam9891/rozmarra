@@ -183,6 +183,10 @@ export const hinglish = {
     quickPlaceholder: "doodh 70, sabzi 120",
     quickRead: "Samjho",
     quickReading: "Padh rahe hain…",
+    quickReadingLong: "Samajh rahe hain… lamba hai, thoda time lagega",
+    /** The number is MAX_TEXT (lib/parse/types.ts). */
+    quickTooLong: "1000 se zyada nahi",
+    quickTotal: (n: number, amount: string) => (n === 1 ? `1 cheez · ${amount}` : `${n} cheezein · ${amount}`),
     quickFailed: "Samajh nahi aaya, neeche khud bhar do",
     quickMissed: (n: number) =>
       n === 1 ? "1 cheez samajh nahi aayi — khud daal do" : `${n} cheezein samajh nahi aayin — khud daal do`,

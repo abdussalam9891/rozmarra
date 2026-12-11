@@ -42,6 +42,11 @@ export function cardAmount(card: Card): AmountResult {
   return amount.paise === null && amount.error === null ? { paise: null, error: "amountMissing" } : amount;
 }
 
+/** For the line above the cards. A card without an amount counts as one, but adds nothing. */
+export function cardsTotal(cards: Card[]): { count: number; paise: number } {
+  return { count: cards.length, paise: cards.reduce((n, c) => n + (cardAmount(c).paise ?? 0), 0) };
+}
+
 /** One bill per card, for the same save path as the form. Null while an amount is wrong. */
 export function cardsToBills(cards: Card[]): SaveBillInput[] | null {
   const bills: SaveBillInput[] = [];

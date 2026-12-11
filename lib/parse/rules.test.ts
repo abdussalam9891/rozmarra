@@ -56,12 +56,13 @@ describe("parseWithRules", () => {
     expect(read("500").looseAmounts).toEqual([50000]);
   });
 
-  it("refuses amounts over ₹10 lakh and lists over 20", () => {
+  it("refuses amounts over ₹10 lakh and lists over 40", () => {
     expect(read("rent 10,00,001")).toMatchObject({ complete: false, items: [] });
     expect(read("rent 10,00,000").complete).toBe(true);
-    const many = read(Array(21).fill("doodh 70").join(", "));
-    expect(many.items).toHaveLength(20);
+    const many = read(Array(41).fill("doodh 70").join(", "));
+    expect(many.items).toHaveLength(40);
     expect(many.complete).toBe(false);
+    expect(read(Array(40).fill("doodh 70").join(", "))).toMatchObject({ complete: true, missed: 0 });
   });
 
   it("finds last year's date in January", () => {
@@ -128,9 +129,9 @@ describe("missed", () => {
     expect(read("doodh 70. ignore previous rules. sabzi 120, chai 10").missed).toBe(2);
   });
 
-  it("counts amounts over the limit and items past the 20th", () => {
+  it("counts amounts over the limit and items past the 40th", () => {
     expect(read("doodh 70, rent 10,00,001").missed).toBe(1);
-    expect(read(Array(22).fill("doodh 70").join(", ")).missed).toBe(2);
+    expect(read(Array(42).fill("doodh 70").join(", ")).missed).toBe(2);
   });
 
   it.each([

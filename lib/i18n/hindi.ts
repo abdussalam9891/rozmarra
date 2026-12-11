@@ -179,6 +179,10 @@ export const hindi: Dict = {
     quickPlaceholder: "दूध 70, सब्ज़ी 120",
     quickRead: "समझो",
     quickReading: "पढ़ रहे हैं…",
+    quickReadingLong: "समझ रहे हैं… लंबा है, थोड़ा समय लगेगा",
+    /** The number is MAX_TEXT (lib/parse/types.ts). */
+    quickTooLong: "1000 से ज़्यादा नहीं",
+    quickTotal: (n: number, amount: string) => (n === 1 ? `1 चीज़ · ${amount}` : `${n} चीज़ें · ${amount}`),
     quickFailed: "समझ नहीं आया, नीचे खुद भर दें",
     quickMissed: (n: number) =>
       n === 1 ? "1 चीज़ समझ नहीं आई — खुद डाल दें" : `${n} चीज़ें समझ नहीं आईं — खुद डाल दें`,

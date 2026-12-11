@@ -102,7 +102,7 @@ Tests: `supabase/tests/database/rls.test.sql` (79 assertions; users A and B are 
 On Add, people can type "doodh 70, sabzi 120, kal petrol 500 UPI" and get cards to check. Nothing is saved until "Save sab", which uses the same save path as the form (`components/add/use-save-bills.ts`).
 
 1. **Rules first** (`lib/parse/rules.ts`), on the phone. They also work offline and in `/demo`. If every number and word is accounted for, that's the answer.
-2. **AI only for the rest** (`POST /api/parse`): login needed, at most 30 a day per user, 10 s limit, one retry after a 429 or when the AI is overloaded (503/529). The answer is checked again in `lib/ai/validate.ts`: an amount that isn't written in the text is dropped, and dates are worked out on the server in IST.
+2. **AI only for the rest** (`POST /api/parse`): login needed, at most 30 a day per user, up to 1,000 characters and 40 items, 10 s limit (20 s above 500 characters), one retry after a 429 or when the AI is overloaded (503/529). The answer is checked again in `lib/ai/validate.ts`: an amount that isn't written in the text is dropped, and dates are worked out on the server in IST.
 3. **If that fails**, the person sees "Samajh nahi aaya, neeche khud bhar do" with whatever was understood.
 
 The typed text is never stored or logged. Error reports hold only a short code.
