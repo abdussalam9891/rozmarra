@@ -81,3 +81,60 @@ test("Save without a category: one message, no outlined tiles", async ({ page })
   await expect(grid).toHaveCount(1);
   await expect(grid.locator('[class*="ring-danger"]')).toHaveCount(0);
 });
+
+test.describe("deleting asks first", () => {
+  const ask = (page: Page) => page.getByRole("alertdialog");
+  const cards = (page: Page) => page.locator("li.rz-card");
+
+  test("× on a card: keep, then delete, then Undo", async ({ page }) => {
+    await understand(page, "doodh 70, sabzi 1200");
+    await page.getByRole("button", { name: "sabzi hatao" }).click();
+    await expect(ask(page)).toContainText("sabzi · ₹1,200");
+    await expect(ask(page).getByRole("button", { name: "Rehne do" })).toBeFocused();
+    await ask(page).getByRole("button", { name: "Rehne do" }).click();
+    await expect(ask(page)).toHaveCount(0);
+    await expect(cards(page)).toHaveCount(2);
+
+    await page.getByRole("button", { name: "sabzi hatao" }).click();
+    await ask(page).getByRole("button", { name: "Haan, delete" }).click();
+    await expect(cards(page)).toHaveCount(1);
+    await expect(ask(page)).toHaveCount(0);
+    await page.getByRole("button", { name: "Undo" }).click();
+    await expect(cards(page)).toHaveCount(2);
+  });
+
+  test("a swipe asks too, and the card slides back", async ({ page }) => {
+    await understand(page, "doodh 70, sabzi 120");
+    await page.waitForTimeout(500); // the cards' own entrance
+    const box = (await cards(page).last().boundingBox())!;
+    const touch = await page.context().newCDPSession(page);
+    const at = (x: number) => [{ x, y: box.y + box.height / 2 }];
+    await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: at(280) });
+    for (let x = 260; x >= 120; x -= 20) await touch.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: at(x) });
+    await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await expect(ask(page)).toContainText("sabzi · ₹120");
+    await ask(page).getByRole("button", { name: "Rehne do" }).click();
+    await expect(cards(page)).toHaveCount(2);
+    await expect(cards(page).last().getByLabel("Kya liya?")).toBeInViewport({ ratio: 1 });
+  });
+
+  test("a saved expense in History", async ({ page }) => {
+    await page.goto("/demo/history");
+    const rows = page.getByRole("button").filter({ hasText: "Bread" });
+    const before = await rows.count();
+    await expect(async () => {
+      await rows.first().click();
+      await expect(page.getByRole("button", { name: "Delete" })).toBeVisible({ timeout: 500 });
+    }).toPass();
+    await page.getByRole("button", { name: "Delete" }).click();
+    await expect(ask(page)).toContainText("Bread · ₹");
+    await ask(page).getByRole("button", { name: "Rehne do" }).click();
+    await expect(ask(page)).toHaveCount(0);
+    await page.getByRole("button", { name: "Delete" }).click();
+    await ask(page).getByRole("button", { name: "Haan, delete" }).click();
+    await expect(ask(page)).toHaveCount(0);
+    await expect(rows).toHaveCount(before - 1);
+    await page.getByRole("button", { name: "Undo" }).click();
+    await expect(rows).toHaveCount(before);
+  });
+});

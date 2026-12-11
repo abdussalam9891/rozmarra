@@ -9,6 +9,7 @@ import { ItemVisual } from "@/components/add/item-visual";
 import { useBackend } from "@/components/backend/backend-provider";
 import { useT } from "@/components/i18n/i18n-provider";
 import { CategoryIcon } from "@/components/category-icon";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import {
   Sheet,
   SheetContent,
@@ -17,7 +18,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { dayLabel, formatTimeIST, type ISODate } from "@/lib/dates";
-import { editBillHref, firstName, type HistoryBill } from "@/lib/history";
+import { billTitle, editBillHref, firstName, type HistoryBill } from "@/lib/history";
 import { formatINR } from "@/lib/money";
 import { PriceMissingTag } from "./price-missing-tag";
 
@@ -30,6 +31,7 @@ type Props = {
 
 export function BillDetailSheet({ bill, today, backHref, onClose }: Props) {
   const [deleting, setDeleting] = useState(false);
+  const [asking, setAsking] = useState(false);
   const t = useT();
   const { paths, deleteBill, restoreBill } = useBackend();
 
@@ -42,7 +44,7 @@ export function BillDetailSheet({ bill, today, backHref, onClose }: Props) {
         return;
       }
       onClose();
-      // No "Are you sure?": the toast's Undo brings it back.
+      // Changed their mind after all: Undo brings it back.
       toast(t.common.deleted, {
         action: { label: t.common.undo, onClick: () => restore(b.id) },
         duration: UNDO_TOAST_MS,
@@ -51,6 +53,7 @@ export function BillDetailSheet({ bill, today, backHref, onClose }: Props) {
       toast.error(t.history.deleteOffline);
     } finally {
       setDeleting(false);
+      setAsking(false);
     }
   }
 
@@ -145,16 +148,25 @@ export function BillDetailSheet({ bill, today, backHref, onClose }: Props) {
                   <Pencil className="size-[18px]" aria-hidden />
                   {bill.total_paise === null ? t.history.addAmount : t.history.edit}
                 </Link>
-                {/* Destructive: danger text on a faint tint. No "Are you sure?": the toast has Undo. */}
+                {/* Destructive: danger text on a faint tint. Asks first. */}
                 <button
                   type="button"
                   disabled={deleting}
-                  onClick={() => remove(bill)}
+                  onClick={() => setAsking(true)}
                   className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[color-mix(in_srgb,var(--danger)_8%,transparent)] text-[15px] font-semibold text-danger outline-none focus-visible:ring-2 focus-visible:ring-danger disabled:text-ink-3"
                 >
                   <Trash2 className="size-[18px]" aria-hidden />
-                  {deleting ? t.history.deleting : t.history.delete}
+                  {t.history.delete}
                 </button>
+                <ConfirmDialog
+                  open={asking}
+                  title={t.common.deleteAsk}
+                  detail={`${billTitle(bill)} · ${bill.total_paise === null ? t.common.priceMissing : formatINR(bill.total_paise)}`}
+                  confirmLabel={deleting ? t.history.deleting : t.common.deleteYes}
+                  pending={deleting}
+                  onConfirm={() => void remove(bill)}
+                  onCancel={() => setAsking(false)}
+                />
               </div>
             ) : (
               <p className="px-5 pt-2 text-[13px] text-ink-2">

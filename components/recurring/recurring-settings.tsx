@@ -5,6 +5,7 @@ import { CalendarClock, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { useT } from "@/components/i18n/i18n-provider";
 import { IconBadge, SectionLabel, SettingsCard, rowClass } from "@/components/settings/settings-ui";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { addRecurringAction, deleteRecurringAction } from "@/lib/actions/recurring";
 import { formatINR } from "@/lib/money";
 import type { RecurringBill, RecurringCategory } from "@/lib/recurring-data";
@@ -28,6 +29,9 @@ export function RecurringSettings({
   const [amount, setAmount] = useState("");
   const [day, setDay] = useState(1);
   const [note, setNote] = useState("");
+  // Kept while the dialog closes, so its text doesn't vanish early.
+  const [stopping, setStopping] = useState<RecurringBill | null>(null);
+  const [asking, setAsking] = useState(false);
 
   function save() {
     start(async () => {
@@ -48,6 +52,7 @@ export function RecurringSettings({
       const res = await deleteRecurringAction(id);
       if (!res.ok) toast.error(res.error);
       else toast(t.recurring.stopped);
+      setAsking(false);
     });
   }
 
@@ -69,7 +74,10 @@ export function RecurringSettings({
               <button
                 type="button"
                 disabled={pending}
-                onClick={() => remove(r.id)}
+                onClick={() => {
+                  setStopping(r);
+                  setAsking(true);
+                }}
                 className="-mr-2 flex min-h-12 shrink-0 items-center rounded-full px-3 text-[13px] font-semibold text-danger outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
               >
                 {t.recurring.stop}
@@ -152,6 +160,17 @@ export function RecurringSettings({
           </button>
         )}
       </SettingsCard>
+      {stopping && (
+        <ConfirmDialog
+          open={asking}
+          title={t.recurring.stopAsk}
+          detail={`${stopping.note || stopping.categoryName} · ${formatINR(stopping.totalPaise)}`}
+          confirmLabel={t.recurring.stopYes}
+          pending={pending}
+          onConfirm={() => remove(stopping.id)}
+          onCancel={() => setAsking(false)}
+        />
+      )}
     </section>
   );
 }

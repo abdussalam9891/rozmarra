@@ -5,12 +5,12 @@ import { Trash2 } from "lucide-react";
 import { useT } from "@/components/i18n/i18n-provider";
 import { cn } from "@/lib/utils";
 
-/** Past this many px the row goes when the finger lifts. */
+/** Past this many px, letting go asks to delete the row. */
 const REMOVE_AT = 96;
-const OUT_MS = 180;
+const BACK_MS = 180;
 
 /**
- * Swipe left to remove. The finger moves the row directly (no re-render), and
+ * Swipe left to remove (it asks first). The finger moves the row directly (no re-render), and
  * an up-down drag still scrolls the page. The × button does the same thing for
  * everyone who doesn't swipe.
  */
@@ -42,11 +42,10 @@ export function SwipeRow({
     drag.current = null;
     if (!d?.on) return;
     if (removed && d.dx <= -REMOVE_AT) {
-      move(-(row.current?.offsetWidth ?? 400) - 20, OUT_MS);
-      setTimeout(onRemove, OUT_MS);
-    } else {
-      move(0, OUT_MS);
+      onRemove();
     }
+    // Back in place either way: onRemove only asks.
+    move(0, BACK_MS);
   }
 
   return (

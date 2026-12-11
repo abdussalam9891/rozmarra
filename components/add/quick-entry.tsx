@@ -6,9 +6,10 @@ import { toast } from "sonner";
 import { useBackend } from "@/components/backend/backend-provider";
 import { CountTo } from "@/components/count-to";
 import { useT } from "@/components/i18n/i18n-provider";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import type { AddCategory } from "@/lib/add-data";
 import { todayIST } from "@/lib/dates";
-import { formatINR } from "@/lib/money";
+import { formatINR, groupAmountInput } from "@/lib/money";
 import { cardAmount, cardsToBills, cardsTotal, categoryFor, toCards, type Card } from "@/lib/parse/cards";
 import { rulesOnly } from "@/lib/parse/pipeline";
 import { parseWithRules } from "@/lib/parse/rules";
@@ -72,6 +73,9 @@ export function QuickEntry({
   const [done, setDone] = useState(false);
   /** "Removed · Undo" toasts still on screen; useless once these cards are gone. */
   const undoToasts = useRef<string[]>([]);
+  // The card × or a swipe wants gone; kept while the dialog closes, so its text doesn't vanish early.
+  const [removing, setRemoving] = useState<Card | null>(null);
+  const [asking, setAsking] = useState(false);
   const result = cards.length > 0 && !editing;
 
   useEffect(() => {
@@ -155,6 +159,7 @@ export function QuickEntry({
     const at = cards.findIndex((c) => c.id === card.id);
     if (at < 0) return;
     const left = cards.filter((c) => c.id !== card.id);
+    setAsking(false);
     setCards(left);
     setStagger(false);
     setAskId(null);
@@ -279,11 +284,26 @@ export function QuickEntry({
             categories={categories}
             askAmount={card.id === askId}
             onChange={(patch) => setCards((all) => all.map((c) => (c.id === card.id ? { ...c, ...patch } : c)))}
-            onRemove={() => remove(card)}
+            onRemove={() => {
+              setRemoving(card);
+              setAsking(true);
+            }}
             onAmountDone={() => goToMissing(card.id)}
           />
         ))}
       </ul>
+      {removing && (
+        <ConfirmDialog
+          open={asking}
+          title={t.common.deleteAsk}
+          detail={[removing.item.trim() || t.add.quickItem, removing.amountText.trim() && `₹${groupAmountInput(removing.amountText)}`]
+            .filter(Boolean)
+            .join(" · ")}
+          confirmLabel={t.common.deleteYes}
+          onConfirm={() => remove(removing)}
+          onCancel={() => setAsking(false)}
+        />
+      )}
 
       <SaveBar reason={reason} onReason={() => goToMissing()}>
         <button
