@@ -1,7 +1,7 @@
 import type { PrivacyCopy } from "./hinglish";
 
 export const english: PrivacyCopy = {
-  updated: "Last updated: 10 December 2026",
+  updated: "Last updated: 11 December 2026",
   intro:
     "Rozmarra is for logging household spending. We only keep the data the app needs to work. There are no ads and no tracking, and we don't sell your data.",
   sections: [
@@ -30,6 +30,7 @@ export const english: PrivacyCopy = {
       points: [
         "The database and login run on Supabase, and the app runs on Vercel. Google login is handled by Google. These companies process data so the app can work.",
         "The database is in Mumbai. These companies may also process some data on servers outside India.",
+        "Text typed into “Type it in”: the app reads it by itself first. If it can't, the text is sent to an AI company (Anthropic) only to read it. Rozmarra doesn't store that text, only a count of how many times a day the AI was used.",
       ],
     },
     {

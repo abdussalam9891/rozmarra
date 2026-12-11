@@ -27,14 +27,11 @@ type Props = {
   noteAbove: boolean;
 };
 
-/** Date (Aaj / Kal / pick), payment mode, and an optional note. */
-export function BillMetaRow(props: Props) {
-  const { date, onDateChange, paymentMode, onPaymentModeChange } = props;
+/** Aaj / Kal / pick a date. */
+export function DateChips({ date, onDateChange }: Pick<Props, "date" | "onDateChange">) {
   const dateInput = useRef<HTMLInputElement>(null);
   const today = todayIST();
   const t = useT();
-  // The note can also be open without a tap (a saved one, in Edit): then it leaves the cursor alone.
-  const [noteTapped, setNoteTapped] = useState(false);
   const dayWords = { today: t.common.today, yesterday: t.common.yesterday };
 
   function openPicker() {
@@ -48,37 +45,51 @@ export function BillMetaRow(props: Props) {
   }
 
   return (
+    <>
+      <Chip selected={date.kind === "today"} onClick={() => onDateChange({ kind: "today" })}>
+        {t.common.today}
+      </Chip>
+      <Chip
+        selected={date.kind === "yesterday"}
+        onClick={() => onDateChange({ kind: "yesterday" })}
+      >
+        {t.common.yesterday}
+      </Chip>
+      <Chip selected={date.kind === "date"} onClick={openPicker} className="relative">
+        <CalendarDays className="size-3.5" aria-hidden />
+        {date.kind === "date" ? dayLabel(date.value, today, dayWords, t.dates) : t.add.pickDate}
+        <input
+          ref={dateInput}
+          type="date"
+          tabIndex={-1}
+          aria-label={t.add.pickDate}
+          max={today}
+          min="2000-01-01"
+          value={date.kind === "date" ? date.value : ""}
+          onChange={(e) => {
+            const v = e.target.value;
+            if (!v) return;
+            if (v === today) onDateChange({ kind: "today" });
+            else onDateChange({ kind: "date", value: v });
+          }}
+          className="pointer-events-none absolute inset-0 opacity-0"
+        />
+      </Chip>
+    </>
+  );
+}
+
+/** Date (Aaj / Kal / pick), payment mode, and an optional note. */
+export function BillMetaRow(props: Props) {
+  const { date, onDateChange, paymentMode, onPaymentModeChange } = props;
+  const t = useT();
+  // The note can also be open without a tap (a saved one, in Edit): then it leaves the cursor alone.
+  const [noteTapped, setNoteTapped] = useState(false);
+
+  return (
     <div className="flex flex-col">
       <div className="flex gap-1.5 overflow-x-auto px-5 [scrollbar-width:none]" aria-label={t.add.whenAria}>
-        <Chip selected={date.kind === "today"} onClick={() => onDateChange({ kind: "today" })}>
-          {t.common.today}
-        </Chip>
-        <Chip
-          selected={date.kind === "yesterday"}
-          onClick={() => onDateChange({ kind: "yesterday" })}
-        >
-          {t.common.yesterday}
-        </Chip>
-        <Chip selected={date.kind === "date"} onClick={openPicker} className="relative">
-          <CalendarDays className="size-3.5" aria-hidden />
-          {date.kind === "date" ? dayLabel(date.value, today, dayWords, t.dates) : t.add.pickDate}
-          <input
-            ref={dateInput}
-            type="date"
-            tabIndex={-1}
-            aria-label={t.add.pickDate}
-            max={today}
-            min="2000-01-01"
-            value={date.kind === "date" ? date.value : ""}
-            onChange={(e) => {
-              const v = e.target.value;
-              if (!v) return;
-              if (v === today) onDateChange({ kind: "today" });
-              else onDateChange({ kind: "date", value: v });
-            }}
-            className="pointer-events-none absolute inset-0 opacity-0"
-          />
-        </Chip>
+        <DateChips date={date} onDateChange={onDateChange} />
       </div>
 
       <div className="flex gap-1.5 overflow-x-auto px-5 [scrollbar-width:none]" aria-label={t.add.howAria}>

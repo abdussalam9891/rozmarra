@@ -175,6 +175,20 @@ export const english: Dict = {
     savedOfflineSplit: (amount, n) =>
       `Saved offline · ${amount} split in ${n} · will sync when you're online`,
     familyCard: "Add your family to see the full picture",
+    quickLabel: "Type it in",
+    quickPlaceholder: "milk 70, vegetables 120",
+    quickRead: "Read it",
+    quickReading: "Reading…",
+    quickFailed: "Couldn't understand that. Please fill it in below",
+    quickCardsAria: "What we understood",
+    quickItem: "What was it?",
+    quickAmount: "Amount",
+    quickRemove: (name: string) => `Remove ${name || "this expense"}`,
+    quickDiscard: "Cancel",
+    quickSaveAll: "Save all",
+    quickAdded: (amount: string, n: number) => (n === 1 ? `Added · ${amount}` : `Added · ${amount} (${n} expenses)`),
+    quickSavedOffline: (amount: string, n: number) =>
+      `Saved offline · ${amount}${n === 1 ? "" : ` (${n} expenses)`} · will sync when you're online`,
     seeHistory: "Go to History",
   },
 

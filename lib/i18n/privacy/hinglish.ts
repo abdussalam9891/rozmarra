@@ -1,6 +1,6 @@
 /** Privacy page text. Keep it true to the code, and change every language together. */
 export const hinglish = {
-  updated: "Aakhri badlav: 10 December 2026",
+  updated: "Aakhri badlav: 11 December 2026",
   intro:
     "Rozmarra ghar ka kharcha likhne ke liye hai. Hum sirf wahi data rakhte hain jo app chalane ke liye chahiye. Na ads hain, na tracking, aur hum aapka data bechte nahi.",
   sections: [
@@ -29,6 +29,7 @@ export const hinglish = {
       points: [
         "Database aur login Supabase pe hai, aur app Vercel pe chalta hai. Google login Google se hota hai. Yeh companies app chalane ke liye data process karti hain.",
         "Database Mumbai mein hai. In companies ka kuch kaam India ke bahar ke servers pe bhi ho sakta hai.",
+        "“Likh ke daalo” mein likha text: pehle app khud padhta hai. Jo samajh na aaye, woh text ek AI company (Anthropic) ko sirf padhne ke liye bheja jata hai. Rozmarra woh text save nahi karta, sirf yeh ginti rakhta hai ki din mein kitni baar AI use hua.",
       ],
     },
     {

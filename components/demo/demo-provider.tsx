@@ -31,6 +31,7 @@ export function DemoProvider({ now, children }: { now: string; children: React.R
       deleteBill: (id) => reply(store.deleteBill(id)),
       restoreBill: (id) => reply(store.restoreBill(id)),
       createItem: (input) => reply(store.createItem(input)),
+      parseExpenses: null,
       offline: null,
       familyCard: null,
       logError: (where, message) => console.error(where, message),

@@ -175,6 +175,20 @@ export const hindi: Dict = {
     savedOfflineSplit: (amount, n) =>
       `फ़ोन में सेव हो गया · ${amount} (${n} श्रेणियाँ) · इंटरनेट आते ही भेज देंगे`,
     familyCard: "घर वालों को जोड़ें — तभी पूरा हिसाब दिखेगा",
+    quickLabel: "लिखकर डालें",
+    quickPlaceholder: "दूध 70, सब्ज़ी 120",
+    quickRead: "समझो",
+    quickReading: "पढ़ रहे हैं…",
+    quickFailed: "समझ नहीं आया, नीचे खुद भर दें",
+    quickCardsAria: "जो समझ आया",
+    quickItem: "क्या लिया?",
+    quickAmount: "रकम",
+    quickRemove: (name: string) => `${name || "यह खर्च"} हटाएँ`,
+    quickDiscard: "रहने दें",
+    quickSaveAll: "सब सेव करें",
+    quickAdded: (amount: string, n: number) => (n === 1 ? `लिख लिया · ${amount}` : `लिख लिया · ${amount} (${n} खर्च)`),
+    quickSavedOffline: (amount: string, n: number) =>
+      `फ़ोन में सेव हो गया · ${amount}${n === 1 ? "" : ` (${n} खर्च)`} · इंटरनेट आते ही भेज देंगे`,
     seeHistory: "हिसाब देखें",
   },
 

@@ -15,10 +15,13 @@
     "db:test": "supabase test db --remote",
     "db:test:remote": "node scripts/db-test-remote.mjs",
     "demo:fixture": "node scripts/demo-sql-fixture.mjs",
+    "eval:parse": "node scripts/eval-parse.mjs",
     "db:types": "supabase gen types --lang typescript --remote --schema public > lib/database.types.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
     "@base-ui/react": "^1.9.0",
+    "@google/genai": "^3.9.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
     "class-variance-authority": "^0.7.1",

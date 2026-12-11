@@ -3,13 +3,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { UNDO_TOAST_MS } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { Check } from "lucide-react";
 import { useBackend } from "@/components/backend/backend-provider";
 import { useT } from "@/components/i18n/i18n-provider";
 import type { AddItem, AddScreenData } from "@/lib/add-data";
 import {
+  dateChoiceFor,
   initialQty,
   lastPriceKey,
   linePrice,
@@ -23,11 +23,10 @@ import {
   type DraftLine,
   type PaymentMode,
 } from "@/lib/bill-draft";
-import { removeBatch, saveBatch } from "@/lib/bill-batch";
 import { todayIST, yesterdayIST } from "@/lib/dates";
 import { shouldShowFamilyCard } from "@/lib/family-card";
 import { formatINR, paiseToInputValue } from "@/lib/money";
-import { isNetworkError, SAVE_TIMEOUT_MS, withTimeout } from "@/lib/offline/queue";
+import type { ParsedItem } from "@/lib/parse/types";
 import { computeSplit, emptySplit, leavePart, splitProblem, togglePick, typePart } from "@/lib/split";
 import type { SaveBillInput } from "@/lib/validation/bills";
 import { AmountField } from "./amount-field";
@@ -36,8 +35,10 @@ import { CategoryChips } from "./category-chips";
 import { FamilyCard } from "./family-card";
 import { ItemsSection } from "./items-section";
 import { OtherCategoryField } from "./other-category-field";
+import { QuickEntry } from "./quick-entry";
 import { SplitAmounts, splitInputId } from "./split-amounts";
 import { SplitAsk } from "./split-ask";
+import { useSaveBills } from "./use-save-bills";
 
 const newId = () => crypto.randomUUID();
 
@@ -104,12 +105,10 @@ export function AddBillForm({
   // Times Save was tapped without a category; every one brings the tiles back into view.
   const [categoryMissing, setCategoryMissing] = useState(0);
   const categoryRef = useRef<HTMLFieldSetElement>(null);
-  const [saving, setSaving] = useState(false);
-  // Save button shows "✓ Added" with a gold coin for a moment after a save.
-  const [justSaved, setJustSaved] = useState(0);
+  const { saveBills, saving, justSaved } = useSaveBills(spaceId, todayPaise);
+  // "Likh ke daalo" cards are on screen: the form steps aside (and keeps its draft).
+  const [cardsOpen, setCardsOpen] = useState(false);
   const amountRef = useRef<HTMLInputElement>(null);
-  // Running total for today: starts from the server's figure, moves with saves and undos.
-  const [todayTotal, setTodayTotal] = useState(todayPaise);
   const [showHint, setShowHint] = useState(firstRun && !isEdit);
   // Kept in state: after the first save the server stops sending `family`.
   const [familyCard, setFamilyCard] = useState<Props["family"] | null>(null);
@@ -123,12 +122,6 @@ export function AddBillForm({
     tiles.scrollIntoView({ block: "nearest", behavior: still ? "auto" : "smooth" });
     tiles.focus({ preventScroll: true });
   }, [categoryMissing]);
-
-  useEffect(() => {
-    if (!justSaved) return;
-    const id = setTimeout(() => setJustSaved(0), 1400);
-    return () => clearTimeout(id);
-  }, [justSaved]);
 
   function tapCategory(id: string) {
     setSplitAsk(null);
@@ -156,15 +149,6 @@ export function AddBillForm({
       setAskOther("no");
       // What was typed isn't lost: it stays as an ordinary note.
       setNoteOpen(note.trim() !== "");
-    }
-  }
-
-  function celebrate() {
-    setJustSaved(Date.now());
-    try {
-      navigator.vibrate?.(8);
-    } catch {
-      // not supported: fine
     }
   }
 
@@ -259,30 +243,20 @@ export function AddBillForm({
     amountRef.current?.focus();
   }
 
-  // Undo takes back every bill of that save, not just one of a split.
-  async function undoOffline(ids: string[], offline: NonNullable<typeof backend.offline>) {
-    const { failed } = await removeBatch(ids, async (id) =>
-      (await offline.undo(id)) ? { ok: true } : { ok: false, error: t.add.undoFailed },
-    );
-    if (failed) toast.error(failed.error ?? t.add.undoFailedOffline);
-    else toast(t.common.deleted);
-  }
-
-  async function undo(ids: string[]) {
-    const { failed } = await removeBatch(ids, backend.deleteBill);
-    if (failed) toast.error(failed.error ?? t.add.undoFailedNet);
-    else toast(t.common.deleted);
-  }
-
-  /**
-   * A split that stopped halfway: take back what was saved, so it's all or nothing.
-   * Removed bills stay deleted, so the next try needs new ids for them.
-   */
-  async function rollBack(savedIds: string[]) {
-    const { removedIds } = await removeBatch(savedIds, (id) =>
-      withTimeout(backend.deleteBill(id), SAVE_TIMEOUT_MS),
-    );
-    setBillIds((ids) => ids.map((id) => (removedIds.includes(id) ? newId() : id)));
+  /** A first save just reached the server: the family card may be due. */
+  function afterSync() {
+    setShowHint(false);
+    if (
+      family &&
+      backend.familyCard &&
+      shouldShowFamilyCard({
+        ...family,
+        firstSave: showHint,
+        alreadyShown: backend.familyCard.shown(spaceId),
+      })
+    ) {
+      familyDue.current = family;
+    }
   }
 
   /**
@@ -351,113 +325,69 @@ export function AddBillForm({
           })),
     }));
 
-    // New bills survive a dead network: they go to the offline queue and sync later.
-    // Edits need the network (the screen came from the server anyway).
-    const { offline } = backend;
-    // `unsaved`: without the part of a split that did reach the server.
-    async function saveOffline(store: NonNullable<typeof offline>, unsaved: SaveBillInput[]) {
-      await store.queue(unsaved, spaceId);
-      toast.success(
-        totalPaise === null
-          ? t.add.savedOfflineNoPrice
-          : isSplit
-            ? t.add.savedOfflineSplit(formatINR(totalPaise), ids.length)
-            : t.add.savedOffline(formatINR(totalPaise)),
-        {
-          action: { label: t.common.undo, onClick: () => void undoOffline(ids, store) },
-          duration: UNDO_TOAST_MS,
-          ...familyCardAfterToast(ids[0]),
-        },
-      );
-      celebrate();
-      reset();
-    }
-
-    setSaving(true);
-    void (async () => {
-      try {
-        if (offline && !isEdit && !navigator.onLine) {
-          await saveOffline(offline, inputs);
-          return;
-        }
-        const res = await saveBatch(inputs, (bill) =>
-          withTimeout(backend.saveBill(bill, spaceId), SAVE_TIMEOUT_MS),
-        );
-        if (res.status === "refused") {
-          toast.error(res.error);
-          await rollBack(res.savedIds);
-          return;
-        }
-        if (res.status === "failed") {
-          if (offline && !isEdit && isNetworkError(res.cause, navigator.onLine)) {
-            try {
-              await saveOffline(offline, res.rest);
-              return;
-            } catch {
-              // Couldn't even store it on the phone: fall through, the draft stays on screen.
-            }
-          }
-          await rollBack(res.savedIds);
-          throw res.cause;
-        }
-        if (isEdit) {
-          toast.success(t.add.updated);
-          router.push(doneHref);
-          return;
-        }
-        const countsToday = date.kind === "today" && totalPaise !== null;
-        const newToday = countsToday ? todayTotal + totalPaise : todayTotal;
-        if (countsToday) setTodayTotal(newToday);
-        setShowHint(false);
-        if (
-          family &&
-          backend.familyCard &&
-          shouldShowFamilyCard({
-            ...family,
-            firstSave: showHint,
-            alreadyShown: backend.familyCard.shown(spaceId),
-          })
-        ) {
-          familyDue.current = family;
-        }
-        toast.success(
-          totalPaise === null
+    const sum = totalPaise === null ? null : formatINR(totalPaise);
+    const n = ids.length;
+    void saveBills(inputs, {
+      isEdit,
+      text: {
+        saved: isEdit
+          ? t.add.updated
+          : sum === null
             ? t.add.addedNoPrice
             : isSplit
-              ? t.add.addedSplit(formatINR(totalPaise), ids.length)
-              : t.add.added(formatINR(totalPaise)),
-          {
-            description: newToday > 0 ? t.add.todayTotal(formatINR(newToday)) : undefined,
-            action: {
-              label: t.common.undo,
-              onClick: () => {
-                if (countsToday) setTodayTotal((v) => v - totalPaise);
-                void undo(ids);
-              },
-            },
-            duration: UNDO_TOAST_MS,
-            ...familyCardAfterToast(ids[0]),
-          },
-        );
-        celebrate();
-        reset();
-      } catch (err) {
-        // The draft (and its ids) is kept, so tapping Save again is safe.
-        backend.logError("add.save", err instanceof Error ? err.message : String(err));
-        toast.error(
-          isEdit
-            ? t.add.editNeedsNet
-            : t.add.saveFailed,
-        );
-      } finally {
-        setSaving(false);
-      }
-    })();
+              ? t.add.addedSplit(sum, n)
+              : t.add.added(sum),
+        savedOffline:
+          sum === null
+            ? t.add.savedOfflineNoPrice
+            : isSplit
+              ? t.add.savedOfflineSplit(sum, n)
+              : t.add.savedOffline(sum),
+        failed: isEdit ? t.add.editNeedsNet : t.add.saveFailed,
+      },
+      onSynced: afterSync,
+      toastOptions: () => familyCardAfterToast(ids[0]),
+    }).then((res) => {
+      if (!res.ok) setBillIds((all) => all.map((id) => (res.removedIds.includes(id) ? newId() : id)));
+      else if (isEdit) router.push(doneHref);
+      else reset();
+    });
+  }
+
+  /** "Likh ke daalo" understood only part of it: put that part in the form, unless it's in use. */
+  function prefill(item: ParsedItem, itemCategoryId: string | null): boolean {
+    if (amountText.trim() !== "" || lines.length > 0 || picked.ids.length > 0) return false;
+    setAmountText(paiseToInputValue(item.amount_paise));
+    setDate(dateChoiceFor(item.date, todayIST(), yesterdayIST()));
+    if (item.payment) setPaymentMode(item.payment);
+    if (item.item) {
+      const other = data.categories.some((c) => c.isOther && c.id === itemCategoryId);
+      setNote(item.item);
+      setNoteOpen(!other);
+      if (itemCategoryId) setPicked({ ...emptySplit, ids: [itemCategoryId] });
+      if (other) setAskOther("saved");
+    }
+    return true;
   }
 
   return (
     <>
-      <form onSubmit={save} className="flex flex-1 flex-col gap-7 pt-2" noValidate>
+      {!isEdit && (
+        <QuickEntry
+          categories={categories}
+          saveBills={saveBills}
+          saving={saving}
+          onCardsOpen={setCardsOpen}
+          onPrefill={prefill}
+          onSynced={afterSync}
+          toastOptions={familyCardAfterToast}
+        />
+      )}
+      <form
+        onSubmit={save}
+        className={cn("flex flex-1 flex-col gap-7 pt-2", cardsOpen && "hidden")}
+        noValidate
+      >
         <div className="rz-enter flex flex-col gap-1.5 px-5">
           <label htmlFor="amount" className="text-[15px] text-ink-2">
             {t.add.amountLabel}

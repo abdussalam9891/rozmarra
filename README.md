@@ -28,6 +28,7 @@ The app starts without Supabase env vars set; the session refresh in `proxy.ts` 
 | `npm test` | Vitest unit tests |
 | `npm run typecheck` | Generate Next route types, then run `tsc` |
 | `npm run lint` | ESLint |
+| `npm run eval:parse -- --provider gemini\|anthropic` | Check how well typed expenses are read (calls the real AI, see below) |
 
 ## Layout
 
@@ -46,6 +47,10 @@ lib/env.ts              Zod-validated public env
 lib/supabase/           browser, server and proxy (session refresh) clients
 lib/offline/            offline queue (IndexedDB) and sync
 lib/csv.ts              month export
+lib/parse/              "Likh ke daalo": rule parser, pipeline, preview cards
+lib/ai/                 the AI step: providers, prompt, checks (server only)
+app/api/parse/          POST route the AI step runs in
+evals/                  80 test sentences and their scoring
 proxy.ts                Next 16 proxy (formerly middleware) — refreshes the auth session
 supabase/migrations/    SQL migrations
 ```
@@ -88,8 +93,29 @@ npm run db:new -- <name>   # new migration; never edit one that's already applie
 | `…_seed_globals` | 11 global categories, 40 starter items (read-only) |
 | `…_read_functions` | `item_last_price` view, `space_categories`, `space_items`, `get_month_insights` |
 | `…_history_feed` | `space_history` (History feed, also used by the CSV export) |
+| `…_ai_parse_usage` | `private.ai_parse_usage` and `consume_ai_parse` (30 AI readings per user per IST day) |
 
-Tests: `supabase/tests/database/rls.test.sql` (79 assertions; users A and B are in separate spaces, and C joins A's space as a member), `history.test.sql` (16 assertions) and `delete_account.test.sql` (21 assertions).
+Tests: `supabase/tests/database/rls.test.sql` (79 assertions; users A and B are in separate spaces, and C joins A's space as a member), `history.test.sql` (16 assertions), `delete_account.test.sql` (21 assertions) and `ai_parse.test.sql` (15 assertions).
+
+## "Likh ke daalo" (typed expenses)
+
+On Add, people can type "doodh 70, sabzi 120, kal petrol 500 UPI" and get cards to check. Nothing is saved until "Save sab", which uses the same save path as the form (`components/add/use-save-bills.ts`).
+
+1. **Rules first** (`lib/parse/rules.ts`), on the phone. They also work offline and in `/demo`. If every number and word is accounted for, that's the answer.
+2. **AI only for the rest** (`POST /api/parse`): login needed, at most 30 a day per user, 10 s limit, one retry after a 429. The answer is checked again in `lib/ai/validate.ts`: an amount that isn't written in the text is dropped, and dates are worked out on the server in IST.
+3. **If that fails**, the person sees "Samajh nahi aaya, neeche khud bhar do" with whatever was understood.
+
+The typed text is never stored or logged. Error reports hold only a short code.
+
+| Env var | |
+|---|---|
+| `LLM_PROVIDER` | `gemini` or `anthropic` |
+| `GEMINI_API_KEY`, `GEMINI_MODEL` | for `gemini` |
+| `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` | for `anthropic`; the model must support structured outputs and the `effort` setting |
+
+**Gemini is dev-only** (the free tier may use prompts for training); **production uses Anthropic**. With `LLM_PROVIDER=gemini` in production the route answers 503, logs it, and the app carries on with the rules alone.
+
+**Evals:** `npm run eval:parse -- --provider gemini` (or `anthropic`) runs `evals/parse-cases.json` with the keys in `.env.local`. It skips the AI where the rules are enough and waits 5 s between AI calls, so it takes a few minutes. It prints accuracy (overall, rules, AI), the share handled by rules, latency, injections blocked, and every failure. It doesn't use up anyone's daily limit. Dates in the cases are relative to the file's own `today`.
 
 ## Auth setup (dashboards)
 
@@ -140,6 +166,7 @@ Settings → **Export CSV** downloads the month that's open on History or Insigh
    | `NEXT_PUBLIC_SUPABASE_URL` | `https://<project-ref>.supabase.co` |
    | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | the `sb_publishable_…` key |
    | `NEXT_PUBLIC_SITE_URL` | `https://<your-app>.vercel.app` (optional) |
+   | `LLM_PROVIDER`, `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` | `anthropic`, the key and the model, for "Likh ke daalo" (never Gemini in Production) |
    | `CONTACT_EMAIL` | email shown publicly on `/privacy` (set before sharing outside the family) |
 
    `NEXT_PUBLIC_*` values are baked in at build time, so redeploy after changing them.
