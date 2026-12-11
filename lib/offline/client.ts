@@ -6,10 +6,11 @@
 import { deleteBillAction, saveBillAction } from "@/lib/actions/bills";
 import type { SaveBillInput } from "@/lib/validation/bills";
 import { getQueueStore } from "./idb-store";
-import { SAVE_TIMEOUT_MS, syncQueue, withTimeout, type SyncResult } from "./queue";
+import { SAVE_TIMEOUT_MS, syncQueue, toQueued, withTimeout, type SyncResult } from "./queue";
 
-export async function queueBill(input: SaveBillInput, spaceId: string): Promise<void> {
-  await getQueueStore().put({ id: input.id, spaceId, input, queuedAt: Date.now(), attempts: 0 });
+/** One save: usually one bill, several for a split. */
+export async function queueBills(inputs: SaveBillInput[], spaceId: string): Promise<void> {
+  await getQueueStore().putAll(toQueued(inputs, spaceId, Date.now()));
 }
 
 export async function pendingCount(): Promise<number> {

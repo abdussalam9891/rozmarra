@@ -9,7 +9,10 @@ import { cn } from "@/lib/utils";
 
 type Props = {
   categories: AddCategory[];
-  value: string | null;
+  /** Picked category ids. */
+  value: string[];
+  /** Several can be picked, and a tap on a picked one unpicks it. */
+  multiple: boolean;
   onChange: (id: string) => void;
   /** Save was tapped without a category: say so right above the tiles and outline them. */
   invalid?: boolean;
@@ -23,12 +26,12 @@ const TOP = 6;
  * Three-column grid of icon tiles, most-used six on top, the rest behind
  * "More". A selected category below the fold keeps the grid open.
  */
-export function CategoryChips({ categories, value, onChange, invalid, ref }: Props) {
+export function CategoryChips({ categories, value, multiple, onChange, invalid, ref }: Props) {
   const t = useT();
-  const missing = invalid && !value;
+  const missing = invalid && value.length === 0;
   const [moreOpen, setMoreOpen] = useState(false);
-  const selectedIndex = categories.findIndex((c) => c.id === value);
-  const showAll = moreOpen || selectedIndex >= TOP;
+  const pickedBelow = categories.slice(TOP).some((c) => value.includes(c.id));
+  const showAll = moreOpen || pickedBelow;
   const shown = showAll ? categories : categories.slice(0, TOP);
   const hasMore = categories.length > TOP;
 
@@ -45,14 +48,18 @@ export function CategoryChips({ categories, value, onChange, invalid, ref }: Pro
       >
         {missing ? t.err.categoryRequired : t.add.categoryLegend}
       </legend>
-      <div role="radiogroup" aria-invalid={missing || undefined} className="grid grid-cols-3 gap-2">
+      <div
+        role={multiple ? "group" : "radiogroup"}
+        aria-invalid={missing || undefined}
+        className="grid grid-cols-3 gap-2"
+      >
         {shown.map((c) => {
-          const selected = c.id === value;
+          const selected = value.includes(c.id);
           return (
             <button
               key={c.id}
               type="button"
-              role="radio"
+              role={multiple ? "checkbox" : "radio"}
               aria-checked={selected}
               onClick={() => onChange(c.id)}
               className={cn(
@@ -68,7 +75,7 @@ export function CategoryChips({ categories, value, onChange, invalid, ref }: Pro
           );
         })}
       </div>
-      {hasMore && selectedIndex < TOP && (
+      {hasMore && !pickedBelow && (
         <button
           type="button"
           onClick={() => setMoreOpen((o) => !o)}

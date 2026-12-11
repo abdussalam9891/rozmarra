@@ -23,7 +23,8 @@ export type Backend = {
   createItem(input: { name: string; categoryId: string | null }): Promise<Result<AddItem>>;
   /** Where a new bill goes when there is no network. Null: saving needs no network. */
   offline: {
-    queue(input: SaveBillInput, spaceId: string): Promise<void>;
+    /** All bills of one save (several for a split). */
+    queue(inputs: SaveBillInput[], spaceId: string): Promise<void>;
     undo(id: string): Promise<boolean>;
   } | null;
   /** Remembers on this phone that the one-time family card was shown. Null: never show it. */

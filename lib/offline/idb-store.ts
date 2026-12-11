@@ -53,6 +53,18 @@ const idbStore: QueueStore = {
     await run("readwrite", (s) => s.put(bill));
     notify();
   },
+  putAll: async (bills) => {
+    // One transaction, so a split is never half stored.
+    const db = await openDb();
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(STORE, "readwrite");
+      for (const bill of bills) tx.objectStore(STORE).put(bill);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error);
+    });
+    notify();
+  },
   remove: async (id) => {
     await run("readwrite", (s) => s.delete(id));
     notify();

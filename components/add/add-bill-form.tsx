@@ -23,10 +23,12 @@ import {
   type DraftLine,
   type PaymentMode,
 } from "@/lib/bill-draft";
+import { removeBatch, saveBatch } from "@/lib/bill-batch";
 import { todayIST, yesterdayIST } from "@/lib/dates";
 import { shouldShowFamilyCard } from "@/lib/family-card";
 import { formatINR, paiseToInputValue } from "@/lib/money";
 import { isNetworkError, SAVE_TIMEOUT_MS, withTimeout } from "@/lib/offline/queue";
+import { computeSplit, emptySplit, leavePart, splitProblem, togglePick, typePart } from "@/lib/split";
 import type { SaveBillInput } from "@/lib/validation/bills";
 import { AmountField } from "./amount-field";
 import { BillMetaRow } from "./bill-meta-row";
@@ -34,6 +36,8 @@ import { CategoryChips } from "./category-chips";
 import { FamilyCard } from "./family-card";
 import { ItemsSection } from "./items-section";
 import { OtherCategoryField } from "./other-category-field";
+import { SplitAmounts, splitInputId } from "./split-amounts";
+import { SplitAsk } from "./split-ask";
 
 const newId = () => crypto.randomUUID();
 
@@ -69,11 +73,18 @@ export function AddBillForm({
   const router = useRouter();
   const t = useT();
   const backend = useBackend();
-  // Draft id: generated up front and kept until a save succeeds, so a retry
-  // after a failed request updates the same bill instead of duplicating it.
-  const [billId, setBillId] = useState(() => initial?.id ?? newId());
+  // Draft ids, one per bill this save will make (one, unless it's split). Kept until
+  // a save succeeds, so a retry updates the same bills instead of duplicating them.
+  const [billIds, setBillIds] = useState(() => [initial?.id ?? newId()]);
   const [amountText, setAmountText] = useState(initial?.amountText ?? "");
-  const [categoryId, setCategoryId] = useState<string | null>(initial?.categoryId ?? null);
+  // Picked categories. Two or more = split mode: one bill each, with its own amount.
+  const [picked, setPicked] = useState(() =>
+    initial?.categoryId ? { ...emptySplit, ids: [initial.categoryId] } : emptySplit,
+  );
+  const categoryId = picked.ids[0] ?? null;
+  const isSplit = picked.ids.length > 1;
+  // A 2nd category tapped while the bill has items: waiting for "remove items to split?".
+  const [splitAsk, setSplitAsk] = useState<string | null>(null);
   const [date, setDate] = useState<DateChoice>(initial?.date ?? { kind: "today" });
   const [paymentMode, setPaymentMode] = useState<PaymentMode>(initial?.paymentMode ?? "upi");
   const [note, setNote] = useState(initial?.note ?? "");
@@ -119,10 +130,28 @@ export function AddBillForm({
     return () => clearTimeout(id);
   }, [justSaved]);
 
-  function pickCategory(id: string) {
-    setCategoryId(id);
-    if (data.categories.some((c) => c.isOther && c.id === id)) {
-      setAskOther("tapped");
+  function tapCategory(id: string) {
+    setSplitAsk(null);
+    // An existing bill keeps exactly one category.
+    if (isEdit) return setCategories({ ...emptySplit, ids: [id] });
+    const adding = !picked.ids.includes(id);
+    if (adding && picked.ids.length > 0 && lines.length > 0) return setSplitAsk(id);
+    setCategories(togglePick(picked, id));
+  }
+
+  function removeItemsAndSplit(id: string) {
+    setLines([]);
+    setItemsOpen(false);
+    setSplitAsk(null);
+    setCategories(togglePick(picked, id));
+  }
+
+  function setCategories(next: typeof picked) {
+    setPicked(next);
+    // A fresh split isn't wrong yet.
+    if (next.ids.length > 1) setShowErrors(false);
+    if (data.categories.some((c) => c.isOther && next.ids.includes(c.id))) {
+      if (askOther === "no") setAskOther("tapped");
     } else if (askOther !== "no") {
       setAskOther("no");
       // What was typed isn't lost: it stays as an ordinary note.
@@ -157,6 +186,8 @@ export function AddBillForm({
   const itemById = useMemo(() => new Map(items.map((i) => [i.id, i])), [items]);
 
   const amount = parseAmount(amountText);
+  const split = computeSplit(amount.paise, picked);
+  const splitBlocked = isSplit && splitProblem(split) !== null;
   const reconciliation = reconcile(
     amount.paise,
     lines.map((l) => linePrice(l).paise),
@@ -168,6 +199,7 @@ export function AddBillForm({
   }
 
   function tapItem(item: AddItem) {
+    setSplitAsk(null);
     const existing = lines.find((l) => l.itemId === item.id);
     if (existing) {
       stepLine(item.id, 1);
@@ -186,7 +218,9 @@ export function AddBillForm({
     ]);
     // First item picks the category if none is chosen yet.
     if (!categoryId && item.categoryId && categories.some((c) => c.id === item.categoryId)) {
-      setCategoryId(item.categoryId);
+      const ids = [item.categoryId];
+      // Re-checked: a just-created item can arrive after a category was tapped.
+      setPicked((p) => (p.ids.length > 0 ? p : { ...emptySplit, ids }));
     }
   }
 
@@ -209,9 +243,10 @@ export function AddBillForm({
   }
 
   function reset() {
-    setBillId(newId());
+    setBillIds([newId()]);
     setAmountText("");
-    setCategoryId(null);
+    setPicked(emptySplit);
+    setSplitAsk(null);
     setDate({ kind: "today" });
     setPaymentMode("upi");
     setNote("");
@@ -224,21 +259,30 @@ export function AddBillForm({
     amountRef.current?.focus();
   }
 
-  function undoOffline(id: string) {
-    void backend.offline
-      ?.undo(id)
-      .then((ok) => (ok ? toast(t.common.deleted) : toast.error(t.add.undoFailed)))
-      .catch(() => toast.error(t.add.undoFailedOffline));
+  // Undo takes back every bill of that save, not just one of a split.
+  async function undoOffline(ids: string[], offline: NonNullable<typeof backend.offline>) {
+    const { failed } = await removeBatch(ids, async (id) =>
+      (await offline.undo(id)) ? { ok: true } : { ok: false, error: t.add.undoFailed },
+    );
+    if (failed) toast.error(failed.error ?? t.add.undoFailedOffline);
+    else toast(t.common.deleted);
   }
 
-  function undo(id: string) {
-    void backend
-      .deleteBill(id)
-      .then((res) => {
-        if (res.ok) toast(t.common.deleted);
-        else toast.error(res.error);
-      })
-      .catch(() => toast.error(t.add.undoFailedNet));
+  async function undo(ids: string[]) {
+    const { failed } = await removeBatch(ids, backend.deleteBill);
+    if (failed) toast.error(failed.error ?? t.add.undoFailedNet);
+    else toast(t.common.deleted);
+  }
+
+  /**
+   * A split that stopped halfway: take back what was saved, so it's all or nothing.
+   * Removed bills stay deleted, so the next try needs new ids for them.
+   */
+  async function rollBack(savedIds: string[]) {
+    const { removedIds } = await removeBatch(savedIds, (id) =>
+      withTimeout(backend.deleteBill(id), SAVE_TIMEOUT_MS),
+    );
+    setBillIds((ids) => ids.map((id) => (removedIds.includes(id) ? newId() : id)));
   }
 
   /**
@@ -275,41 +319,54 @@ export function AddBillForm({
       return;
     }
 
+    const wrong = isSplit ? splitProblem(split) : null;
+    if (wrong) {
+      setShowErrors(true);
+      document.getElementById(splitInputId(wrong.id))?.focus();
+      return;
+    }
+
     const spentOn =
       date.kind === "today" ? todayIST() : date.kind === "yesterday" ? yesterdayIST() : date.value;
     const totalPaise = amount.paise;
-    const id = billId;
+    const ids = picked.ids.map((_, i) => billIds[i] ?? newId());
+    setBillIds(ids);
 
     // Not a transition: a transition would keep "saving" on until the post-save
     // data refresh finishes, blocking a quick second entry.
-    const input: SaveBillInput = {
-      id,
+    const inputs: SaveBillInput[] = split.parts.map((part, i) => ({
+      id: ids[i],
       spentOn,
-      totalPaise,
-      categoryId: categoryId!,
+      totalPaise: isSplit ? part.paise : totalPaise,
+      categoryId: part.id,
       paymentMode,
       note: noteOpen || askOther !== "no" ? note : null,
-      items: lines.map((l) => ({
-        itemId: l.itemId,
-        qty: l.qty,
-        unit: l.unit,
-        pricePaise: linePrice(l).paise,
-      })),
-    };
+      items: isSplit
+        ? []
+        : lines.map((l) => ({
+            itemId: l.itemId,
+            qty: l.qty,
+            unit: l.unit,
+            pricePaise: linePrice(l).paise,
+          })),
+    }));
 
     // New bills survive a dead network: they go to the offline queue and sync later.
     // Edits need the network (the screen came from the server anyway).
     const { offline } = backend;
-    async function saveOffline(queue: NonNullable<typeof offline>["queue"]) {
-      await queue(input, spaceId);
+    // `unsaved`: without the part of a split that did reach the server.
+    async function saveOffline(store: NonNullable<typeof offline>, unsaved: SaveBillInput[]) {
+      await store.queue(unsaved, spaceId);
       toast.success(
         totalPaise === null
           ? t.add.savedOfflineNoPrice
-          : t.add.savedOffline(formatINR(totalPaise)),
+          : isSplit
+            ? t.add.savedOfflineSplit(formatINR(totalPaise), ids.length)
+            : t.add.savedOffline(formatINR(totalPaise)),
         {
-          action: { label: t.common.undo, onClick: () => undoOffline(id) },
+          action: { label: t.common.undo, onClick: () => void undoOffline(ids, store) },
           duration: UNDO_TOAST_MS,
-          ...familyCardAfterToast(id),
+          ...familyCardAfterToast(ids[0]),
         },
       );
       celebrate();
@@ -320,13 +377,28 @@ export function AddBillForm({
     void (async () => {
       try {
         if (offline && !isEdit && !navigator.onLine) {
-          await saveOffline(offline.queue);
+          await saveOffline(offline, inputs);
           return;
         }
-        const res = await withTimeout(backend.saveBill(input, spaceId), SAVE_TIMEOUT_MS);
-        if (!res.ok) {
+        const res = await saveBatch(inputs, (bill) =>
+          withTimeout(backend.saveBill(bill, spaceId), SAVE_TIMEOUT_MS),
+        );
+        if (res.status === "refused") {
           toast.error(res.error);
+          await rollBack(res.savedIds);
           return;
+        }
+        if (res.status === "failed") {
+          if (offline && !isEdit && isNetworkError(res.cause, navigator.onLine)) {
+            try {
+              await saveOffline(offline, res.rest);
+              return;
+            } catch {
+              // Couldn't even store it on the phone: fall through, the draft stays on screen.
+            }
+          }
+          await rollBack(res.savedIds);
+          throw res.cause;
         }
         if (isEdit) {
           toast.success(t.add.updated);
@@ -349,32 +421,28 @@ export function AddBillForm({
           familyDue.current = family;
         }
         toast.success(
-          totalPaise === null ? t.add.addedNoPrice : t.add.added(formatINR(totalPaise)),
+          totalPaise === null
+            ? t.add.addedNoPrice
+            : isSplit
+              ? t.add.addedSplit(formatINR(totalPaise), ids.length)
+              : t.add.added(formatINR(totalPaise)),
           {
             description: newToday > 0 ? t.add.todayTotal(formatINR(newToday)) : undefined,
             action: {
               label: t.common.undo,
               onClick: () => {
                 if (countsToday) setTodayTotal((v) => v - totalPaise);
-                undo(res.data.id);
+                void undo(ids);
               },
             },
             duration: UNDO_TOAST_MS,
-            ...familyCardAfterToast(id),
+            ...familyCardAfterToast(ids[0]),
           },
         );
         celebrate();
         reset();
       } catch (err) {
-        if (offline && !isEdit && isNetworkError(err, navigator.onLine)) {
-          try {
-            await saveOffline(offline.queue);
-            return;
-          } catch {
-            // Couldn't even store it on the phone: fall through, the draft stays on screen.
-          }
-        }
-        // The draft (and its id) is kept, so tapping Save again is safe.
+        // The draft (and its ids) is kept, so tapping Save again is safe.
         backend.logError("add.save", err instanceof Error ? err.message : String(err));
         toast.error(
           isEdit
@@ -421,10 +489,27 @@ export function AddBillForm({
           <CategoryChips
             ref={categoryRef}
             categories={categories}
-            value={categoryId}
-            onChange={pickCategory}
+            value={picked.ids}
+            multiple={!isEdit}
+            onChange={tapCategory}
             invalid={categoryMissing > 0}
           />
+          {splitAsk && lines.length > 0 && (
+            <SplitAsk
+              onRemove={() => removeItemsAndSplit(splitAsk)}
+              onKeep={() => setSplitAsk(null)}
+            />
+          )}
+          {isSplit && (
+            <SplitAmounts
+              categories={categories}
+              split={split}
+              texts={picked.texts}
+              onType={(id, text) => setPicked((p) => typePart(p, id, text))}
+              onLeave={(id) => setPicked((p) => leavePart(p, id))}
+              tried={showErrors}
+            />
+          )}
           {askOther !== "no" && (
             <OtherCategoryField value={note} onChange={setNote} autoFocus={askOther === "tapped"} />
           )}
@@ -444,39 +529,44 @@ export function AddBillForm({
           />
         </div>
 
-        <div className="rz-enter rz-enter-3">
-          <ItemsSection
-            open={itemsOpen}
-            onToggle={() => setItemsOpen((o) => !o)}
-            items={items}
-            lines={lines}
-            categoryId={categoryId}
-            reconciliation={reconciliation}
-            onTapItem={tapItem}
-            onStep={stepLine}
-            onPriceChange={setLinePrice}
-            onItemCreated={(item) => {
-              setNewItems((xs) => [item, ...xs]);
-              // Could be an existing item (a family member added the same name just now).
-              tapItem(itemById.get(item.id) ?? item);
-            }}
-            onUseItemsTotal={() => {
-              if (reconciliation.kind === "use_items_total") {
-                setAmountText(paiseToInputValue(reconciliation.itemsTotal));
-              }
-            }}
-          />
-        </div>
+        {/* Items belong to one bill, so a split has none. */}
+        {!isSplit && (
+          <div className="rz-enter rz-enter-3">
+            <ItemsSection
+              open={itemsOpen}
+              onToggle={() => setItemsOpen((o) => !o)}
+              items={items}
+              lines={lines}
+              categoryId={categoryId}
+              reconciliation={reconciliation}
+              onTapItem={tapItem}
+              onStep={stepLine}
+              onPriceChange={setLinePrice}
+              onItemCreated={(item) => {
+                setNewItems((xs) => [item, ...xs]);
+                // Could be an existing item (a family member added the same name just now).
+                tapItem(itemById.get(item.id) ?? item);
+              }}
+              onUseItemsTotal={() => {
+                if (reconciliation.kind === "use_items_total") {
+                  setAmountText(paiseToInputValue(reconciliation.itemsTotal));
+                }
+              }}
+            />
+          </div>
+        )}
 
         {/* Stays above the floating tab bar so Save is always one tap away. */}
         <div className="rz-save-bar sticky bottom-[var(--tabbar-clear)] mt-auto bg-gradient-to-t from-background from-70% to-transparent px-5 pt-4 pb-3">
           <button
             type="submit"
             disabled={saving}
+            // Still tappable: the tap says which box to fix.
+            aria-disabled={splitBlocked || undefined}
             className={cn(
               "flex h-14 w-full items-center justify-center gap-2 rounded-full text-[17px] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
               "transition-[scale,background-color,color] duration-[var(--dur-state)]",
-              saving ? "bg-sunk text-ink-3" : "bg-ink text-paper",
+              saving || splitBlocked ? "bg-sunk text-ink-3" : "bg-ink text-paper",
             )}
           >
             {saving ? (

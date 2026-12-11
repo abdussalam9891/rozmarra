@@ -21,9 +21,16 @@ export type QueuedBill = {
   attempts: number;
 };
 
+/** The bills of one save, ready to store. They sync in the order given. */
+export function toQueued(inputs: SaveBillInput[], spaceId: string, now: number): QueuedBill[] {
+  return inputs.map((input, i) => ({ id: input.id, spaceId, input, queuedAt: now + i, attempts: 0 }));
+}
+
 export interface QueueStore {
   list(): Promise<QueuedBill[]>;
   put(bill: QueuedBill): Promise<void>;
+  /** All or nothing, for the bills of one split. */
+  putAll(bills: QueuedBill[]): Promise<void>;
   remove(id: string): Promise<void>;
 }
 
@@ -94,6 +101,9 @@ export function memoryStore(initial: QueuedBill[] = []): QueueStore & { all(): Q
     },
     async put(bill) {
       map.set(bill.id, bill);
+    },
+    async putAll(bills) {
+      for (const b of bills) map.set(b.id, b);
     },
     async remove(id) {
       map.delete(id);

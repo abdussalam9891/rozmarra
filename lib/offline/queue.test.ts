@@ -4,6 +4,7 @@ import {
   MAX_SERVER_ATTEMPTS,
   memoryStore,
   syncQueue,
+  toQueued,
   type QueuedBill,
   type SaveOutcome,
   withTimeout,
@@ -90,6 +91,29 @@ describe("syncQueue", () => {
     await store.put({ ...bill("a", 2), input: { ...bill("a", 2).input, totalPaise: 8000 } });
     expect(store.all()).toHaveLength(1);
     expect(store.all()[0].input.totalPaise).toBe(8000);
+  });
+});
+
+describe("several bills from one save", () => {
+  const inputs = ["c", "a", "b"].map((id) => bill(id, 0).input);
+
+  it("syncs them in the order picked, each under its own id", async () => {
+    const store = memoryStore();
+    await store.putAll(toQueued(inputs, "space-1", 100));
+    const order: string[] = [];
+    await syncQueue(store, async (b) => {
+      order.push(`${b.spaceId}:${b.id}`);
+      return ok;
+    });
+    expect(order).toEqual(["space-1:c", "space-1:a", "space-1:b"]);
+    expect(store.all()).toEqual([]);
+  });
+
+  it("queuing the same save twice makes no duplicates", async () => {
+    const store = memoryStore();
+    await store.putAll(toQueued(inputs, "space-1", 100));
+    await store.putAll(toQueued(inputs, "space-1", 200));
+    expect(store.all()).toHaveLength(3);
   });
 });
 
