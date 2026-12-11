@@ -1,6 +1,8 @@
 /** Privacy page text. Keep it true to the code, and change every language together. */
+import { AI_POINT } from "./ai-point";
+
 export const hinglish = {
-  updated: "Aakhri badlav: 10 December 2026",
+  updated: "Aakhri badlav: 11 December 2026",
   intro:
     "Rozmarra ghar ka kharcha likhne ke liye hai. Hum sirf wahi data rakhte hain jo app chalane ke liye chahiye. Na ads hain, na tracking, aur hum aapka data bechte nahi.",
   sections: [
@@ -29,6 +31,7 @@ export const hinglish = {
       points: [
         "Database aur login Supabase pe hai, aur app Vercel pe chalta hai. Google login Google se hota hai. Yeh companies app chalane ke liye data process karti hain.",
         "Database Mumbai mein hai. In companies ka kuch kaam India ke bahar ke servers pe bhi ho sakta hai.",
+        AI_POINT,
       ],
     },
     {
@@ -49,6 +52,11 @@ export const hinglish = {
       ],
     },
   ],
+  /** Replaces AI_POINT, for the AI company that LLM_PROVIDER names. */
+  aiPoint: {
+    anthropic: "“Likh ke daalo” mein likha text: pehle app khud padhta hai. Jo samajh na aaye, woh text ek AI company (Anthropic) ko sirf padhne ke liye bheja jata hai. Rozmarra woh text save nahi karta, sirf yeh ginti rakhta hai ki din mein kitni baar AI use hua.",
+    gemini: "“Likh ke daalo” mein jo text aap likhte ho, woh padhne ke liye Google Gemini ko bheja jata hai. Google ise apne products behtar banane ke liye istemal kar sakta hai, aur uske reviewers ise padh sakte hain, isliye wahan kuch private mat likho. Rozmarra yeh text save nahi karta, sirf yeh ginti rakhta hai ki din mein kitni baar AI use hua.",
+  },
   contactTitle: "Sawaal ya request",
   contactBefore: "Data dekhne, sudharne ya hatwane ke liye yahan likho:",
   contactFallback: "Data dekhne, sudharne ya hatwane ke liye usse baat karo jisne aapko Rozmarra diya.",

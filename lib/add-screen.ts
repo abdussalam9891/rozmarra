@@ -4,6 +4,7 @@ import { isUnit, lastPriceKey } from "@/lib/bill-draft";
 import { allNames, displayName, type Dict } from "@/lib/i18n";
 import { toPaise } from "@/lib/money";
 import { OTHER_CATEGORY, OTHER_ITEM } from "@/lib/other";
+import { categoryKey } from "@/lib/parse/categories";
 
 /** Columns used from space_categories(). */
 export type CategoryRow = { id: string; name: string; emoji: string; is_fixed: boolean };
@@ -41,6 +42,7 @@ export function toAddScreenData(
       emoji: c.emoji,
       isFixed: c.is_fixed,
       isOther: c.name === OTHER_CATEGORY,
+      key: categoryKey(c.name),
     })),
     items: rows.items.map((i) => ({
       id: i.id,

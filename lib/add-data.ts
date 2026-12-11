@@ -2,6 +2,7 @@ import { todayIST } from "@/lib/dates";
 import { toAddScreenData } from "@/lib/add-screen";
 import type { Unit } from "@/lib/bill-draft";
 import { getT } from "@/lib/i18n/server";
+import type { CategoryKey } from "@/lib/parse/categories";
 import { createClient } from "@/lib/supabase/server";
 
 export type AddCategory = {
@@ -11,6 +12,8 @@ export type AddCategory = {
   isFixed: boolean;
   /** The built-in "Other": picking it asks what the thing was. */
   isOther: boolean;
+  /** Built-in categories: the key the "Likh ke daalo" parser uses. */
+  key: CategoryKey | null;
 };
 
 export type AddItem = {

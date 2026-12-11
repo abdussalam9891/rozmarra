@@ -2,6 +2,7 @@
 
 import { createContext, useContext } from "react";
 import type { AddItem } from "@/lib/add-data";
+import type { ParseResult } from "@/lib/parse/types";
 import type { AppPaths } from "@/lib/paths";
 import type { SaveBillInput } from "@/lib/validation/bills";
 
@@ -21,6 +22,8 @@ export type Backend = {
   deleteBill(id: string): Promise<Result>;
   restoreBill(id: string): Promise<Result>;
   createItem(input: { name: string; categoryId: string | null }): Promise<Result<AddItem>>;
+  /** "Likh ke daalo": asks the server (AI) to read what the rules couldn't. Null: rules only. */
+  parseExpenses: ((text: string) => Promise<ParseResult>) | null;
   /** Where a new bill goes when there is no network. Null: saving needs no network. */
   offline: {
     /** All bills of one save (several for a split). */

@@ -405,6 +405,7 @@ export type Database = {
       }
     }
     Functions: {
+      consume_ai_parse: { Args: Record<PropertyKey, never>; Returns: number }
       create_space: {
         Args: { p_display_name?: string; p_name: string }
         Returns: {

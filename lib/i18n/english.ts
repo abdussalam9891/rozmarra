@@ -175,6 +175,28 @@ export const english: Dict = {
     savedOfflineSplit: (amount, n) =>
       `Saved offline · ${amount} split in ${n} · will sync when you're online`,
     familyCard: "Add your family to see the full picture",
+    quickLabel: "Type it in",
+    quickPlaceholder: "milk 70, vegetables 120",
+    quickRead: "Read it",
+    quickReading: "Reading…",
+    quickReadingLong: "Reading… it's long, so this takes a little time",
+    /** The number is MAX_TEXT (lib/parse/types.ts). */
+    quickTooLong: "Not more than 1000 characters",
+    quickTotal: (n: number, amount: string) => (n === 1 ? `1 item · ${amount}` : `${n} items · ${amount}`),
+    quickFailed: "Couldn't understand that. Please fill it in below",
+    quickMissed: (n: number) =>
+      n === 1 ? "1 thing wasn't understood — please add it yourself" : `${n} things weren't understood — please add them yourself`,
+    quickCardsAria: "What we understood",
+    quickItem: "What was it?",
+    quickAmount: "Amount",
+    /** In an empty amount box, which is narrow. */
+    quickHowMuch: "₹ price?",
+    quickRemove: (name: string) => `Remove ${name || "this expense"}`,
+    quickDiscard: "Cancel",
+    quickSaveAll: "Save all",
+    quickAdded: (amount: string, n: number) => (n === 1 ? `Added · ${amount}` : `Added · ${amount} (${n} expenses)`),
+    quickSavedOffline: (amount: string, n: number) =>
+      `Saved offline · ${amount}${n === 1 ? "" : ` (${n} expenses)`} · will sync when you're online`,
     seeHistory: "Go to History",
   },
 

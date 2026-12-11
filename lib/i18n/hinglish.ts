@@ -179,6 +179,28 @@ export const hinglish = {
     savedOfflineSplit: (amount: string, n: number) =>
       `Offline save ho gaya · ${amount} (${n} categories) · net aate hi sync hoga`,
     familyCard: "Ghar walon ko jodo — tabhi poora hisaab dikhega",
+    quickLabel: "Likh ke daalo",
+    quickPlaceholder: "doodh 70, sabzi 120",
+    quickRead: "Samjho",
+    quickReading: "Padh rahe hain…",
+    quickReadingLong: "Samajh rahe hain… lamba hai, thoda time lagega",
+    /** The number is MAX_TEXT (lib/parse/types.ts). */
+    quickTooLong: "1000 se zyada nahi",
+    quickTotal: (n: number, amount: string) => (n === 1 ? `1 cheez · ${amount}` : `${n} cheezein · ${amount}`),
+    quickFailed: "Samajh nahi aaya, neeche khud bhar do",
+    quickMissed: (n: number) =>
+      n === 1 ? "1 cheez samajh nahi aayi — khud daal do" : `${n} cheezein samajh nahi aayin — khud daal do`,
+    quickCardsAria: "Jo samajh aaya",
+    quickItem: "Kya liya?",
+    quickAmount: "Amount",
+    /** In an empty amount box, which is narrow. */
+    quickHowMuch: "₹ kitna?",
+    quickRemove: (name: string) => `${name || "Yeh kharcha"} hatao`,
+    quickDiscard: "Rehne do",
+    quickSaveAll: "Save sab",
+    quickAdded: (amount: string, n: number) => (n === 1 ? `Added · ${amount}` : `Added · ${amount} (${n} kharche)`),
+    quickSavedOffline: (amount: string, n: number) =>
+      `Offline save ho gaya · ${amount}${n === 1 ? "" : ` (${n} kharche)`} · net aate hi sync hoga`,
     seeHistory: "History dekho",
   },
 

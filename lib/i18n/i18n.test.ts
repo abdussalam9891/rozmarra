@@ -5,7 +5,9 @@ import { whatsAppInviteUrl } from "@/lib/invite";
 import { DEFAULT_LANG, DEFAULT_THEME, LANGS, THEMES, THEME_HEX, parseLang, parseTheme } from "@/lib/prefs";
 import { hinglish } from "./hinglish";
 import { allNames, displayName, errText, getDict, storedNamesMatching } from "./index";
-import { PRIVACY_COPY } from "./privacy";
+import { MAX_TEXT } from "@/lib/parse/types";
+import { namedProvider } from "@/lib/ai/config";
+import { getPrivacyCopy, PRIVACY_COPY } from "./privacy";
 
 /** All leaf paths of a dictionary, e.g. "add.amountLabel". */
 function paths(obj: object, prefix = ""): string[] {
@@ -62,6 +64,21 @@ describe("dictionaries", () => {
     for (const lang of LANGS) expect(shape(lang), lang).toEqual(shape("hinglish"));
   });
 
+  it("the privacy page names the AI company that LLM_PROVIDER sets, in every language", () => {
+    const page = (lang: (typeof LANGS)[number], LLM_PROVIDER?: string) =>
+      getPrivacyCopy(lang, namedProvider({ LLM_PROVIDER })).sections.flatMap((s) => s.points).join("\n");
+    for (const lang of LANGS) {
+      expect(page(lang, "gemini"), lang).toContain("Google Gemini");
+      expect(page(lang, "gemini"), lang).toMatch(/reviewers|रिव्यूअर/);
+      expect(page(lang, "gemini"), lang).not.toContain("Anthropic");
+      for (const other of ["anthropic", undefined]) {
+        expect(page(lang, other), lang).toContain("Anthropic");
+        expect(page(lang, other), lang).not.toContain("Gemini");
+      }
+      expect(page(lang, "gemini"), lang).not.toContain("{ai}");
+    }
+  });
+
   it("has no empty strings (except deliberate sentence fragments)", () => {
     const allowedEmpty = new Set(["login.sentBefore"]);
     for (const dict of LANGS.map(getDict)) {
@@ -71,6 +88,10 @@ describe("dictionaries", () => {
       }
     }
   });
+});
+
+it("the too-long message says the real limit in every language", () => {
+  for (const lang of LANGS) expect(getDict(lang).add.quickTooLong, lang).toContain(String(MAX_TEXT));
 });
 
 describe("prefs", () => {
