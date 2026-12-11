@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ArrowRight, Check } from "lucide-react";
+import { FieldError } from "@/components/field-error";
 import { useT } from "@/components/i18n/i18n-provider";
 import { isLongText, MAX_TEXT, WARN_TEXT } from "@/lib/parse/types";
 import { cn } from "@/lib/utils";
@@ -17,7 +18,7 @@ type Props = {
   failed: boolean;
   /** A save just went through: a tick over the empty box, until it fades or the next word is typed. */
   done: boolean;
-  /** The tappable examples under the card. */
+  /** The tappable examples and the three steps under the card. */
   examples: boolean;
 };
 
@@ -50,16 +51,15 @@ export function Composer({ text, onText, onRead, reading, failed, done, examples
   return (
     <div className="rz-enter flex flex-col gap-2">
       <div
-        className="relative rounded-[20px] bg-surface ring-1 ring-ink/15 focus-within:ring-2 focus-within:ring-brand"
+        className="relative rounded-[20px] bg-surface ring-1 ring-ink/15 focus-within:ring-2 focus-within:ring-ring"
         aria-busy={reading}
       >
         {reading && (
           <span aria-hidden className="rz-thinking pointer-events-none absolute -inset-[3px] rounded-[23px] ring-3 ring-brand/35" />
         )}
-        <label htmlFor="quick_text" className="sr-only">
-          {t.add.quickLabel}
-        </label>
-        <div className="relative">
+        {/* The padding is out here, not on the box: scrolled text stops at it instead of at the border. */}
+        <label className="relative block cursor-text px-4 pt-4 pb-2">
+          <span className="sr-only">{t.add.quickLabel}</span>
           <textarea
             ref={box}
             id="quick_text"
@@ -78,11 +78,11 @@ export function Composer({ text, onText, onRead, reading, failed, done, examples
             }}
             aria-invalid={tooLong || undefined}
             aria-describedby="quick_message quick_count"
-            // 3 to 6 lines of 26px, plus the padding.
-            className="block max-h-[176px] min-h-[98px] w-full resize-none bg-transparent px-4 pt-4 pb-1 text-[18px] leading-[26px] text-ink outline-none"
+            // 3 to 6 whole lines of 26px, so none is ever half shown.
+            className="block max-h-[156px] min-h-[78px] w-full resize-none bg-transparent text-[18px] leading-[26px] text-ink outline-none"
           />
           {text === "" && !done && <RotatingExample examples={t.add.quickExamples} />}
-        </div>
+        </label>
         <div className="flex items-center justify-between gap-3 p-2 pl-4">
           <p
             id="quick_count"
@@ -112,7 +112,7 @@ export function Composer({ text, onText, onRead, reading, failed, done, examples
             role="status"
             className="rz-enter pointer-events-none absolute inset-x-0 top-0 flex h-[98px] items-center justify-center gap-3 text-[18px] font-semibold"
           >
-            <span className="rz-coin-pop flex size-11 items-center justify-center rounded-full bg-gold">
+            <span className="rz-coin-pop flex size-11 items-center justify-center rounded-full bg-gold text-gold-ink">
               <Check className="size-6" strokeWidth={2.5} aria-hidden />
             </span>
             {t.add.savedTick}
@@ -122,11 +122,11 @@ export function Composer({ text, onText, onRead, reading, failed, done, examples
 
       <div role="status" id="quick_message" className="px-1 text-[13px] font-medium empty:hidden">
         {tooLong ? (
-          <span className="text-danger">{t.add.quickTooLong}</span>
+          <FieldError>{t.add.quickTooLong}</FieldError>
         ) : reading && isLongText(text) ? (
           <span className="text-ink-2">{t.add.quickReadingLong}</span>
         ) : failed ? (
-          <span className="text-danger">{t.add.quickFailed}</span>
+          <FieldError>{t.add.quickFailed}</FieldError>
         ) : null}
       </div>
 
@@ -143,6 +143,23 @@ export function Composer({ text, onText, onRead, reading, failed, done, examples
             </li>
           ))}
         </ul>
+      )}
+      {examples && !reading && blank && (
+        <section aria-labelledby="quick_how" className="pt-1">
+          <h2 id="quick_how" className="eyebrow pb-1.5">
+            {t.add.quickHowTitle}
+          </h2>
+          <ol className="flex flex-col gap-1">
+            {t.add.quickHow.map((step, i) => (
+              <li key={step} className="flex items-baseline gap-2.5 text-[15px] text-ink-2">
+                <span aria-hidden className="font-display w-3 text-[20px] text-brand">
+                  {i + 1}
+                </span>
+                {step}
+              </li>
+            ))}
+          </ol>
+        </section>
       )}
     </div>
   );

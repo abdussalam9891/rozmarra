@@ -37,7 +37,7 @@ export const english: PrivacyCopy = {
     {
       title: "Cookies and your phone",
       points: [
-        "Cookies only remember your login, language, colour and chosen home. There are no tracking cookies.",
+        "Cookies only remember your login, language and chosen home. There are no tracking cookies.",
         "Some pages are saved on your phone so the app opens without internet. Logging out removes them.",
         "Entries that haven't synced yet stay on the phone after you log out, so they aren't lost. Clearing the browser or app data removes them too.",
       ],

@@ -56,6 +56,9 @@ export type HistoryFilters = {
   category: string | null;
 };
 
+/** How many of today's bills the Add screen lists. */
+export const TODAY_ENTRIES = 3;
+
 /** "Asha Khan" → "Asha". Unknown adder (account deleted) → `fallback` ("Koi" / "Someone"). */
 export function firstName(name: string | null | undefined, fallback = "Koi"): string {
   const first = name?.trim().split(/\s+/)[0];
@@ -63,7 +66,9 @@ export function firstName(name: string | null | undefined, fallback = "Koi"): st
 }
 
 /** The row shows the note as its title, so it needn't repeat it below. */
-export function titledByNote(bill: Pick<HistoryBill, "items" | "is_other" | "note">): boolean {
+export function titledByNote(
+  bill: Pick<HistoryBill, "is_other" | "note"> & { items: unknown[] },
+): boolean {
   return Boolean(bill.is_other && bill.note && bill.items.length === 0);
 }
 
@@ -72,7 +77,7 @@ export function titledByNote(bill: Pick<HistoryBill, "items" | "is_other" | "not
  * otherwise the category name. "Other" says nothing, so there the note is the title.
  */
 export function billTitle(
-  bill: Pick<HistoryBill, "items" | "category_name" | "is_other" | "note">,
+  bill: Pick<HistoryBill, "category_name" | "is_other" | "note"> & { items: Pick<HistoryItem, "name">[] },
 ): string {
   if (titledByNote(bill)) return bill.note!;
   const names = bill.items.map((i) => i.name);

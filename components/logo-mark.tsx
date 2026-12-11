@@ -1,9 +1,9 @@
 import { cn } from "@/lib/utils";
 
 /**
- * The Rozmarra mark (public/icons/icon.svg): house-R in logo forest with the
- * gold ₹ coin. `outline` draws it in one quiet colour (currentColor) for
- * empty states. The logo keeps its own green whatever the colour theme.
+ * The Rozmarra mark (public/icons/icon.svg): house-R in bahi red with the
+ * haldi ₹ coin. `outline` draws it in one quiet colour (currentColor) for
+ * empty states.
  */
 export function LogoMark({
   size = 64,
@@ -17,8 +17,8 @@ export function LogoMark({
   /** Accessible name; decorative when omitted. */
   label?: string;
 }) {
-  const ink = outline ? "currentColor" : "#14532d";
-  const gold = outline ? "none" : "#F5B82E";
+  const ink = outline ? "currentColor" : "var(--brand)";
+  const gold = outline ? "none" : "var(--gold)";
   return (
     <svg
       viewBox="96 110 304 330"
@@ -47,7 +47,7 @@ export function LogoMark({
         cy="388"
         r="58"
         fill={outline ? "var(--paper)" : gold}
-        stroke={outline ? ink : "#FCF9EE"}
+        stroke={outline ? ink : "var(--paper)"}
         strokeWidth={outline ? 14 : 12}
       />
       <g fill="none" stroke={ink} strokeWidth={9} strokeLinecap="round" strokeLinejoin="round">

@@ -23,7 +23,7 @@ import {
   spaceSearch,
 } from "@/lib/demo/queries";
 import type { DemoDb } from "@/lib/demo/types";
-import { localiseFeed } from "@/lib/history";
+import { billTitle, localiseFeed, TODAY_ENTRIES } from "@/lib/history";
 import { parseHistoryQuery } from "@/lib/history-query";
 import { storedNamesMatching, type Dict } from "@/lib/i18n";
 import { localiseInsights } from "@/lib/insights";
@@ -49,10 +49,25 @@ export function DemoAdd() {
   const db = useDemoDb();
   const t = useT();
   const data = useAddData(db, t);
+  const todayEntries = useMemo(() => {
+    const feed = spaceHistory(db, { month: currentMonthIST(), member: null, category: null });
+    const bills = localiseFeed(t, feed).days.find((d) => d.day === todayIST())?.bills ?? [];
+    return bills.slice(0, TODAY_ENTRIES).map((b) => ({
+      id: b.id,
+      title: billTitle(b),
+      emoji: b.category_emoji,
+      totalPaise: b.total_paise,
+    }));
+  }, [db, t]);
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col">
       <h1 className="sr-only">{t.add.quickLabel}</h1>
-      <AddBillForm data={data} spaceId={DEMO_SPACE_ID} todayPaise={dayTotal(db, todayIST())} />
+      <AddBillForm
+        data={data}
+        spaceId={DEMO_SPACE_ID}
+        todayPaise={dayTotal(db, todayIST())}
+        todayEntries={todayEntries}
+      />
     </main>
   );
 }

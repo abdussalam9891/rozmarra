@@ -71,7 +71,7 @@ export function FilterChips({
         })}
 
       {showMembers && categories.length > 0 && (
-        <span aria-hidden className="mx-1 my-4 w-px shrink-0 bg-[rgba(20,32,26,0.14)]" />
+        <span aria-hidden className="mx-1 my-4 w-px shrink-0 bg-input" />
       )}
 
       {categories.map((c) => {

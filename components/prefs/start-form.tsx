@@ -8,7 +8,6 @@ import { LangPicker } from "./pickers";
 
 /**
  * First launch: pick the language. The screen switches language as you tap.
- * Colour stays the default green; it can be changed later in Settings.
  */
 export function StartForm({
   next,

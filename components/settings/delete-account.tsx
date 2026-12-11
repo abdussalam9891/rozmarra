@@ -70,7 +70,7 @@ export function DeleteAccount() {
             <button type="button" disabled={pending} onClick={() => setOpen(false)} className={cn(pill, "bg-ink text-paper")}>
               {t.settings.deleteCancel}
             </button>
-            <button type="button" disabled={pending} onClick={deleteAccount} className={cn(pill, "bg-sunk text-danger")}>
+            <button type="button" disabled={pending} onClick={deleteAccount} className={cn(pill, "bg-[color-mix(in_srgb,var(--danger)_8%,transparent)] text-danger")}>
               {pending ? t.settings.deletingAccount : t.settings.deleteConfirm}
             </button>
           </div>

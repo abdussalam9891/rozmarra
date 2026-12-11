@@ -14,6 +14,7 @@ Rozmarra ("roz ka hisaab") is a mobile-first PWA for a family to log household s
 - `npm run build` — production build (must pass before finishing any phase)
 - `npm run lint` — ESLint
 - `npm run test` — Vitest
+- `npm run test:e2e` — Playwright layout checks on `/demo` at 360px (uses installed Chrome; reuses a running dev server)
 - `npx supabase db push` / `npx supabase migration new <name>` — migrations
 - `npx supabase db query --remote --yes -f supabase/demo/seed-demo.sql` — ~6 months of demo bills for the "abdus family" home; `supabase/demo/clear-demo.sql` removes them (hard delete)
 - `npm run demo:fixture` — re-record what the real SQL returns for the `/demo` data (throwaway Docker Postgres, never Supabase); run after changing a read SQL function, then update `lib/demo/queries.ts`
@@ -35,7 +36,7 @@ Rozmarra ("roz ka hisaab") is a mobile-first PWA for a family to log household s
 - Design at 360px width first. Tap targets ≥ 48px. Numeric inputs use `inputmode="numeric"`.
 - 3 bottom tabs only: Add · History · Insights. Settings is its own page (`/settings`, opened from the header gear, ← top bar, no bottom tabs), not a tab.
 - Three languages, chosen per phone: plain English (default), Hinglish ("Kitna kharcha hua?", "Aaj", "Kal") and Hindi. Never hardcode user-facing text: add it to every dictionary in `lib/i18n/` (`hinglish.ts` defines the keys; long privacy text is in `lib/i18n/privacy/`) (`useT()` in client components, `await getT()` on the server). Validation/action errors are `t.err` codes. Every icon has a text label.
-- Colour themes come from `--primary` (`[data-theme]` in `app/globals.css`, hexes in `lib/prefs.ts`). Use `primary` classes, never a hardcoded brand colour.
+- One palette, bahi-khata, as tokens in `app/globals.css` (repeated for the manifest in `lib/brand.ts`). Bahi red (`primary`/`brand`) = main action, active tab, selected tile/chip. Haldi (`gold`) = underline or outline, only dark text on it. Errors are burnt orange (`danger`) with an icon (`FieldError`), never red. Never hardcode a colour.
 - Chips, not dropdowns. No "Are you sure?" dialogs — use a toast with Undo.
 - Empty states and loading skeletons on every list.
 

@@ -6,10 +6,11 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { Check, ChevronDown } from "lucide-react";
+import { FieldError } from "@/components/field-error";
 import { HeaderToday } from "@/components/app-shell/header-today";
 import { useBackend } from "@/components/backend/backend-provider";
 import { useT } from "@/components/i18n/i18n-provider";
-import type { AddItem, AddScreenData } from "@/lib/add-data";
+import type { AddItem, AddScreenData, TodayEntry } from "@/lib/add-data";
 import {
   dateChoiceFor,
   initialQty,
@@ -38,8 +39,10 @@ import { FamilyCard } from "./family-card";
 import { ItemsSection } from "./items-section";
 import { OtherCategoryField } from "./other-category-field";
 import { QuickEntry } from "./quick-entry";
+import { SaveBar } from "./save-bar";
 import { SplitAmounts, splitInputId } from "./split-amounts";
 import { SplitAsk } from "./split-ask";
+import { TodayEntries } from "./today-entries";
 import { useSaveBills } from "./use-save-bills";
 
 const newId = () => crypto.randomUUID();
@@ -54,6 +57,8 @@ type Props = {
   doneHref?: string;
   /** Today's total so far, so a save can say "Aaj ka total ₹340". */
   todayPaise?: number;
+  /** The last few bills written today, shown while nothing else is going on. */
+  todayEntries?: TodayEntry[];
   /** No bill in this space yet: show a one-line example under the amount. */
   firstRun?: boolean;
   /** Edit mode: open with the cursor in the amount (from a "price later" tag). */
@@ -68,6 +73,7 @@ export function AddBillForm({
   initial,
   doneHref = "/history",
   todayPaise = 0,
+  todayEntries = [],
   firstRun = false,
   focusAmount = false,
   family,
@@ -408,7 +414,7 @@ export function AddBillForm({
               onClick={toggleManual}
               aria-expanded={manualOpen}
               aria-controls="manual_form"
-              className="mx-4 mt-3 flex h-12 shrink-0 items-center gap-1.5 self-start rounded-full px-1 text-[15px] font-medium text-ink-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="mx-4 mt-2 flex h-12 shrink-0 items-center gap-1.5 self-start rounded-full px-1 text-[15px] font-medium text-ink-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {t.add.manualToggle}
               <ChevronDown
@@ -417,15 +423,16 @@ export function AddBillForm({
               />
             </button>
           )}
+          {!resultOpen && !manualOpen && <TodayEntries entries={todayEntries} />}
         </>
       )}
       <form
         id="manual_form"
         onSubmit={save}
-        className={cn("flex flex-1 flex-col gap-7 pt-2", !formShown && "hidden")}
+        className={cn("flex flex-col gap-5", isEdit && "pt-2", !formShown && "hidden")}
         noValidate
       >
-        <div className="rz-enter flex flex-col gap-1.5 px-5">
+        <div className="rz-enter flex flex-col px-5">
           <label htmlFor="amount" className="text-[15px] text-ink-2">
             {t.add.amountLabel}
           </label>
@@ -446,9 +453,7 @@ export function AddBillForm({
             <p className="text-[13px] text-ink-2">{t.add.firstRunHint}</p>
           )}
           {amount.error && amountText.trim() !== "" && (
-            <p id="amount_error" className="text-[13px] text-danger">
-              {t.err[amount.error]}
-            </p>
+            <FieldError id="amount_error">{t.err[amount.error]}</FieldError>
           )}
         </div>
 
@@ -459,7 +464,7 @@ export function AddBillForm({
             value={picked.ids}
             multiple={!isEdit}
             onChange={tapCategory}
-            invalid={categoryMissing > 0}
+            missed={categoryMissing}
           />
           {splitAsk && lines.length > 0 && (
             <SplitAsk
@@ -523,10 +528,10 @@ export function AddBillForm({
           </div>
         )}
 
-        {/* Stays above the floating tab bar so Save is always one tap away. Not drawn while
-            the form is closed: toasts look for it to know how high to float. */}
+        {/* Not drawn while the form is closed: the page and the toasts look for it to
+            know how much room to leave. */}
         {formShown && (
-          <div className="rz-save-bar sticky bottom-[var(--tabbar-clear)] mt-auto bg-gradient-to-t from-background from-70% to-transparent px-5 pt-4 pb-3">
+          <SaveBar>
             <button
               type="submit"
               disabled={saving}
@@ -535,7 +540,7 @@ export function AddBillForm({
               className={cn(
                 "flex h-14 w-full items-center justify-center gap-2 rounded-full text-[17px] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                 "transition-[scale,background-color,color] duration-[var(--dur-state)]",
-                saving || splitBlocked ? "bg-sunk text-ink-2" : "bg-ink text-paper",
+                saving || splitBlocked ? "bg-sunk text-ink-2" : "bg-primary text-primary-foreground",
               )}
             >
               {saving ? (
@@ -552,7 +557,7 @@ export function AddBillForm({
                 t.common.save
               )}
             </button>
-          </div>
+          </SaveBar>
         )}
       </form>
       {/* After the form, so it never moves or covers the next entry. */}

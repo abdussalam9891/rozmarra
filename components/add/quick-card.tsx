@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { X } from "lucide-react";
 import { CategoryIcon } from "@/components/category-icon";
+import { FieldError } from "@/components/field-error";
 import { useT } from "@/components/i18n/i18n-provider";
 import type { AddCategory } from "@/lib/add-data";
 import { dateChoiceFor, PAYMENT_MODES } from "@/lib/bill-draft";
@@ -166,9 +167,9 @@ export function QuickCard({ card, index, categories, askAmount, onChange, onRemo
         </div>
 
         {showError && (
-          <p id={`${amountId}_error`} className="px-4 pb-3 text-right text-[13px] text-danger">
+          <FieldError id={`${amountId}_error`} className="justify-end px-4 pb-3">
             {t.err[error]}
-          </p>
+          </FieldError>
         )}
 
         {open === "category" && (

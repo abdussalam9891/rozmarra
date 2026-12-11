@@ -43,7 +43,7 @@ export function AmountField({ value, invalid, className, ...inputProps }: Props)
       <div
         aria-hidden
         className={cn(
-          "font-display flex h-[72px] items-center whitespace-nowrap tabular-nums",
+          "font-display flex h-[68px] items-center whitespace-nowrap tabular-nums",
           size,
           invalid ? "text-danger" : "text-ink",
         )}

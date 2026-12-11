@@ -92,7 +92,7 @@ export function OfflineSync() {
   return (
     <div
       role="status"
-      className="mx-auto flex w-full max-w-md items-center gap-2 border-t bg-amber-50 px-4 py-1.5 text-sm text-amber-900"
+      className="mx-auto flex w-full max-w-md items-center gap-2 border-t bg-notice px-4 py-1.5 text-sm text-notice-ink"
     >
       {online ? (
         <>

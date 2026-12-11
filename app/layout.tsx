@@ -4,9 +4,10 @@ import { I18nProvider } from "@/components/i18n/i18n-provider";
 import { ServiceWorkerRegister } from "@/components/pwa/service-worker-register";
 import { Splash, SPLASH_ONCE_SCRIPT } from "@/components/pwa/splash";
 import { Toaster } from "@/components/ui/toaster";
+import { BRAND_RED } from "@/lib/brand";
 import { getDict } from "@/lib/i18n";
 import { getPrefs } from "@/lib/i18n/server";
-import { LANG_TAGS, THEME_HEX } from "@/lib/prefs";
+import { LANG_TAGS } from "@/lib/prefs";
 import "./globals.css";
 
 // Built into Next.js (self-hosted at build time, no runtime request to Google).
@@ -59,24 +60,20 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "Rozmarra", statusBarStyle: "default" },
 };
 
-export async function generateViewport(): Promise<Viewport> {
-  const { theme } = await getPrefs();
-  return {
-    // The browser's top bar follows the chosen colour.
-    themeColor: THEME_HEX[theme],
-    width: "device-width",
-    initialScale: 1,
-    viewportFit: "cover",
-  };
-}
+export const viewport: Viewport = {
+  // The browser's top bar.
+  themeColor: BRAND_RED,
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const { lang, theme } = await getPrefs();
+  const { lang } = await getPrefs();
 
   return (
     <html
       lang={LANG_TAGS[lang]}
-      data-theme={theme}
       className={`${sans.variable} ${serif.variable} h-full antialiased`}
       // The splash script below may set data-splash before React hydrates.
       suppressHydrationWarning

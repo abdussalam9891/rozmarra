@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Play } from "lucide-react";
+import { FieldError } from "@/components/field-error";
 import { LoginForm } from "@/components/auth/login-form";
 import { PrivacyLink } from "@/components/privacy/privacy-link";
 import { LogoMark } from "@/components/logo-mark";
@@ -34,12 +35,12 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
       {/* Actions sit low, where the thumb is. */}
       <div className="rz-enter rz-enter-2 mt-auto flex flex-col gap-4">
         {error && (
-          <p
+          <FieldError
             role="alert"
-            className="rounded-[14px] bg-[color-mix(in_srgb,var(--danger)_8%,transparent)] p-3 text-[13px] text-danger"
+            className="rounded-[14px] bg-surface p-3"
           >
             {error}
-          </p>
+          </FieldError>
         )}
         <LoginForm next={next} />
         <Link

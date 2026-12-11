@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { dayLabel, monthLabel } from "@/lib/dates";
 import { whatsAppInviteUrl } from "@/lib/invite";
-import { DEFAULT_LANG, DEFAULT_THEME, LANGS, THEMES, THEME_HEX, parseLang, parseTheme } from "@/lib/prefs";
+import { DEFAULT_LANG, LANGS, parseLang } from "@/lib/prefs";
 import { hinglish } from "./hinglish";
 import { allNames, displayName, errText, getDict, storedNamesMatching } from "./index";
 import { MAX_TEXT } from "@/lib/parse/types";
@@ -99,13 +99,6 @@ describe("prefs", () => {
     expect(parseLang(undefined)).toBe(DEFAULT_LANG);
     expect(parseLang("french")).toBe(DEFAULT_LANG);
     expect(parseLang("english")).toBe("english");
-    expect(parseTheme(null)).toBe(DEFAULT_THEME);
-    expect(parseTheme("<script>")).toBe(DEFAULT_THEME);
-    expect(parseTheme("pink")).toBe("pink");
-  });
-
-  it("has a colour for every theme", () => {
-    for (const th of THEMES) expect(THEME_HEX[th]).toMatch(/^#[0-9a-f]{6}$/);
   });
 });
 

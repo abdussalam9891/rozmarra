@@ -37,7 +37,7 @@ export const hinglish = {
     {
       title: "Cookies aur aapka phone",
       points: [
-        "Cookies sirf login, bhasha, rang aur chune hue ghar ko yaad rakhne ke liye hain. Tracking wali koi cookie nahi.",
+        "Cookies sirf login, bhasha aur chune hue ghar ko yaad rakhne ke liye hain. Tracking wali koi cookie nahi.",
         "App bina internet ke khule, isliye kuch pages phone pe save hote hain. Logout karne pe yeh hat jaate hain.",
         "Jo entries abhi sync nahi hui, woh logout ke baad bhi phone pe rehti hain, taaki kho na jaayein. Browser ya app ka data clear karne se woh bhi hat jaati hain.",
       ],

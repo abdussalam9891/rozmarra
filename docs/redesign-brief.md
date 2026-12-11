@@ -4,7 +4,7 @@ Read this whole file before changing anything. It replaces the current look (sto
 
 ## 1. Direction
 
-Rozmarra should feel like a well-made paper khata turned into a calm, expensive app: **warm paper, deep forest ink, one turmeric accent, big serif numbers, quiet motion.**
+Rozmarra should feel like a well-made paper khata turned into a calm, expensive app: **warm paper, bahi red, one turmeric (haldi) accent, big serif numbers, quiet motion.**
 
 What to borrow, from apps known for their design:
 
@@ -21,23 +21,23 @@ What to borrow, from apps known for their design:
 
 | Token | Value | Use |
 |---|---|---|
-| `--paper` | `#F7F3EA` | App background (warm, not white) |
-| `--surface` | `#FFFDF8` | Cards, sheets, inputs |
-| `--sunk` | `#EFE9DC` | Pressed states, inactive chips, input wells |
-| `--line` | `rgba(20,32,26,0.08)` | Hairlines only (1px). Never a grey border box |
-| `--ink` | `#14201A` | Primary text, primary buttons (green-tinted near-black) |
-| `--ink-2` | `#5C6660` | Secondary text |
-| `--ink-3` | `#8D948F` | Tertiary text, placeholders |
-| `--brand` | `#14532D` | Logo forest. Active tab, selected chip, focus ring |
-| `--brand-soft` | `rgba(20,83,45,0.08)` | Selected/hover tints |
-| `--gold` | `#F2B33D` | The coin. Only for "money moments": the save confirmation, the ₹ mark, one highlight per screen max |
+| `--paper` | `#F7F4EE` | App background (warm, not white) |
+| `--surface` | `#FFFDF9` | Cards, sheets, inputs |
+| `--sunk` | `#EDE8DE` | Pressed states, inactive chips, input wells |
+| `--line` | ink at 8% | Hairlines only (1px). Never a grey border box |
+| `--ink` | `#1C1917` | Text, focus ring, quiet buttons |
+| `--ink-2` | `#6B6560` | Secondary text |
+| `--ink-3` | `#958E87` | Decoration only: too faint for text |
+| `--brand` | `#8A1C1C` | Bahi red. Logo, Samjho / Save, active tab, selected tile or chip. Never an error |
+| `--gold` | `#E9A820` | Haldi. 3px underline under the totals, outline of a card without a price, the save tick. Only dark text on it, never text in it on paper |
 | `--up` | `#B4532A` | Spending went up (terracotta, not alarm red) |
 | `--down` | `#2F7A4D` | Spending went down |
-| `--danger` | `#B42318` | Destructive only |
+| `--danger` | `#B54708` | Errors and deleting: burnt orange, because red is the brand. Errors always have an icon (`FieldError`) |
 
 - Map the shadcn variables onto these (`--background: var(--paper)`, `--card: var(--surface)`, `--primary: var(--brand)`, `--border: var(--line)`, `--muted: var(--sunk)`, `--muted-foreground: var(--ink-2)`, `--foreground: var(--ink)`, `--radius: 1rem`), so existing components inherit the look.
-- **Colour themes:** keep the setting, but a theme only changes `--brand` and `--brand-soft`. Paper, ink and gold never change. Every theme brand colour must pass 4.5:1 contrast against `--surface` with white text on it.
-- **Category colours:** give each built-in category one muted tint, used only for its icon tile (12% tint background plus the full colour for the icon). Use one palette with no neon: forest, clay, ochre, slate-blue, plum, teal, sand, rose, olive, stone, ink.
+- **One palette:** bahi-khata, with no colour picker. Components only use tokens; `lib/brand.test.ts` checks the contrast of every pair in use.
+- **Category icons:** one style everywhere: an ink line icon with nothing behind it.
+- **Category colours:** give each built-in category one muted tint, used only for its Insights bar. Use one palette with no neon: forest, clay, ochre, slate-blue, plum, teal, sand, rose, olive, stone, ink.
 
 ### Type
 
@@ -73,16 +73,16 @@ Load with `next/font/google`. This is built into Next.js, not a new npm package,
 ### App shell
 
 - Header: no border, on paper. Space name in Instrument Serif 22px, left. Settings is a 44px round button with the icon on `--sunk`.
-- **Tab bar:** a floating pill, inset 12px from the sides and 12px plus the safe area from the bottom, `--surface` at 92% with backdrop blur and the floating shadow. Three tabs, each with an icon and a 12px label (labels stay, per CLAUDE.md). The active tab gets an `--ink` pill behind it with paper-coloured icon and label, and that pill **slides** between tabs (one absolutely positioned indicator, transform with `--ease-spring`). Inactive tabs use `--ink-3`. Height 64px.
+- **Tab bar:** a floating pill, inset 12px from the sides and 12px plus the safe area from the bottom, `--surface` at 92% with backdrop blur and the floating shadow. Three tabs, each with an icon and a 12px label (labels stay, per CLAUDE.md). The active tab gets a `--brand` pill behind it with paper-coloured icon and label, and that pill **slides** between tabs (one absolutely positioned indicator, transform with `--ease-spring`). Inactive tabs use `--ink-3`. Height 64px.
 - Page bottom padding must clear the floating bar.
 
 ### Add (the hero screen; spend the most care here)
 
 1. **Amount:** a huge Instrument Serif amount, 56px, left-aligned with a small ₹, and a blinking 2px `--brand` caret. Placeholder "0" in `--ink-3`. No underline or input box; the amount *is* the screen. Use Indian digit grouping while typing (1,24,500).
-2. **Category grid:** replace the emoji chips with **icon tiles**: a 3-column grid of 76px-tall tiles, each with a 36px round tinted icon (lucide) and a 13px label below. Selected: `--ink` background, paper text, icon tile inverted, with a spring scale-in. The most-used 6 sit on top and the rest sit behind "More ▾". Emoji can stay as the fallback for custom categories only.
-3. **Meta row:** date, payment mode and note as one horizontal row of small quiet pills (`--sunk`, 36px tall, 13px). The selected one is `--ink` text on `--surface` with a hairline. It's secondary, so it should look secondary.
+2. **Category grid:** replace the emoji chips with **icon tiles**: a 3-column grid of 76px-tall tiles, each with a 36px round tinted icon (lucide) and a 13px label below. Selected: `--brand` background, paper text, icon tile inverted, with a spring scale-in. The most-used 6 sit on top and the rest sit behind "More ▾". Emoji can stay as the fallback for custom categories only.
+3. **Meta row:** date, payment mode and note as one horizontal row of small quiet pills (`--sunk`, 36px tall, 13px). The selected one is white on `--brand`.
 4. **Items:** a collapsed row, "+ Items add karo", with a chevron. When open, show the item grid as surface cards with stepper pills.
-5. **Save:** a full-width 56px `--ink` pill fixed above the tab bar. Disabled is `--sunk` with `--ink-3` text, not a washed-out green. On success, the button briefly becomes "✓ Added" with a gold coin dot that pops (spring), then resets. The toast still offers Undo.
+5. **Save:** a full-width 56px `--brand` pill fixed above the tab bar (`SaveBar`). The page leaves the bar's height free at the end, so nothing stays hidden behind it (`e2e/add.spec.ts`). Disabled is `--sunk` with `--ink-2` text, and the reason is written above it. On success, the button briefly becomes "✓ Added" with a gold coin dot that pops (spring), then resets. The toast still offers Undo.
 
 ### History
 

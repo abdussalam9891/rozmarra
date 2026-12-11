@@ -7,7 +7,7 @@
  * same cream as the phone's own PWA splash (manifest background_color), so the
  * hand-over from the OS splash is seamless. Shown once a day per phone: the
  * inline script in app/layout.tsx hides it on later reloads, and it is skipped
- * entirely for "reduce motion". Always in the logo's own green, not the theme.
+ * entirely for "reduce motion".
  */
 const WORD = "Rozmarra";
 
@@ -31,14 +31,14 @@ export function Splash({ tagline }: { tagline: string }) {
             />
             <path className="rz-draw rz-d3" pathLength={1} d="M268 318 L374 404" />
           </g>
-          <g className="rz-windows" fill="#F5B82E">
+          <g className="rz-windows" fill="var(--gold)">
             <rect x="236" y="188" width="18" height="18" rx="3" />
             <rect x="258" y="188" width="18" height="18" rx="3" />
             <rect x="236" y="210" width="18" height="18" rx="3" />
             <rect x="258" y="210" width="18" height="18" rx="3" />
           </g>
           <g className="rz-coin">
-            <circle cx="170" cy="388" r="58" fill="#F5B82E" stroke="var(--rz-splash-bg)" strokeWidth="12" />
+            <circle cx="170" cy="388" r="58" fill="var(--gold)" stroke="var(--rz-splash-bg)" strokeWidth="12" />
             <g
               fill="none"
               stroke="currentColor"

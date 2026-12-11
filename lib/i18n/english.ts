@@ -195,6 +195,11 @@ export const english: Dict = {
     quickRemove: (name: string) => `Remove ${name || "this expense"}`,
     quickSaveAll: (amount) => `Save all · ${amount}`,
     quickEdit: (text) => `Edit: ${text}`,
+    quickNeedAmount: (name) => `Enter the amount for ${name || "this item"}`,
+    quickFixAmount: (name) => `Fix the amount for ${name || "this item"}`,
+    quickHowTitle: "How it works",
+    quickHow: ["Type it like a WhatsApp message", "Tap Read it", "Check it, then Save"],
+    todayEntries: "Today's entries",
     manualToggle: "Or fill it in yourself",
     todayShort: (amount) => `Today ${amount}`,
     quickAdded: (amount: string, n: number) => (n === 1 ? `Added · ${amount}` : `Added · ${amount} (${n} expenses)`),
@@ -300,11 +305,8 @@ export const english: Dict = {
     accountDeleted: "Account deleted",
     sectionHome: "Home",
     sectionYou: "You",
-    sectionLook: "Appearance",
     sectionMore: "More",
     language: "Language",
-    theme: "Colour",
-    themeAria: (name) => `${name} colour`,
     newCode: "Make a new code",
     newCodeConfirm: "The old code will stop working. Make a new one?",
     newCodeDone: "New code ready",
@@ -346,14 +348,6 @@ export const english: Dict = {
     installFirst: "Install the app on your home screen to get reminders",
     pushTitle: "Logged today's spending?",
     pushBody: "Takes 5 seconds. Do it now before you forget.",
-  },
-
-  themes: {
-    green: "Green",
-    blue: "Blue",
-    purple: "Purple",
-    pink: "Pink",
-    orange: "Orange",
   },
 
   pwa: {

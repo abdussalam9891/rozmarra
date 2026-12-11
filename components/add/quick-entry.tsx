@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { PencilLine } from "lucide-react";
+import { PencilLine, TriangleAlert } from "lucide-react";
 import { toast } from "sonner";
 import { useBackend } from "@/components/backend/backend-provider";
 import { CountTo } from "@/components/count-to";
@@ -17,6 +17,7 @@ import { UNDO_TOAST_MS } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { Composer } from "./composer";
 import { cardAmountId, QuickCard } from "./quick-card";
+import { SaveBar } from "./save-bar";
 import type { useSaveBills } from "./use-save-bills";
 
 const newId = () => crypto.randomUUID();
@@ -177,16 +178,25 @@ export function QuickEntry({
     });
   }
 
-  /** Puts the cursor in the first amount that is missing or wrong. False: there is none. */
-  function goToMissing(except?: string): boolean {
+  /** Scrolls to the first card whose amount is missing or wrong, and puts the cursor in it. */
+  function goToMissing(except?: string) {
     const card = cards.find((c) => c.id !== except && cardAmount(c).error !== null);
-    if (card) document.getElementById(cardAmountId(card.id))?.focus();
-    return card !== undefined;
+    const amount = card && document.getElementById(cardAmountId(card.id));
+    if (!amount) return;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    amount.focus({ preventScroll: true });
+    amount.closest("li")?.scrollIntoView({ block: "center", behavior: still ? "auto" : "smooth" });
   }
 
   // Null while any card has no (or a wrong) amount: then there is nothing to save yet.
   const bills = cardsToBills(cards);
   const total = cardsTotal(cards);
+  const blocked = cards.find((c) => cardAmount(c).error !== null);
+  const reason = blocked
+    ? blocked.amountText.trim() === ""
+      ? t.add.quickNeedAmount(blocked.item.trim())
+      : t.add.quickFixAmount(blocked.item.trim())
+    : null;
 
   async function saveAll() {
     if (saving) return;
@@ -232,7 +242,7 @@ export function QuickEntry({
   }
 
   return (
-    <section className="flex flex-1 flex-col px-5 pt-2">
+    <section className="flex flex-col px-5 pt-2">
       <button
         type="button"
         onClick={edit}
@@ -245,16 +255,22 @@ export function QuickEntry({
       </button>
 
       <h2 className="rz-enter font-display pt-6 pb-4 text-[32px] tabular-nums">
-        <CountTo paise={total.paise} from={0} format={(amount) => t.add.quickTotal(total.count, amount)} />
+        <span className="inline-block border-b-3 border-gold pb-1">
+          <CountTo paise={total.paise} from={0} format={(amount) => t.add.quickTotal(total.count, amount)} />
+        </span>
       </h2>
 
       {(missed > 0 || failed) && (
-        <p role="status" className="mb-3 rounded-[14px] bg-up/10 px-4 py-2.5 text-[13px] font-medium text-up-ink">
+        <p
+          role="status"
+          className="mb-3 flex items-start gap-2 rounded-[14px] bg-notice px-3.5 py-2.5 text-[13px] font-medium text-notice-ink"
+        >
+          <TriangleAlert className="h-[1lh] w-4 shrink-0" aria-hidden />
           {missed > 0 ? t.add.quickMissed(missed) : t.add.quickFailed}
         </p>
       )}
 
-      <ul className="flex flex-col gap-2 pb-2" aria-label={t.add.quickCardsAria}>
+      <ul className="flex flex-col gap-2" aria-label={t.add.quickCardsAria}>
         {cards.map((card, i) => (
           <QuickCard
             key={card.id}
@@ -264,12 +280,12 @@ export function QuickEntry({
             askAmount={card.id === askId}
             onChange={(patch) => setCards((all) => all.map((c) => (c.id === card.id ? { ...c, ...patch } : c)))}
             onRemove={() => remove(card)}
-            onAmountDone={() => void goToMissing(card.id)}
+            onAmountDone={() => goToMissing(card.id)}
           />
         ))}
       </ul>
 
-      <div className="rz-save-bar sticky bottom-[var(--tabbar-clear)] z-10 -mx-5 mt-auto bg-gradient-to-t from-background from-70% to-transparent px-5 pt-4 pb-3">
+      <SaveBar reason={reason} onReason={() => goToMissing()}>
         <button
           type="button"
           onClick={() => void saveAll()}
@@ -278,12 +294,12 @@ export function QuickEntry({
           aria-disabled={!bills || undefined}
           className={cn(
             "h-14 w-full rounded-full text-[17px] font-semibold tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-            saving || !bills ? "bg-sunk text-ink-2" : "bg-ink text-paper",
+            saving || !bills ? "bg-sunk text-ink-2" : "bg-primary text-primary-foreground",
           )}
         >
           {saving ? t.common.saving : t.add.quickSaveAll(formatINR(total.paise))}
         </button>
-      </div>
+      </SaveBar>
     </section>
   );
 }

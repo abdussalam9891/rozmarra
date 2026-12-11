@@ -22,7 +22,7 @@ export function Toaster() {
       mobileOffset={{ bottom: "var(--toast-bottom)", left: "0.75rem", right: "0.75rem" }}
       icons={{
         success: <CircleCheck className="size-5 text-gold" aria-hidden />,
-        error: <CircleAlert className="size-5 text-[#f4a99f]" aria-hidden />,
+        error: <CircleAlert className="size-5 text-danger-on-ink" aria-hidden />,
         warning: <TriangleAlert className="size-5 text-gold" aria-hidden />,
         info: <Info className="size-5 text-paper/70" aria-hidden />,
         loading: <Loader2 className="size-5 animate-spin text-paper/70" aria-hidden />,

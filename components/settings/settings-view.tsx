@@ -14,7 +14,6 @@ import {
   updateDisplayNameAction,
 } from "@/lib/actions/spaces";
 import type { MonthKey } from "@/lib/dates";
-import type { Theme } from "@/lib/prefs";
 import type { RecurringBill, RecurringCategory } from "@/lib/recurring-data";
 import type { MySpace, SpaceMember } from "@/lib/spaces";
 import { RecurringSettings } from "@/components/recurring/recurring-settings";
@@ -36,7 +35,6 @@ type Props = {
   space: MySpace;
   spaces: MySpace[];
   members: SpaceMember[];
-  theme: Theme;
   /** Month to export: the one the user was looking at before opening Settings. */
   exportMonth: MonthKey;
   recurring: RecurringBill[];
@@ -50,7 +48,6 @@ export function SettingsView({
   space,
   spaces,
   members,
-  theme,
   exportMonth,
   recurring,
   recurringCategories,
@@ -215,11 +212,11 @@ export function SettingsView({
         </section>
       )}
 
-      {/* Language and colour */}
+      {/* Language */}
       <section>
-        <SectionLabel>{t.settings.sectionLook}</SectionLabel>
+        <SectionLabel>{t.settings.language}</SectionLabel>
         <SettingsCard>
-          <DisplayPrefs initialTheme={theme} />
+          <DisplayPrefs />
         </SettingsCard>
       </section>
 

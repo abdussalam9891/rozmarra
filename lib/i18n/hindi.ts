@@ -195,6 +195,11 @@ export const hindi: Dict = {
     quickRemove: (name: string) => `${name || "यह खर्च"} हटाएँ`,
     quickSaveAll: (amount) => `सब सेव करें · ${amount}`,
     quickEdit: (text) => `बदलें: ${text}`,
+    quickNeedAmount: (name) => `${name || "इस चीज़"} की रकम डालें`,
+    quickFixAmount: (name) => `${name || "इस चीज़"} की रकम ठीक करें`,
+    quickHowTitle: "कैसे लिखें",
+    quickHow: ["जैसे WhatsApp पर लिखते हैं", "समझो दबाएँ", "जाँचकर सेव करें"],
+    todayEntries: "आज की एंट्रियाँ",
     manualToggle: "या खुद भरें",
     todayShort: (amount) => `आज ${amount}`,
     quickAdded: (amount: string, n: number) => (n === 1 ? `लिख लिया · ${amount}` : `लिख लिया · ${amount} (${n} खर्च)`),
@@ -300,11 +305,8 @@ export const hindi: Dict = {
     accountDeleted: "अकाउंट हट गया",
     sectionHome: "घर",
     sectionYou: "आप",
-    sectionLook: "ऐप का रूप",
     sectionMore: "और",
     language: "भाषा",
-    theme: "रंग",
-    themeAria: (name) => `${name} रंग`,
     newCode: "नया कोड बनाएँ",
     newCodeConfirm: "पुराना कोड बंद हो जाएगा। नया बनाएँ?",
     newCodeDone: "नया कोड बन गया",
@@ -346,14 +348,6 @@ export const hindi: Dict = {
     installFirst: "इसके लिए पहले ऐप को होम स्क्रीन पर इंस्टॉल करें",
     pushTitle: "आज का खर्च लिखा?",
     pushBody: "5 सेकंड लगेंगे। अभी लिख लें, कल भूल जाएँगे।",
-  },
-
-  themes: {
-    green: "हरा",
-    blue: "नीला",
-    purple: "बैंगनी",
-    pink: "गुलाबी",
-    orange: "नारंगी",
   },
 
   pwa: {

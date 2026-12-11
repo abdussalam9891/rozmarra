@@ -15,7 +15,7 @@ const TABS = [
 ] as const;
 
 /**
- * A floating pill, 12px off the sides and bottom. One ink indicator sits
+ * A floating pill, 12px off the sides and bottom. One red indicator sits
  * behind the active tab and slides (transform, spring) to the tapped tab at
  * once, before the next screen arrives.
  */
@@ -43,7 +43,7 @@ export function BottomNav() {
         {shownIndex >= 0 && (
           <li
             aria-hidden
-            className="pointer-events-none absolute top-1.5 bottom-1.5 left-1.5 w-[calc((100%-0.75rem)/3)] rounded-full bg-ink transition-transform duration-[var(--dur-enter)] ease-[var(--ease-spring)]"
+            className="pointer-events-none absolute top-1.5 bottom-1.5 left-1.5 w-[calc((100%-0.75rem)/3)] rounded-full bg-brand transition-transform duration-[var(--dur-enter)] ease-[var(--ease-spring)]"
             style={{ transform: `translateX(${shownIndex * 100}%)` }}
           />
         )}
@@ -58,7 +58,7 @@ export function BottomNav() {
                 onClick={() => setTapped({ index: i, from: pathname })}
                 className={cn(
                   "flex h-full flex-col items-center justify-center gap-0.5 rounded-full text-xs font-medium outline-none transition-colors duration-[var(--dur-state)] focus-visible:ring-2 focus-visible:ring-ring",
-                  shown ? "text-paper" : "text-ink-2",
+                  shown ? "text-primary-foreground" : "text-ink-2",
                 )}
               >
                 <TabContent Icon={Icon} label={t.nav[key]} />

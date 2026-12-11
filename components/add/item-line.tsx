@@ -1,6 +1,7 @@
 "use client";
 
 import { Minus, Plus } from "lucide-react";
+import { FieldError } from "@/components/field-error";
 import { useT } from "@/components/i18n/i18n-provider";
 import { Input } from "@/components/ui/input";
 import type { AddItem } from "@/lib/add-data";
@@ -77,9 +78,7 @@ export function ItemLine({ item, line, onStep, onPriceChange }: Props) {
           />
         </div>
         {invalid && (
-          <span role="alert" className="text-[13px] text-danger">
-            {t.add.priceInvalid}
-          </span>
+          <FieldError role="alert">{t.add.priceInvalid}</FieldError>
         )}
       </div>
     </li>

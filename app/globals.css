@@ -19,11 +19,15 @@
   --color-brand: var(--brand);
   --color-brand-soft: var(--brand-soft);
   --color-gold: var(--gold);
+  --color-gold-ink: var(--gold-ink);
+  --color-notice: var(--notice);
+  --color-notice-ink: var(--notice-ink);
   --color-up: var(--up);
   --color-down: var(--down);
   --color-up-ink: var(--up-ink);
   --color-down-ink: var(--down-ink);
   --color-danger: var(--danger);
+  --color-danger-on-ink: var(--danger-on-ink);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -64,26 +68,36 @@
 
 :root {
   /* ---- Rozmarra tokens (docs/redesign-brief.md §2) ----
-   * Paper, ink and gold never change. A colour theme changes only --brand and
-   * --brand-soft (see [data-theme] below and THEME_HEX in lib/prefs.ts). */
-  --paper: #f7f3ea;
-  --surface: #fffdf8;
-  --sunk: #efe9dc;
-  --line: rgba(20, 32, 26, 0.08);
-  --ink: #14201a;
-  --ink-2: #5c6660;
-  --ink-3: #8d948f;
-  --brand: #14532d;
-  --brand-soft: rgba(20, 83, 45, 0.08);
-  --gold: #f2b33d;
+   * Bahi-khata: the red cloth-bound shop ledger. Madder red, turmeric (haldi), warm
+   * paper. Tints are mixed from these, so changing one changes all of it.
+   * Components use the tokens, never a colour of their own. Contrast is checked in
+   * lib/brand.test.ts; --brand, --paper and --gold are repeated in lib/brand.ts. */
+  --paper: #f7f4ee;
+  --surface: #fffdf9;
+  --sunk: #ede8de;
+  --line: color-mix(in srgb, var(--ink) 8%, transparent);
+  --ink: #1c1917;
+  --ink-2: #6b6560;
+  --ink-3: #958e87;
+  --brand: #8a1c1c;
+  --brand-soft: color-mix(in srgb, var(--brand) 8%, transparent);
+  /* The accent. As a background it takes --gold-ink only, never light text. */
+  --gold: #e9a820;
+  --gold-ink: var(--ink);
   --up: #b4532a;
   --down: #2f7a4d;
   /* Darker shades for small text on tints and --sunk (AA 4.5:1); --up/--down are for marks. */
   --up-ink: #9c4523;
   --down-ink: #26663f;
-  --danger: #b42318;
+  /* Errors and deleting: burnt orange, because red is the brand. Always with an icon or a verb.
+     Text in it goes on --paper or --surface; on --sunk it is too faint (4.44:1). */
+  --danger: #b54708;
+  --danger-on-ink: #f7a66b;
+  /* "Please note": offline, something left out. Haldi-tinted paper. */
+  --notice: #fbefd3;
+  --notice-ink: var(--ink);
 
-  /* Category tints: the full colour on the icon, 12% of it behind. Muted, no neon. */
+  /* Category colours, for the Insights bars. The icons themselves are plain ink. */
   --cat-forest: #2f6b47;
   --cat-clay: #b4532a;
   --cat-ochre: #b07d1a;
@@ -94,10 +108,10 @@
   --cat-rose: #b05a68;
   --cat-olive: #6b7233;
   --cat-stone: #7a7368;
-  --cat-ink: #14201a;
+  --cat-ink: var(--ink);
 
   /* Depth: only floating things (tab bar, sheets, toasts) get a shadow. */
-  --shadow-float: 0 10px 30px -12px rgba(20, 32, 26, 0.28);
+  --shadow-float: 0 10px 30px -12px color-mix(in srgb, var(--ink) 28%, transparent);
 
   /* Motion */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -111,6 +125,9 @@
   --tabbar-h: 64px;
   --tabbar-gap: 12px;
   --tabbar-clear: calc(var(--tabbar-h) + var(--tabbar-gap) + env(safe-area-inset-bottom));
+  /* The fixed Save bar (components/add/save-bar.tsx): 56px button, 12px under it,
+     16px of fade above. With a reason line on top it is one 48px row taller. */
+  --savebar-h: 84px;
   /* Where toasts float: above what's fixed at the bottom of this screen (rules below). */
   --toast-bottom: calc(env(safe-area-inset-bottom) + 16px);
 
@@ -131,8 +148,9 @@
   --accent-foreground: var(--ink);
   --destructive: var(--danger);
   --border: var(--line);
-  --input: rgba(20, 32, 26, 0.14);
-  --ring: var(--brand);
+  --input: color-mix(in srgb, var(--ink) 14%, transparent);
+  /* Focus is ink: in brand red a focused field would look like a wrong one. */
+  --ring: var(--ink);
   --chart-1: var(--cat-forest);
   --chart-2: var(--cat-clay);
   --chart-3: var(--cat-ochre);
@@ -152,16 +170,33 @@
   --sidebar-ring: var(--brand);
 }
 
-/* Toasts clear the floating tab bar, and on Add/Edit also the sticky Save
-   button (56px pill + its 12px/16px padding), so Undo never covers Save. */
+/* Toasts clear the floating tab bar, and on Add/Edit also the Save bar, so
+   Undo never covers Save. */
 :root:has(.rz-tabbar) {
   --toast-bottom: calc(var(--tabbar-clear) + 10px);
 }
+:root:has(.rz-save-bar[data-reason]) {
+  --savebar-h: 132px;
+}
 :root:has(.rz-save-bar) {
-  --toast-bottom: calc(var(--tabbar-clear) + 84px + 6px);
+  --toast-bottom: calc(var(--tabbar-clear) + var(--savebar-h) - 8px);
   /* A focused field scrolls to a spot clear of the Save bar and the header. */
-  scroll-padding-top: calc(env(safe-area-inset-top) + 72px);
-  scroll-padding-bottom: calc(var(--tabbar-clear) + 96px);
+  scroll-padding-top: calc(env(safe-area-inset-top) + 68px);
+  scroll-padding-bottom: calc(var(--tabbar-clear) + var(--savebar-h));
+}
+/* Room for the bar at the end of the page. The shell adds the tab bar and the
+   safe area (--tabbar-clear) under it. Checked in e2e/add.spec.ts. */
+.rz-add:has(.rz-save-bar) {
+  padding-bottom: var(--savebar-h);
+}
+.rz-save-bar::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 100%;
+  height: 16px;
+  background: linear-gradient(to top, var(--background), transparent);
+  pointer-events: none;
 }
 /* Paper from the Save bar down to the screen's edge, so nothing on the page
    shows in the gap between the bar and the tabs. */
@@ -172,29 +207,6 @@
   top: 100%;
   height: var(--tabbar-clear);
   background: var(--background);
-}
-
-/*
- * Colour themes (Settings → Rang / Colour). Forest green is the default above.
- * A theme changes only --brand and --brand-soft. Each is the Tailwind 800
- * shade: white text on it passes 4.5:1 against --surface.
- * Keep in sync with THEME_HEX in lib/prefs.ts.
- */
-[data-theme="blue"] {
-  --brand: #1e40af;
-  --brand-soft: rgba(30, 64, 175, 0.08);
-}
-[data-theme="purple"] {
-  --brand: #6b21a8;
-  --brand-soft: rgba(107, 33, 168, 0.08);
-}
-[data-theme="pink"] {
-  --brand: #9d174d;
-  --brand-soft: rgba(157, 23, 77, 0.08);
-}
-[data-theme="orange"] {
-  --brand: #9a3412;
-  --brand-soft: rgba(154, 52, 18, 0.08);
 }
 
 @layer base {
@@ -327,6 +339,15 @@
 .rz-thinking {
   animation: rz-thinking 900ms ease-in-out infinite alternate;
 }
+/* Save was tapped without a category: the tiles shake once (a new key replays it). */
+.rz-shake {
+  animation: rz-shake 250ms var(--ease-out);
+}
+@keyframes rz-shake {
+  20% { transform: translateX(-6px); }
+  45% { transform: translateX(5px); }
+  70% { transform: translateX(-3px); }
+}
 @keyframes rz-shimmer {
   to { transform: translateX(100%); }
 }
@@ -392,10 +413,8 @@
  * fades and lifts away 1150–1420. Ease-out-expo curves throughout.
  */
 .rz-splash {
-  --rz-splash-bg: #fcf9ee; /* = manifest background_color, the OS splash */
-  /* The logo's own green (public/icons), not the theme: the launch screen
-     matches the home-screen icon whatever colour the phone has picked. */
-  --rz-brand: #14532d;
+  --rz-splash-bg: var(--paper); /* = manifest background_color, the OS splash */
+  --rz-brand: var(--brand);
   --rz-ease: cubic-bezier(0.16, 1, 0.3, 1);
   position: fixed;
   inset: 0;

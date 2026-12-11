@@ -2,6 +2,7 @@
 
 import { useT } from "@/components/i18n/i18n-provider";
 import { CategoryIcon } from "@/components/category-icon";
+import { FieldError } from "@/components/field-error";
 import { Input } from "@/components/ui/input";
 import type { AddCategory } from "@/lib/add-data";
 import { formatINR, paiseToInputValue } from "@/lib/money";
@@ -42,9 +43,9 @@ export function SplitAmounts({ categories, split, texts, onType, onLeave, tried 
               (left > 0 ? t.add.splitLeft(formatINR(left)) : t.add.splitOver(formatINR(-left)))}
           </p>
         </div>
-        <p id="split_help" aria-live="polite" className="text-[13px] font-normal text-danger">
-          {help}
-        </p>
+        <div id="split_help" aria-live="polite">
+          {help && <FieldError>{help}</FieldError>}
+        </div>
       </div>
       <ul className="flex flex-col gap-2">
         {split.parts.map((part) => {

@@ -15,7 +15,7 @@
  *
  * Bump VERSION to drop all old caches on the next visit.
  */
-const VERSION = "v5"; // v5: daily reminder notifications
+const VERSION = "v6"; // v6: new logo colours
 const STATIC_CACHE = `rz-static-${VERSION}`;
 const PAGE_CACHE = `rz-pages-${VERSION}`;
 const APP_PAGES = ["/add", "/history", "/insights"];

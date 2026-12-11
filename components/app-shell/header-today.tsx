@@ -18,7 +18,7 @@ export function HeaderTodaySlot() {
   const pathname = usePathname();
   const { paths } = useBackend();
   if (pathname !== paths.add) return null;
-  return <div id={SLOT_ID} className="mt-1 h-[18px] text-[13px] leading-[18px] text-ink-2 tabular-nums" />;
+  return <div id={SLOT_ID} className="mt-0.5 h-[21px] text-[13px] leading-[18px] text-ink-2 tabular-nums" />;
 }
 
 const noSubscribe = () => () => {};
@@ -39,5 +39,10 @@ export function HeaderToday({ paise, spaceId }: { paise: number; spaceId: string
   }, [offline, spaceId]);
 
   if (!slot) return null;
-  return createPortal(<CountTo paise={paise + waiting} format={t.add.todayShort} />, slot);
+  return createPortal(
+    <span className="inline-block border-b-3 border-gold">
+      <CountTo paise={paise + waiting} format={t.add.todayShort} />
+    </span>,
+    slot,
+  );
 }

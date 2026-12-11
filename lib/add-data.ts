@@ -1,8 +1,11 @@
 import { todayIST } from "@/lib/dates";
 import { toAddScreenData } from "@/lib/add-screen";
 import type { Unit } from "@/lib/bill-draft";
+import { billTitle, TODAY_ENTRIES } from "@/lib/history";
+import { displayName } from "@/lib/i18n";
 import { getT } from "@/lib/i18n/server";
 import type { CategoryKey } from "@/lib/parse/categories";
+import { OTHER_CATEGORY } from "@/lib/other";
 import { createClient } from "@/lib/supabase/server";
 
 export type AddCategory = {
@@ -38,6 +41,9 @@ export type AddScreenData = {
   lastUnitPrices: Record<string, number>;
 };
 
+/** One of today's bills, as a small row under the composer. */
+export type TodayEntry = { id: string; title: string; emoji: string; totalPaise: number | null };
+
 /** Everything the Add screen needs, in parallel. All queries run under the caller's RLS. */
 export async function getAddScreenData(spaceId: string): Promise<AddScreenData> {
   const [supabase, t] = await Promise.all([createClient(), getT()]);
@@ -72,6 +78,32 @@ export async function getTodayTotalPaise(spaceId: string): Promise<number> {
     .is("deleted_at", null);
   if (error || !data) return 0;
   return data.reduce((sum, b) => sum + (b.total_paise ?? 0), 0);
+}
+
+/** The last few bills written for today (IST), newest first. RLS-scoped. */
+export async function getTodayEntries(spaceId: string): Promise<TodayEntry[]> {
+  const [supabase, t] = await Promise.all([createClient(), getT()]);
+  const { data, error } = await supabase
+    .from("bills")
+    .select("id, note, total_paise, categories(name, emoji), bill_items(items(name))")
+    .eq("space_id", spaceId)
+    .eq("spent_on", todayIST())
+    .is("deleted_at", null)
+    .order("created_at", { ascending: false })
+    .limit(TODAY_ENTRIES);
+  // Only a reminder of what's in: without it the screen still works.
+  if (error || !data) return [];
+  return data.map((b) => ({
+    id: b.id,
+    title: billTitle({
+      note: b.note,
+      is_other: b.categories.name === OTHER_CATEGORY,
+      category_name: displayName(t, b.categories.name),
+      items: b.bill_items.map((i) => ({ name: displayName(t, i.items.name) })),
+    }),
+    emoji: b.categories.emoji,
+    totalPaise: b.total_paise,
+  }));
 }
 
 /** Has anyone logged a bill in this space yet? (Drives the first-run hint.) */

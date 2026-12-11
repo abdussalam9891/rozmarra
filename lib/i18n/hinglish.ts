@@ -201,6 +201,12 @@ export const hinglish = {
     quickSaveAll: (amount: string) => `Save sab · ${amount}`,
     /** The one-line summary of what was typed, above the cards. */
     quickEdit: (text: string) => `Badlo: ${text}`,
+    /** Above "Save sab" while it can't be tapped yet. */
+    quickNeedAmount: (name: string) => `${name || "Is cheez"} ka amount daalo`,
+    quickFixAmount: (name: string) => `${name || "Is cheez"} ka amount sahi karo`,
+    quickHowTitle: "Kaise likhein",
+    quickHow: ["Jaise WhatsApp pe likhte ho", "Samjho dabao", "Check karke Save"],
+    todayEntries: "Aaj ki entries",
     manualToggle: "Ya khud bharo",
     /** Header: today's total so far. */
     todayShort: (amount: string) => `Aaj ${amount}`,
@@ -308,11 +314,8 @@ export const hinglish = {
     accountDeleted: "Account delete ho gaya",
     sectionHome: "Ghar",
     sectionYou: "Aap",
-    sectionLook: "App ka look",
     sectionMore: "Aur",
     language: "Bhasha",
-    theme: "Rang",
-    themeAria: (name: string) => `${name} rang`,
     newCode: "Naya code banao",
     newCodeConfirm: "Purana code band ho jayega. Naya banayein?",
     newCodeDone: "Naya code ban gaya",
@@ -355,14 +358,6 @@ export const hinglish = {
     installFirst: "Reminder ke liye pehle app home screen pe install karo",
     pushTitle: "Aaj ka kharcha likha?",
     pushBody: "5 second lagenge. Abhi likh lo, kal bhool jaoge.",
-  },
-
-  themes: {
-    green: "Green",
-    blue: "Blue",
-    purple: "Purple",
-    pink: "Pink",
-    orange: "Orange",
   },
 
   pwa: {

@@ -15,7 +15,7 @@ import {
 import { cn } from "@/lib/utils";
 
 /**
- * Built-in categories get a lucide icon and one muted tint (docs/redesign-brief.md).
+ * Built-in categories get a lucide icon, and one muted colour for their Insights bar.
  * Matched on the category's emoji, which is unique among the built-ins
  * (supabase/migrations/…_seed_globals.sql) and needs no extra data. Custom
  * categories with other emoji keep their emoji.
@@ -46,33 +46,28 @@ export function categoryTone(emoji: string): string {
 
 type Props = {
   emoji: string;
-  /** Tile diameter in px (icon is ~45% of it). */
+  /** Box it sits in, in px. The icon is 60% of it. */
   size?: number;
-  /** Inverted: full colour circle with a paper icon (selected tile on ink). */
+  /** On a red or ink background (a selected tile or chip). */
   inverted?: boolean;
   className?: string;
 };
 
-/** Round tinted tile: 12% of the category colour behind the full-colour icon. */
+/** One style for all: an ink line icon, nothing behind it. */
 export function CategoryIcon({ emoji, size = 36, inverted = false, className }: Props) {
   const look = categoryLook(emoji);
-  const tone = look?.tone ?? "var(--cat-stone)";
   return (
     <span
       aria-hidden
       className={cn(
-        "inline-flex shrink-0 items-center justify-center rounded-full transition-colors duration-[var(--dur-state)]",
+        "inline-flex shrink-0 items-center justify-center transition-colors duration-[var(--dur-state)]",
+        inverted ? "text-paper" : "text-ink",
         className,
       )}
-      style={{
-        width: size,
-        height: size,
-        backgroundColor: inverted ? "var(--paper)" : `color-mix(in srgb, ${tone} 12%, transparent)`,
-        color: tone,
-      }}
+      style={{ width: size, height: size }}
     >
       {look ? (
-        <look.Icon style={{ width: size * 0.47, height: size * 0.47 }} strokeWidth={1.9} />
+        <look.Icon style={{ width: size * 0.6, height: size * 0.6 }} strokeWidth={1.6} />
       ) : (
         <span style={{ fontSize: size * 0.5, lineHeight: 1 }}>{emoji}</span>
       )}
