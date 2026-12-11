@@ -184,9 +184,13 @@ export const hinglish = {
     quickRead: "Samjho",
     quickReading: "Padh rahe hain…",
     quickFailed: "Samajh nahi aaya, neeche khud bhar do",
+    quickMissed: (n: number) =>
+      n === 1 ? "1 cheez samajh nahi aayi — khud daal do" : `${n} cheezein samajh nahi aayin — khud daal do`,
     quickCardsAria: "Jo samajh aaya",
     quickItem: "Kya liya?",
     quickAmount: "Amount",
+    /** In an empty amount box, which is narrow. */
+    quickHowMuch: "₹ kitna?",
     quickRemove: (name: string) => `${name || "Yeh kharcha"} hatao`,
     quickDiscard: "Rehne do",
     quickSaveAll: "Save sab",

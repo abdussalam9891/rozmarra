@@ -15,8 +15,8 @@ import { isBlocked, isRight, type EvalCase } from "./score";
 const PAUSE_MS = 5_000;
 
 const percent = (n: number, of: number) => (of === 0 ? "-" : `${((100 * n) / of).toFixed(1)}% (${n}/${of})`);
-const show = (items: { item: string; amount: number; category: string; when: string }[]) =>
-  items.map((i) => `${i.item || "?"} ₹${i.amount} ${i.category} ${i.when}`).join("; ") || "(nothing)";
+const show = (items: { item: string; amount: number | null; category: string; when: string }[]) =>
+  items.map((i) => `${i.item || "?"} ₹${i.amount ?? "?"} ${i.category} ${i.when}`).join("; ") || "(nothing)";
 
 export async function run(name: ProviderName): Promise<number> {
   const config = getAiConfig(process.env, name);
@@ -79,7 +79,7 @@ export async function run(name: ProviderName): Promise<number> {
     console.log(`\n#${test.id} [${test.tag}, ${by}] ${JSON.stringify(test.text)}`);
     console.log(`  expected: ${show(test.expect.map((e) => ({ ...e, when: `${e.days} days ago` })))}`);
     console.log(
-      `  got:      ${error ? `error: ${error}` : show(got.map((g) => ({ item: g.item, amount: g.amount_paise / 100, category: g.category, when: g.date })))}`,
+      `  got:      ${error ? `error: ${error}` : show(got.map((g) => ({ item: g.item, amount: g.amount_paise === null ? null : g.amount_paise / 100, category: g.category, when: g.date })))}`,
     );
   }
   return 0;

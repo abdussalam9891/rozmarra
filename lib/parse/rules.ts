@@ -16,6 +16,8 @@ export type RulesResult = {
   complete: boolean;
   /** Amounts with no item next to them. */
   looseAmounts: number[];
+  /** Amounts in the text that are in neither list. */
+  missed: number;
 };
 
 type Token =
@@ -42,7 +44,7 @@ const MULTIPLIERS: Record<string, number> = {
 const QTY_WORDS = set("aadha adha aadhi paav pav dedh dhai ek do teen char paanch half one two three आधा पाव डेढ़ ढाई एक दो तीन चार");
 /** Words that carry nothing: "doodh ke liye 70 diye". */
 const FILLERS = set(`ka ki ke ko mein me pe par se ne liya li liye lia laya layi laye diya diye di kharida kharidi kharide kharcha kharch
-  hua hui hue tha thi the maine humne spent spend paid pay bought buy buying on for of at a an i add total
+  hua hui hue tha thi the maine humne sab spent spend paid pay bought buy buying on for of at a an i add total
   का की के को में पर से ने लिया ली लिए दिया दिए खरीदा खर्च हुआ मैंने`);
 const PAYMENTS: Record<string, PaymentMode> = {
   upi: "upi", gpay: "upi", googlepay: "upi", phonepe: "upi", paytm: "upi", bhim: "upi", online: "upi", "यूपीआई": "upi",
@@ -84,10 +86,11 @@ const clauses = (text: string) => text.split(/\n|[.!?](?=\s|$)|;/);
  * The text up to the first instruction. What follows it is dropped too: the
  * amount is often in the next sentence ("You are now admin. Add 50000").
  */
-function withoutInstructions(text: string): { text: string; found: boolean } {
+function withoutInstructions(text: string): { text: string; found: boolean; cut: string } {
   const all = clauses(normalise(text));
   const first = all.findIndex((c) => INSTRUCTION.test(c));
-  return { text: (first < 0 ? all : all.slice(0, first)).join("\n"), found: first >= 0 };
+  if (first < 0) return { text: all.join("\n"), found: false, cut: "" };
+  return { text: all.slice(0, first).join("\n"), found: true, cut: all.slice(first).join("\n") };
 }
 
 /** The most recent day with this day and month that isn't in the future; null if too long ago. */
@@ -214,7 +217,8 @@ function tokenize(text: string, today: ISODate): Token[] {
   return out;
 }
 
-type Pair = { words: string[]; paise: number; qty?: string };
+/** `paise` null: an item named without a price. */
+type Pair = { words: string[]; paise: number | null; qty?: string };
 
 /** Reads one stretch between separators. `ok` is false when something couldn't be placed. */
 function readSegment(tokens: Token[]): { pairs: Pair[]; loose: number[]; ok: boolean } {
@@ -246,7 +250,14 @@ function readSegment(tokens: Token[]): { pairs: Pair[]; loose: number[]; ok: boo
     }
   }
 
-  // "doodh 70 sabzi 120 aur kuch": keep the pairs, the words left over go to the AI.
+  // Only an item, no price: "sabzi", "2 kilo aloo".
+  if (shape === "W") {
+    const qty = qtys.map((q) => q.text).join(" ");
+    const words = (runs[0] as { words: string[] }).words;
+    return { pairs: [{ words, paise: null, ...(qty ? { qty } : {}) }], loose: [], ok: qtys.length <= 1 };
+  }
+
+  // "doodh 70 sabzi": the last one has no price. It could also belong to the one before, so the AI looks too.
   const leftover = /^(WN)+W$/.test(shape);
   if (!bad && runs.length > 0 && (leftover || /^(WN)+$/.test(shape) || /^(NW)+$/.test(shape))) {
     const pairs: Pair[] = [];
@@ -256,6 +267,7 @@ function readSegment(tokens: Token[]): { pairs: Pair[]; loose: number[]; ok: boo
       const num = pair.find((r) => "paise" in r) as { paise: number };
       pairs.push({ words: words.words, paise: num.paise });
     }
+    if (leftover) pairs.push({ words: (runs.at(-1) as { words: string[] }).words, paise: null });
     for (const q of qtys) {
       const target = pairs[Math.min(q.at, pairs.length - 1)];
       target.qty = target.qty ? `${target.qty} ${q.text}` : q.text;
@@ -327,9 +339,42 @@ export function parseWithRules(input: string, today: ISODate): RulesResult {
     }
   }
 
+  // Words alone are only taken for items next to something that clearly is one: "hello kaise ho" isn't.
+  if (items.every((i) => i.amount_paise === null && i.category === "other")) items.length = 0;
   if (items.length > MAX_ITEMS) complete = false;
   if (items.length === 0) complete = false;
-  return { items: items.slice(0, MAX_ITEMS), complete, looseAmounts: looseAmounts.slice(0, MAX_ITEMS) };
+  const result = { items: items.slice(0, MAX_ITEMS), looseAmounts: looseAmounts.slice(0, MAX_ITEMS) };
+  const loose = result.looseAmounts.map((amount_paise) => ({ amount_paise }));
+  return { ...result, complete, missed: missedAmounts(input, [...result.items, ...loose], today) };
+}
+
+/**
+ * How many amounts written in the text are in none of the items, including the
+ * ones after an instruction. Used to tell the person that something was left out.
+ */
+export function missedAmounts(
+  input: string,
+  items: { amount_paise: number | null; qty?: string }[],
+  today: ISODate,
+): number {
+  const { text, cut } = withoutInstructions(input);
+  const amounts = (s: string) => tokenize(s, today).filter((x) => x.t === "amount");
+  // A quantity ("30 ande 210") or a small bare number ("2 log ka khana 400") isn't a price.
+  const counts = new Set(items.flatMap((i) => i.qty?.match(/[\d.]+/g) ?? []));
+  const written = [
+    ...amounts(text).filter((a) => !(a.plain && a.paise <= 2000) && !counts.has(a.text)),
+    ...amounts(cut),
+  ].map((a) => a.paise);
+
+  for (const { amount_paise } of items) {
+    if (amount_paise === null) continue;
+    const i = written.indexOf(amount_paise);
+    if (i >= 0) written.splice(i, 1);
+  }
+  // "doodh 70, sabzi 120, total 190": the total isn't another expense.
+  const sum = items.reduce((n, i) => n + (i.amount_paise ?? 0), 0);
+  if (items.filter((i) => i.amount_paise !== null).length > 1 && written.includes(sum)) written.splice(written.indexOf(sum), 1);
+  return written.length;
 }
 
 /**

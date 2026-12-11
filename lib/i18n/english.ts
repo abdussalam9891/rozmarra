@@ -180,9 +180,13 @@ export const english: Dict = {
     quickRead: "Read it",
     quickReading: "Reading…",
     quickFailed: "Couldn't understand that. Please fill it in below",
+    quickMissed: (n: number) =>
+      n === 1 ? "1 thing wasn't understood — please add it yourself" : `${n} things weren't understood — please add them yourself`,
     quickCardsAria: "What we understood",
     quickItem: "What was it?",
     quickAmount: "Amount",
+    /** In an empty amount box, which is narrow. */
+    quickHowMuch: "₹ price?",
     quickRemove: (name: string) => `Remove ${name || "this expense"}`,
     quickDiscard: "Cancel",
     quickSaveAll: "Save all",

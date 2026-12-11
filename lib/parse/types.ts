@@ -13,7 +13,8 @@ export const MAX_DAYS_BACK = 60;
 export type ParsedItem = {
   /** "" when only an amount was understood. */
   item: string;
-  amount_paise: number;
+  /** Null: named without a price ("doodh 70, sabzi"). The card asks for it. */
+  amount_paise: number | null;
   qty?: string;
   category: CategoryKey;
   date: ISODate;
@@ -28,4 +29,9 @@ export type ParseResult = {
   items: ParsedItems;
   /** Something couldn't be read: say so, and show what was. */
   failed: boolean;
+  /** Expenses left out (not trusted or not understood). The person is always told. */
+  missed: number;
 };
+
+/** The AI's checked items, and how many of its items the checks threw away. */
+export type AiItems = { items: ParsedItems; dropped: number };

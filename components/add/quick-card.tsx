@@ -8,10 +8,9 @@ import type { AddCategory } from "@/lib/add-data";
 import { dateChoiceFor, PAYMENT_MODES } from "@/lib/bill-draft";
 import { dayLabel, todayIST, yesterdayIST } from "@/lib/dates";
 import { cardAmount, type Card } from "@/lib/parse/cards";
+import { cn } from "@/lib/utils";
 import { DateChips } from "./bill-meta-row";
 import { Chip } from "./chip";
-
-export const cardAmountId = (id: string) => `quick_amount_${id}`;
 
 // Keeps a field clear of the sticky Save bar when focus scrolls it into view.
 const field =
@@ -20,22 +19,22 @@ const field =
 type Props = {
   card: Card;
   categories: AddCategory[];
-  /** Save was tapped: an empty amount is now an error too. */
-  tried: boolean;
   onChange: (patch: Partial<Card>) => void;
   onRemove: () => void;
 };
 
 /** One expense understood from the text. Everything on it can be changed. */
-export function QuickCard({ card, categories, tried, onChange, onRemove }: Props) {
+export function QuickCard({ card, categories, onChange, onRemove }: Props) {
   const t = useT();
   const [open, setOpen] = useState<"category" | "date" | "payment" | null>(null);
   const toggle = (what: typeof open) => setOpen((o) => (o === what ? null : what));
   const today = todayIST();
   const category = categories.find((c) => c.id === card.categoryId);
   const { error } = cardAmount(card);
-  const showError = error !== null && (tried || card.amountText.trim() !== "");
-  const amountId = cardAmountId(card.id);
+  // No price yet: the box asks for it. That's a question, not an error.
+  const empty = card.amountText.trim() === "";
+  const showError = error !== null && !empty;
+  const amountId = `quick_amount_${card.id}`;
 
   return (
     <li className="rz-enter flex flex-col gap-1.5 rounded-[18px] bg-surface p-3">
@@ -50,24 +49,30 @@ export function QuickCard({ card, categories, tried, onChange, onRemove }: Props
           className={`${field} min-w-0 flex-1 px-3`}
         />
         <div className="relative w-24 shrink-0">
-          <span
-            aria-hidden
-            className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[15px] text-ink-3"
-          >
-            ₹
-          </span>
+          {!empty && (
+            <span
+              aria-hidden
+              className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[15px] text-ink-3"
+            >
+              ₹
+            </span>
+          )}
           <Input
             id={amountId}
             aria-label={t.add.quickAmount}
             inputMode="numeric"
             autoComplete="off"
             enterKeyHint="done"
-            placeholder="0"
+            placeholder={t.add.quickHowMuch}
             value={card.amountText}
             onChange={(e) => onChange({ amountText: e.target.value })}
             aria-invalid={showError || undefined}
             aria-describedby={showError ? `${amountId}_error` : undefined}
-            className={`${field} pr-2 pl-7 tabular-nums`}
+            className={cn(
+              field,
+              "pr-2 tabular-nums",
+              empty ? "bg-paper pl-3 ring-2 ring-gold placeholder:text-ink-2" : "pl-7",
+            )}
           />
         </div>
         <button

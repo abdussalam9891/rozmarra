@@ -1,7 +1,7 @@
 // Server only.
 import type { ISODate } from "@/lib/dates";
 import type { CategoryKey } from "@/lib/parse/categories";
-import type { ParsedItems } from "@/lib/parse/types";
+import type { AiItems } from "@/lib/parse/types";
 import type { AiConfig } from "./config";
 import { AiError, AiRateLimited } from "./errors";
 
@@ -15,7 +15,7 @@ export interface ExpenseProvider {
     categories: readonly CategoryKey[],
     todayIST: ISODate,
     signal: AbortSignal,
-  ): Promise<ParsedItems>;
+  ): Promise<AiItems>;
 }
 
 /** SDKs are loaded on first use, so only the chosen one is. */
@@ -32,7 +32,7 @@ export async function askAi(
   categories: readonly CategoryKey[],
   todayIST: ISODate,
   timeoutMs = AI_TIMEOUT_MS,
-): Promise<ParsedItems> {
+): Promise<AiItems> {
   const deadline = Date.now() + timeoutMs;
   const signal = AbortSignal.timeout(timeoutMs);
   // Even if an SDK is slow to notice the signal, nobody waits longer than this.

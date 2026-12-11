@@ -356,7 +356,7 @@ export function AddBillForm({
 
   /** "Likh ke daalo" understood only part of it: put that part in the form, unless it's in use. */
   function prefill(item: ParsedItem, itemCategoryId: string | null): boolean {
-    if (amountText.trim() !== "" || lines.length > 0 || picked.ids.length > 0) return false;
+    if (item.amount_paise === null || amountText.trim() !== "" || lines.length > 0 || picked.ids.length > 0) return false;
     setAmountText(paiseToInputValue(item.amount_paise));
     setDate(dateChoiceFor(item.date, todayIST(), yesterdayIST()));
     if (item.payment) setPaymentMode(item.payment);

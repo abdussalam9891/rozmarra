@@ -180,9 +180,13 @@ export const hindi: Dict = {
     quickRead: "समझो",
     quickReading: "पढ़ रहे हैं…",
     quickFailed: "समझ नहीं आया, नीचे खुद भर दें",
+    quickMissed: (n: number) =>
+      n === 1 ? "1 चीज़ समझ नहीं आई — खुद डाल दें" : `${n} चीज़ें समझ नहीं आईं — खुद डाल दें`,
     quickCardsAria: "जो समझ आया",
     quickItem: "क्या लिया?",
     quickAmount: "रकम",
+    /** In an empty amount box, which is narrow. */
+    quickHowMuch: "₹ कितना?",
     quickRemove: (name: string) => `${name || "यह खर्च"} हटाएँ`,
     quickDiscard: "रहने दें",
     quickSaveAll: "सब सेव करें",

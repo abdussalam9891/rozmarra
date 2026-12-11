@@ -29,7 +29,7 @@ export function toCards(items: ParsedItem[], categories: AddCategory[], newId: (
     id: newId(),
     // The quantity stays visible (and searchable) with the name: "aloo (2 kilo)".
     item: it.qty && it.item ? `${it.item} (${it.qty})` : it.item,
-    amountText: paiseToInputValue(it.amount_paise),
+    amountText: it.amount_paise === null ? "" : paiseToInputValue(it.amount_paise),
     categoryId: categoryFor(it.category, categories)?.id ?? "",
     date: it.date,
     payment: it.payment ?? "upi",

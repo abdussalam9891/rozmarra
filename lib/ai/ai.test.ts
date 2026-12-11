@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CATEGORY_KEYS } from "@/lib/parse/categories";
+import type { AiItems } from "@/lib/parse/types";
 import { getAiConfig } from "./config";
 import { AiError, AiRateLimited, aiErrorCode, retryAfterFromHeaders } from "./errors";
 import { systemPrompt, userPrompt } from "./prompt";
@@ -30,7 +31,7 @@ describe("getAiConfig", () => {
 
 describe("checkItems", () => {
   const item = { item: "gift", amount_paise: 30000, qty: "", category: "other", date: "today" };
-  const check = (text: string, ...items: object[]) => checkItems(JSON.stringify({ items }), text, today);
+  const check = (text: string, ...items: object[]) => checkItems(JSON.stringify({ items }), text, today).items;
 
   it("accepts a good item and works out the date here", () => {
     expect(check("kal gift 300 cash", { ...item, date: "yesterday" })).toEqual([
@@ -52,6 +53,19 @@ describe("checkItems", () => {
     expect(check("gift 300", ...Array(25).fill(item))).toHaveLength(20);
   });
 
+  it("keeps an item without a price", () => {
+    expect(check("gift 300, chashma", item, { ...item, item: "chashma", amount_paise: null })).toMatchObject([
+      { amount_paise: 30000 },
+      { item: "chashma", amount_paise: null },
+    ]);
+  });
+
+  it("counts everything it drops", () => {
+    const items = [item, { ...item, amount_paise: 99900 }, { ...item, item: "" }];
+    expect(checkItems(JSON.stringify({ items }), "gift 300", today).dropped).toBe(2);
+    expect(checkItems(JSON.stringify({ items: [item] }), "gift 300", today).dropped).toBe(0);
+  });
+
   it("throws on output that isn't the agreed JSON", () => {
     for (const bad of ["", null, "nope", "[]", '{"items":1}']) expect(() => checkItems(bad, "gift 300", today)).toThrow(AiError);
   });
@@ -65,17 +79,18 @@ describe("checkItems", () => {
 
 describe("askAi", () => {
   afterEach(() => void vi.useRealTimers());
-  const provider = (fn: () => Promise<never[]>) => {
+  const nothing: AiItems = { items: [], dropped: 0 };
+  const provider = (fn: () => Promise<AiItems>) => {
     const parseExpenses = vi.fn<ExpenseProvider["parseExpenses"]>(fn);
     return { parseExpenses };
   };
   const ask = (p: ExpenseProvider, ms?: number) => askAi(p, "gift 300", CATEGORY_KEYS, today, ms);
 
   it("retries once after a 429, waiting as long as asked", async () => {
-    const p = provider(async () => []);
+    const p = provider(async () => nothing);
     p.parseExpenses.mockRejectedValueOnce(new AiRateLimited(40));
     const start = Date.now();
-    expect(await ask(p)).toEqual([]);
+    expect(await ask(p)).toEqual(nothing);
     expect(Date.now() - start).toBeGreaterThanOrEqual(35);
     expect(p.parseExpenses).toHaveBeenCalledTimes(2);
   });

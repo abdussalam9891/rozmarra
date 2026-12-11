@@ -33,7 +33,7 @@ export async function POST(request: Request) {
 
   // The phone runs the rules too, but the server doesn't take its word for it.
   const rules = parseWithRules(text, today);
-  if (rules.complete) return reply({ items: rules.items, failed: false });
+  if (rules.complete) return reply({ items: rules.items, failed: false, missed: 0 });
 
   const config = getAiConfig();
   if (!config.ok) {
@@ -44,9 +44,7 @@ export async function POST(request: Request) {
 
   const fallback = { ...rulesOnly(rules, today), failed: true };
   const supabase = await createClient();
-  // `as never`: not in the generated types until this migration is on the remote
-  // database and `npm run db:types` has run. Then the cast can go.
-  const { error: quotaError } = await supabase.rpc("consume_ai_parse" as never);
+  const { error: quotaError } = await supabase.rpc("consume_ai_parse");
   if (quotaError) {
     // 42501 = today's limit reached: expected, so not an error report.
     if (quotaError.code !== "42501") await logAppErrorAction("ai.parse.quota", quotaError.code || "unknown");

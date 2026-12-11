@@ -6,12 +6,12 @@ import { useT } from "@/components/i18n/i18n-provider";
 import type { AddCategory } from "@/lib/add-data";
 import { todayIST } from "@/lib/dates";
 import { formatINR } from "@/lib/money";
-import { cardAmount, cardsToBills, categoryFor, toCards, type Card } from "@/lib/parse/cards";
+import { cardsToBills, categoryFor, toCards, type Card } from "@/lib/parse/cards";
 import { rulesOnly } from "@/lib/parse/pipeline";
 import { parseWithRules } from "@/lib/parse/rules";
 import { MAX_TEXT, type ParsedItem, type ParseResult } from "@/lib/parse/types";
 import { cn } from "@/lib/utils";
-import { cardAmountId, QuickCard } from "./quick-card";
+import { QuickCard } from "./quick-card";
 import type { useSaveBills } from "./use-save-bills";
 
 const newId = () => crypto.randomUUID();
@@ -39,8 +39,9 @@ export function QuickEntry({ categories, saveBills, saving, onCardsOpen, onPrefi
   const [text, setText] = useState("");
   const [reading, setReading] = useState(false);
   const [failed, setFailed] = useState(false);
+  // Expenses left out of the result: always said, never silent.
+  const [missed, setMissed] = useState(0);
   const [cards, setCardsState] = useState<Card[]>([]);
-  const [tried, setTried] = useState(false);
   const box = useRef<HTMLTextAreaElement>(null);
 
   // One line, growing with the text up to four (max-height does the stopping).
@@ -53,14 +54,13 @@ export function QuickEntry({ categories, saveBills, saving, onCardsOpen, onPrefi
 
   function setCards(next: Card[]) {
     setCardsState(next);
-    setTried(false);
     onCardsOpen(next.length > 0);
   }
 
   async function understand(typed: string): Promise<ParseResult> {
     const today = todayIST();
     const rules = parseWithRules(typed, today);
-    if (rules.complete) return { items: rules.items, failed: false };
+    if (rules.complete) return { items: rules.items, failed: false, missed: 0 };
     const alone = rulesOnly(rules, today);
     if (!backend.parseExpenses || !navigator.onLine) return alone;
     try {
@@ -80,10 +80,13 @@ export function QuickEntry({ categories, saveBills, saving, onCardsOpen, onPrefi
     }
     setReading(true);
     setFailed(false);
+    setMissed(0);
     try {
-      const { items, failed: missed } = await understand(typed);
-      setFailed(missed);
-      const only = missed && items.length === 1 ? items[0] : null;
+      const { items, failed: notAll, missed: left } = await understand(typed);
+      setFailed(notAll);
+      // With nothing understood, "fill it in below" already says it.
+      setMissed(items.length > 0 ? left : 0);
+      const only = notAll && items.length === 1 ? items[0] : null;
       if (only && onPrefill(only, categoryFor(only.category, categories)?.id ?? null)) setCards([]);
       else setCards(toCards(items, categories, newId));
     } finally {
@@ -94,17 +97,14 @@ export function QuickEntry({ categories, saveBills, saving, onCardsOpen, onPrefi
   function close() {
     setCards([]);
     setFailed(false);
+    setMissed(0);
   }
 
+  // Null while any card has no (or a wrong) amount: then there is nothing to save yet.
+  const bills = cardsToBills(cards);
+
   async function saveAll() {
-    if (saving) return;
-    const bills = cardsToBills(cards);
-    if (!bills) {
-      setTried(true);
-      const wrong = cards.find((c) => cardAmount(c).error !== null);
-      if (wrong) document.getElementById(cardAmountId(wrong.id))?.focus();
-      return;
-    }
+    if (saving || !bills) return;
     const sum = formatINR(bills.reduce((n, b) => n + (b.totalPaise ?? 0), 0));
     const res = await saveBills(bills, {
       text: {
@@ -140,8 +140,10 @@ export function QuickEntry({ categories, saveBills, saving, onCardsOpen, onPrefi
           onChange={(e) => {
             setText(e.target.value);
             setFailed(false);
+            // Stays while the cards it's about are on screen.
+            if (cards.length === 0) setMissed(0);
           }}
-          aria-describedby={failed ? "quick_failed" : undefined}
+          aria-describedby={failed || missed > 0 ? "quick_message" : undefined}
           // 4 lines of 24px + padding.
           className="max-h-[120px] min-h-12 min-w-0 flex-1 resize-none rounded-[14px] bg-surface px-4 py-3 text-base leading-6 outline-none placeholder:text-ink-3 focus-visible:ring-2 focus-visible:ring-ring"
         />
@@ -158,9 +160,9 @@ export function QuickEntry({ categories, saveBills, saving, onCardsOpen, onPrefi
         </button>
       </div>
       <div role="status">
-        {failed && (
-          <p id="quick_failed" className="text-[13px] font-medium text-danger">
-            {t.add.quickFailed}
+        {(failed || missed > 0) && (
+          <p id="quick_message" className="text-[13px] font-medium text-danger">
+            {missed > 0 ? t.add.quickMissed(missed) : t.add.quickFailed}
           </p>
         )}
       </div>
@@ -173,7 +175,6 @@ export function QuickEntry({ categories, saveBills, saving, onCardsOpen, onPrefi
                 key={card.id}
                 card={card}
                 categories={categories}
-                tried={tried}
                 onChange={(patch) =>
                   setCardsState((all) => all.map((c) => (c.id === card.id ? { ...c, ...patch } : c)))
                 }
@@ -197,10 +198,10 @@ export function QuickEntry({ categories, saveBills, saving, onCardsOpen, onPrefi
             <button
               type="button"
               onClick={() => void saveAll()}
-              disabled={saving}
+              disabled={saving || !bills}
               className={cn(
                 "h-14 flex-1 rounded-full text-[17px] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                saving ? "bg-sunk text-ink-3" : "bg-ink text-paper",
+                saving || !bills ? "bg-sunk text-ink-3" : "bg-ink text-paper",
               )}
             >
               {saving ? t.common.saving : t.add.quickSaveAll}
