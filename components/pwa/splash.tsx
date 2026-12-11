@@ -5,7 +5,8 @@
  * Pure CSS (styles in app/globals.css, `.rz-splash`), rendered on the server,
  * so it is on screen from the first paint, before any JS runs. It starts on the
  * same cream as the phone's own PWA splash (manifest background_color), so the
- * hand-over from the OS splash is seamless. Shown once a day per phone: the
+ * hand-over from the OS splash is seamless. (In dark it is dark; a manifest has
+ * only one background colour, so an Android launch still starts on cream.) Shown once a day per phone: the
  * inline script in app/layout.tsx hides it on later reloads, and it is skipped
  * entirely for "reduce motion".
  */
@@ -41,7 +42,7 @@ export function Splash({ tagline }: { tagline: string }) {
             <circle cx="170" cy="388" r="58" fill="var(--gold)" stroke="var(--rz-splash-bg)" strokeWidth="12" />
             <g
               fill="none"
-              stroke="currentColor"
+              stroke="var(--coin-ink)"
               strokeWidth="9"
               strokeLinecap="round"
               strokeLinejoin="round"

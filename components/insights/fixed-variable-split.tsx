@@ -62,11 +62,11 @@ export function FixedVariableSplit({
         )}
         {variableHref ? (
           <a href={variableHref} className={statClass}>
-            <StatBody dotClass="bg-brand" stat={variable} chevron="down" />
+            <StatBody dotClass="bg-brand-ink" stat={variable} chevron="down" />
           </a>
         ) : (
           <div className={cn(statClass, "pointer-events-none")}>
-            <StatBody dotClass="bg-brand" stat={variable} />
+            <StatBody dotClass="bg-brand-ink" stat={variable} />
           </div>
         )}
       </div>

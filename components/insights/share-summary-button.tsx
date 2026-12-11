@@ -22,7 +22,7 @@ export function ShareSummaryButton({ summary, path }: { summary: string; path: s
       // Quiet surface pill: one accent per screen, so WhatsApp green stays on the icon only.
       className="flex h-14 w-full items-center justify-center gap-2 rounded-full bg-surface px-4 text-[15px] font-semibold text-ink outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <WhatsAppIcon className="size-5 text-[#0a7e45]" />
+      <WhatsAppIcon className="size-5 text-[#0a7e45] dark:text-[#25d366]" />
       {t.share.button}
     </button>
   );

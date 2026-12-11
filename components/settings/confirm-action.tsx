@@ -66,7 +66,7 @@ export function ConfirmAction({ trigger, warning, onConfirm, danger = true, defa
           }
           className={cn(
             "h-12 rounded-full text-[15px] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60",
-            danger ? "bg-danger text-white" : "bg-ink text-paper",
+            danger ? "bg-danger text-danger-foreground" : "bg-ink text-paper",
           )}
         >
           {t.settings.confirmYes}

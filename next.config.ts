@@ -4,7 +4,7 @@ const isDev = process.env.NODE_ENV !== "production";
 
 /**
  * Content-Security-Policy. Scripts only from this site (Next's inline bootstrap
- * and the splash script need 'unsafe-inline'; dev also needs 'unsafe-eval' for
+ * and the theme and splash scripts need 'unsafe-inline'; dev also needs 'unsafe-eval' for
  * hot reload). Network only to this site and Supabase. Nobody may frame the app.
  */
 const csp = [

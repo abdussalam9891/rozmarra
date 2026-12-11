@@ -117,7 +117,7 @@ export function ReminderToggle() {
       >
         <span
           className={cn(
-            "absolute top-0.5 left-0.5 size-6 rounded-full bg-surface shadow-sm transition-transform duration-[var(--dur-state)]",
+            "absolute top-0.5 left-0.5 size-6 rounded-full bg-primary-foreground shadow-sm transition-transform duration-[var(--dur-state)]",
             on && "translate-x-5",
           )}
         />

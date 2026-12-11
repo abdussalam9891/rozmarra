@@ -94,7 +94,7 @@ export function InstallBanner() {
   return (
     <>
       <div className="mx-auto mt-2 flex w-[calc(100%-2rem)] max-w-[calc(28rem-2rem)] items-center gap-2 rounded-xl bg-primary/10 py-1 pr-1 pl-3">
-        <Download className="size-5 shrink-0 text-primary" aria-hidden />
+        <Download className="size-5 shrink-0 text-brand-ink" aria-hidden />
         <p className="flex-1 text-sm leading-tight">{t.pwa.banner}</p>
         <Button
           type="button"
@@ -124,13 +124,13 @@ export function InstallBanner() {
               <SheetDescription>{t.pwa.iosSteps}</SheetDescription>
             </SheetHeader>
             <ol className="flex flex-col gap-3 px-4">
-              <Step n={1} icon={<Share className="size-6 text-[#007aff]" aria-hidden />}>
+              <Step n={1} icon={<Share className="size-6 text-[#007aff] dark:text-[#409cff]" aria-hidden />}>
                 <Rich parts={t.pwa.step1} />
               </Step>
               <Step n={2} icon={<SquarePlus className="size-6" aria-hidden />}>
                 <Rich parts={t.pwa.step2} />
               </Step>
-              <Step n={3} icon={<span className="font-semibold text-[#007aff]">Add</span>}>
+              <Step n={3} icon={<span className="font-semibold text-[#007aff] dark:text-[#409cff]">Add</span>}>
                 <Rich parts={t.pwa.step3} />
               </Step>
             </ol>

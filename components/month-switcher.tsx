@@ -37,7 +37,7 @@ export function MonthSwitcher({
         {t.month.prev}
       </Link>
       <p
-        className="flex h-full items-center rounded-full bg-surface px-3.5 text-[13px] font-semibold text-ink tabular-nums"
+        className="flex h-full items-center rounded-full bg-raised px-3.5 text-[13px] font-semibold text-ink tabular-nums"
         aria-live="polite"
       >
         <span aria-hidden>{monthLabelShort(month, t.dates)}</span>

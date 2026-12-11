@@ -67,5 +67,5 @@ export function AmountField({ value, invalid, className, ...inputProps }: Props)
 
 /** 2px brand caret, shown only while the input is focused (globals.css). */
 function Caret() {
-  return <span className="rz-caret mx-0.5 h-[0.78em] w-[2px] rounded-full bg-brand" />;
+  return <span className="rz-caret mx-0.5 h-[0.78em] w-[2px] rounded-full bg-brand-ink" />;
 }

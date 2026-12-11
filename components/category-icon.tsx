@@ -48,7 +48,7 @@ type Props = {
   emoji: string;
   /** Box it sits in, in px. The icon is 60% of it. */
   size?: number;
-  /** On a red or ink background (a selected tile or chip). */
+  /** On a selected tile or chip: takes the colour of the label next to it. */
   inverted?: boolean;
   className?: string;
 };
@@ -61,7 +61,7 @@ export function CategoryIcon({ emoji, size = 36, inverted = false, className }: 
       aria-hidden
       className={cn(
         "inline-flex shrink-0 items-center justify-center transition-colors duration-[var(--dur-state)]",
-        inverted ? "text-paper" : "text-ink",
+        !inverted && "text-ink",
         className,
       )}
       style={{ width: size, height: size }}

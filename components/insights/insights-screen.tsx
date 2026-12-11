@@ -144,7 +144,7 @@ export function InsightsScreen({
                   )}
                   {data.variable_paise > 0 && (
                     <div
-                      className="rz-bar rounded-full bg-brand"
+                      className="rz-bar rounded-full bg-brand-ink"
                       style={{ flexGrow: data.variable_paise, "--i": 1 } as React.CSSProperties}
                     />
                   )}

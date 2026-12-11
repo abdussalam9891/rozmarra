@@ -54,7 +54,7 @@ export function SwipeRow({
       <div
         ref={under}
         aria-hidden
-        className="absolute inset-px flex items-center justify-end gap-2 rounded-[18px] bg-danger pr-5 text-[13px] font-semibold text-white opacity-0"
+        className="absolute inset-px flex items-center justify-end gap-2 rounded-[18px] bg-danger pr-5 text-[13px] font-semibold text-danger-foreground opacity-0"
       >
         <Trash2 className="size-5" />
         {t.history.delete}

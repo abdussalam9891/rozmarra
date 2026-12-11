@@ -61,7 +61,7 @@ function GearContent({ label }: { label: string }) {
   const { pending } = useLinkStatus();
   return (
     <span className="inline-flex h-11 items-center gap-1.5 rounded-full bg-sunk pr-4 pl-3 transition-colors group-hover:bg-[color-mix(in_oklch,var(--sunk),var(--ink)_5%)] group-focus-visible:ring-2 group-focus-visible:ring-ring">
-      <Settings className={cn("size-[18px] text-ink-2", pending && "animate-spin text-primary")} aria-hidden />
+      <Settings className={cn("size-[18px] text-ink-2", pending && "animate-spin text-brand-ink")} aria-hidden />
       {label}
     </span>
   );

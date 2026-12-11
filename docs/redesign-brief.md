@@ -35,7 +35,7 @@ What to borrow, from apps known for their design:
 | `--danger` | `#B54708` | Errors and deleting: burnt orange, because red is the brand. Errors always have an icon (`FieldError`) |
 
 - Map the shadcn variables onto these (`--background: var(--paper)`, `--card: var(--surface)`, `--primary: var(--brand)`, `--border: var(--line)`, `--muted: var(--sunk)`, `--muted-foreground: var(--ink-2)`, `--foreground: var(--ink)`, `--radius: 1rem`), so existing components inherit the look.
-- **One palette:** bahi-khata, with no colour picker. Components only use tokens; `lib/brand.test.ts` checks the contrast of every pair in use.
+- **One palette:** bahi-khata, light and dark (`:root[data-theme="dark"]` in `app/globals.css`), with no colour picker. Components only use tokens; `lib/brand.test.ts` checks the contrast of every pair in use.
 - **Category icons:** one style everywhere: an ink line icon with nothing behind it.
 - **Category colours:** give each built-in category one muted tint, used only for its Insights bar. Use one palette with no neon: forest, clay, ochre, slate-blue, plum, teal, sand, rose, olive, stone, ink.
 

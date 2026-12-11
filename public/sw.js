@@ -15,7 +15,7 @@
  *
  * Bump VERSION to drop all old caches on the next visit.
  */
-const VERSION = "v6"; // v6: new logo colours
+const VERSION = "v7"; // v7: dark theme
 const STATIC_CACHE = `rz-static-${VERSION}`;
 const PAGE_CACHE = `rz-pages-${VERSION}`;
 const APP_PAGES = ["/add", "/history", "/insights"];
@@ -95,10 +95,15 @@ async function cacheFirst(request) {
 const OFFLINE_HTML = `<!doctype html><html lang="en-IN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Offline · Rozmarra</title>
-<style>body{font-family:system-ui,sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0;padding:24px;text-align:center;color:#14201A;background:#F7F3EA}
-a{display:inline-block;margin-top:16px;padding:14px 20px;border-radius:12px;background:#14201A;color:#F7F3EA;border-radius:999px;text-decoration:none;font-weight:600}</style>
+<script>try{var t=localStorage.getItem('rz-theme')}catch(e){}
+if(t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.theme='dark'</script>
+<style>body{font-family:system-ui,sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0;padding:24px;text-align:center}
+:root{--bg:#f7f4ee;--ink:#1c1917;--ink2:#6b6560;color-scheme:light}
+:root[data-theme=dark]{--bg:#1a1714;--ink:#f3ede3;--ink2:#a8a097;color-scheme:dark}
+body{color:var(--ink);background:var(--bg)}
+a{display:inline-block;margin-top:16px;padding:14px 20px;border-radius:12px;background:var(--ink);color:var(--bg);border-radius:999px;text-decoration:none;font-weight:600}</style>
 </head><body><div><p style="font-size:18px">Internet nahi hai.<br>Yeh page abhi offline nahi khulta.</p>
-<p style="font-size:15px;color:#5C6660">You're offline. This page isn't available offline yet.</p>
+<p style="font-size:15px;color:var(--ink2)">You're offline. This page isn't available offline yet.</p>
 <a href="/add">Kharcha add karo · Add expense</a></div></body></html>`;
 
 // Offline copies of pages hold the family's spending: keep them at most 7 days.

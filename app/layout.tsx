@@ -4,10 +4,11 @@ import { I18nProvider } from "@/components/i18n/i18n-provider";
 import { ServiceWorkerRegister } from "@/components/pwa/service-worker-register";
 import { Splash, SPLASH_ONCE_SCRIPT } from "@/components/pwa/splash";
 import { Toaster } from "@/components/ui/toaster";
-import { BRAND_RED } from "@/lib/brand";
+import { BRAND_RED, PAPER_DARK } from "@/lib/brand";
 import { getDict } from "@/lib/i18n";
 import { getPrefs } from "@/lib/i18n/server";
 import { LANG_TAGS } from "@/lib/prefs";
+import { THEME_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
 // Built into Next.js (self-hosted at build time, no runtime request to Google).
@@ -61,24 +62,29 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  // The browser's top bar.
-  themeColor: BRAND_RED,
+  // The phone's status bar. A theme picked in Settings overrides these (lib/theme.ts).
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: BRAND_RED },
+    { media: "(prefers-color-scheme: dark)", color: PAPER_DARK },
+  ],
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const { lang } = await getPrefs();
+  const { lang, theme } = await getPrefs();
 
   return (
     <html
       lang={LANG_TAGS[lang]}
       className={`${sans.variable} ${serif.variable} h-full antialiased`}
-      // The splash script below may set data-splash before React hydrates.
+      data-theme-pref={theme}
+      // The scripts below set data-theme and data-splash before React hydrates.
       suppressHydrationWarning
     >
       <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: SPLASH_ONCE_SCRIPT }} />
       </head>
       <body className="min-h-full flex flex-col">

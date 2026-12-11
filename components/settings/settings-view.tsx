@@ -14,6 +14,7 @@ import {
   updateDisplayNameAction,
 } from "@/lib/actions/spaces";
 import type { MonthKey } from "@/lib/dates";
+import type { Theme } from "@/lib/prefs";
 import type { RecurringBill, RecurringCategory } from "@/lib/recurring-data";
 import type { MySpace, SpaceMember } from "@/lib/spaces";
 import { RecurringSettings } from "@/components/recurring/recurring-settings";
@@ -27,6 +28,7 @@ import { ConfirmAction } from "./confirm-action";
 import { ExportCsvLink } from "./export-csv-link";
 import { InlineNameForm } from "./inline-name-form";
 import { InviteCard } from "./invite-card";
+import { ThemePicker } from "./theme-picker";
 import { Avatar, IconBadge, RowChevron, SectionLabel, SettingsCard, rowClass } from "./settings-ui";
 
 type Props = {
@@ -39,6 +41,8 @@ type Props = {
   exportMonth: MonthKey;
   recurring: RecurringBill[];
   recurringCategories: RecurringCategory[];
+  /** This phone's theme, as its cookie has it. */
+  theme: Theme;
 };
 
 /** Everything on the Settings page, as grouped cards. */
@@ -51,6 +55,7 @@ export function SettingsView({
   exportMonth,
   recurring,
   recurringCategories,
+  theme,
 }: Props) {
   const isOwner = space.role === "owner";
   const t = useT();
@@ -203,7 +208,7 @@ export function SettingsView({
                       <House className="size-5" aria-hidden />
                     </IconBadge>
                     <span className={cn("flex-1 truncate", current && "font-semibold")}>{s.name}</span>
-                    {current && <Check className="size-5 text-brand" aria-hidden />}
+                    {current && <Check className="size-5 text-brand-ink" aria-hidden />}
                   </button>
                 </form>
               );
@@ -217,6 +222,14 @@ export function SettingsView({
         <SectionLabel>{t.settings.language}</SectionLabel>
         <SettingsCard>
           <DisplayPrefs />
+        </SettingsCard>
+      </section>
+
+      {/* Theme */}
+      <section>
+        <SectionLabel>{t.settings.theme}</SectionLabel>
+        <SettingsCard>
+          <ThemePicker saved={theme} />
         </SettingsCard>
       </section>
 

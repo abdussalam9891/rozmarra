@@ -36,7 +36,7 @@ Rozmarra ("roz ka hisaab") is a mobile-first PWA for a family to log household s
 - Design at 360px width first. Tap targets ≥ 48px. Numeric inputs use `inputmode="numeric"`.
 - 3 bottom tabs only: Add · History · Insights. Settings is its own page (`/settings`, opened from the header gear, ← top bar, no bottom tabs), not a tab.
 - Three languages, chosen per phone: plain English (default), Hinglish ("Kitna kharcha hua?", "Aaj", "Kal") and Hindi. Never hardcode user-facing text: add it to every dictionary in `lib/i18n/` (`hinglish.ts` defines the keys; long privacy text is in `lib/i18n/privacy/`) (`useT()` in client components, `await getT()` on the server). Validation/action errors are `t.err` codes. Every icon has a text label.
-- One palette, bahi-khata, as tokens in `app/globals.css` (repeated for the manifest in `lib/brand.ts`). Bahi red (`primary`/`brand`) = main action, active tab, selected tile/chip. Haldi (`gold`) = underline or outline, only dark text on it. Errors are burnt orange (`danger`) with an icon (`FieldError`), never red. Never hardcode a colour.
+- One palette, bahi-khata, as tokens in `app/globals.css` (repeated for the manifest in `lib/brand.ts`), each with a light and a dark value (`:root[data-theme="dark"]`; warm, never pure black). Light / Dark / System is chosen per phone in Settings (`lib/theme.ts`), so check every screen in both. Bahi red (`primary`/`brand`) = main action, active tab, selected tile/chip; as text, icon or bar use `brand-ink`. Haldi (`gold`) = underline or outline, only dark text on it. Errors are burnt orange (`danger`) with an icon (`FieldError`), never red. Never hardcode a colour.
 - Chips, not dropdowns. No "Are you sure?" dialogs — use a toast with Undo.
 - Empty states and loading skeletons on every list.
 
@@ -53,4 +53,4 @@ Rozmarra ("roz ka hisaab") is a mobile-first PWA for a family to log household s
 - When fixing a bug, explain the cause in one or two lines before changing code.
 
 ## Out of scope for now (do not build or scaffold)
-Payments/subscriptions, landing page, WhatsApp/Telegram bot, LLM use beyond "Likh ke daalo" on Add, receipt scanning, SMS reading, budgets, student-mode UI, dark mode, push notifications, native app. Keep `spaces.type` in the schema so student mode can come later.
+Payments/subscriptions, landing page, WhatsApp/Telegram bot, LLM use beyond "Likh ke daalo" on Add, receipt scanning, SMS reading, budgets, student-mode UI, push notifications, native app. Keep `spaces.type` in the schema so student mode can come later.

@@ -55,7 +55,7 @@ export function Composer({ text, onText, onRead, reading, failed, done, examples
         aria-busy={reading}
       >
         {reading && (
-          <span aria-hidden className="rz-thinking pointer-events-none absolute -inset-[3px] rounded-[23px] ring-3 ring-brand/35" />
+          <span aria-hidden className="rz-thinking pointer-events-none absolute -inset-[3px] rounded-[23px] ring-3 ring-brand-ink/35" />
         )}
         {/* The padding is out here, not on the box: scrolled text stops at it instead of at the border. */}
         <label className="relative block cursor-text px-4 pt-4 pb-2">
@@ -152,7 +152,7 @@ export function Composer({ text, onText, onRead, reading, failed, done, examples
           <ol className="flex flex-col gap-1">
             {t.add.quickHow.map((step, i) => (
               <li key={step} className="flex items-baseline gap-2.5 text-[15px] text-ink-2">
-                <span aria-hidden className="font-display w-3 text-[20px] text-brand">
+                <span aria-hidden className="font-display w-3 text-[20px] text-brand-ink">
                   {i + 1}
                 </span>
                 {step}

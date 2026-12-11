@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 
 /**
- * The Rozmarra mark (public/icons/icon.svg): house-R in bahi red with the
+ * The Rozmarra mark (public/icons/icon.svg): house-R in bahi red (lighter on dark) with the
  * haldi ₹ coin. `outline` draws it in one quiet colour (currentColor) for
  * empty states.
  */
@@ -17,7 +17,7 @@ export function LogoMark({
   /** Accessible name; decorative when omitted. */
   label?: string;
 }) {
-  const ink = outline ? "currentColor" : "var(--brand)";
+  const ink = outline ? "currentColor" : "var(--brand-ink)";
   const gold = outline ? "none" : "var(--gold)";
   return (
     <svg
@@ -50,7 +50,7 @@ export function LogoMark({
         stroke={outline ? ink : "var(--paper)"}
         strokeWidth={outline ? 14 : 12}
       />
-      <g fill="none" stroke={ink} strokeWidth={9} strokeLinecap="round" strokeLinejoin="round">
+      <g fill="none" stroke={outline ? ink : "var(--coin-ink)"} strokeWidth={9} strokeLinecap="round" strokeLinejoin="round">
         <path d="M146 362 H194" />
         <path d="M146 380 H194" />
         <path d="M156 362 C192 362 192 400 156 400" />
