@@ -14,6 +14,8 @@ vi.mock("@/lib/ai/provider", async (original) => ({
   getProvider: async () => ({ parseExpenses: mocks.parse }),
 }));
 
+import { AiQuotaUsedUp } from "@/lib/ai/errors";
+import { resetQuota } from "@/lib/ai/quota";
 import { POST } from "./route";
 
 const send = (body: unknown) =>
@@ -22,6 +24,7 @@ const SECRET = "chachaji ko udhaar 500";
 
 beforeEach(() => {
   vi.clearAllMocks();
+  resetQuota();
   mocks.user.mockResolvedValue({ id: "u" });
   mocks.rpc.mockResolvedValue({ data: 29, error: null });
   mocks.parse.mockResolvedValue({ items: [], dropped: 0 });
@@ -29,6 +32,7 @@ beforeEach(() => {
   vi.stubEnv("ANTHROPIC_MODEL", "test-model");
   vi.stubEnv("ANTHROPIC_API_KEY", "test");
   vi.stubEnv("VERCEL_ENV", "");
+  vi.stubEnv("ALLOW_GEMINI_IN_PRODUCTION", "");
   vi.spyOn(console, "error").mockImplementation(() => undefined);
 });
 afterEach(() => void vi.unstubAllEnvs());
@@ -48,9 +52,32 @@ describe("POST /api/parse", () => {
     expect(mocks.parse).not.toHaveBeenCalled();
   });
 
-  it("answers 503 and logs it when Gemini is set in production", async () => {
+  function geminiInProduction() {
     vi.stubEnv("VERCEL_ENV", "production");
     vi.stubEnv("LLM_PROVIDER", "gemini");
+    vi.stubEnv("GEMINI_MODEL", "test-model");
+    vi.stubEnv("GEMINI_API_KEY", "test");
+  }
+
+  it("uses Gemini in production when that's explicitly allowed", async () => {
+    geminiInProduction();
+    vi.stubEnv("ALLOW_GEMINI_IN_PRODUCTION", "true");
+    expect((await send({ text: SECRET })).status).toBe(200);
+    expect(mocks.parse).toHaveBeenCalledTimes(1);
+  });
+
+  it("after the provider's daily quota is gone: rules only, no AI call, and the person's own limit isn't touched", async () => {
+    mocks.parse.mockRejectedValue(new AiQuotaUsedUp());
+    expect(await (await send({ text: SECRET })).json()).toMatchObject({ failed: true });
+    expect(mocks.log).toHaveBeenCalledWith("ai.parse", "anthropic daily_quota");
+    expect(await (await send({ text: SECRET })).json()).toMatchObject({ failed: true, items: [{ source: "rules" }] });
+    expect(mocks.parse).toHaveBeenCalledTimes(1);
+    expect(mocks.rpc).toHaveBeenCalledTimes(1);
+    expect(mocks.log).toHaveBeenCalledTimes(1);
+  });
+
+  it("answers 503 and logs it when Gemini is in production without that yes", async () => {
+    geminiInProduction();
     expect((await send({ text: SECRET })).status).toBe(503);
     expect(mocks.log).toHaveBeenCalledWith("ai.parse.config", expect.stringContaining("production"));
     expect(mocks.parse).not.toHaveBeenCalled();

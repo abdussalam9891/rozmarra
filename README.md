@@ -111,9 +111,18 @@ The typed text is never stored or logged. Error reports hold only a short code.
 |---|---|
 | `LLM_PROVIDER` | `gemini` or `anthropic` |
 | `GEMINI_API_KEY`, `GEMINI_MODEL` | for `gemini` |
+| `ALLOW_GEMINI_IN_PRODUCTION` | `true` lets production use Gemini (see below); anything else doesn't |
 | `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` | for `anthropic`; the model must support structured outputs and the `effort` setting |
 
-**Gemini is dev-only** (the free tier may use prompts for training); **production uses Anthropic**. With `LLM_PROVIDER=gemini` in production the route answers 503, logs it, and the app carries on with the rules alone.
+**Gemini in production is opt-in.** On the free tier Google may use what people type to improve its products, so with `LLM_PROVIDER=gemini` production answers 503 and logs it (the app carries on with the rules alone) unless `ALLOW_GEMINI_IN_PRODUCTION=true`. Set it only if everyone using the app has been told. `/privacy` names the company in `LLM_PROVIDER`.
+
+**Gemini's daily quota** (500 requests a day for the whole app on the free tier) is separate from the 30 a day per user. Once Gemini says it's used up, the AI is skipped for the rest of the IST day, without retries. The flag is in memory (`lib/ai/quota.ts`), so each server instance learns it with one refused request, and a redeploy clears it. Google resets the quota at midnight Pacific time (12:30 or 13:30 IST), not at midnight IST.
+
+**Switching to Anthropic:** in Vercel → Environment Variables (Production):
+1. Set `LLM_PROVIDER=anthropic`.
+2. Add `ANTHROPIC_API_KEY` and `ANTHROPIC_MODEL`.
+3. Remove `ALLOW_GEMINI_IN_PRODUCTION`.
+4. Redeploy, then check that `/privacy` names Anthropic.
 
 **Evals:** `npm run eval:parse -- --provider gemini` (or `anthropic`) runs `evals/parse-cases.json` with the keys in `.env.local`. It skips the AI where the rules are enough and waits 5 s between AI calls, so it takes a few minutes. It prints accuracy (overall, rules, AI), the share handled by rules, latency, injections blocked, and every failure. It doesn't use up anyone's daily limit. Dates in the cases are relative to the file's own `today`.
 
@@ -166,7 +175,7 @@ Settings → **Export CSV** downloads the month that's open on History or Insigh
    | `NEXT_PUBLIC_SUPABASE_URL` | `https://<project-ref>.supabase.co` |
    | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | the `sb_publishable_…` key |
    | `NEXT_PUBLIC_SITE_URL` | `https://<your-app>.vercel.app` (optional) |
-   | `LLM_PROVIDER`, `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` | `anthropic`, the key and the model, for "Likh ke daalo" (never Gemini in Production) |
+   | `LLM_PROVIDER` and its key and model | for "Likh ke daalo". With `gemini`, Production also needs `ALLOW_GEMINI_IN_PRODUCTION=true` (see that section) |
    | `CONTACT_EMAIL` | email shown publicly on `/privacy` (set before sharing outside the family) |
 
    `NEXT_PUBLIC_*` values are baked in at build time, so redeploy after changing them.

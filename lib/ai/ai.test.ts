@@ -2,10 +2,11 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { CATEGORY_KEYS } from "@/lib/parse/categories";
 import type { AiItems } from "@/lib/parse/types";
 import { getAiConfig } from "./config";
-import { AiError, AiRateLimited, aiErrorCode, retryAfterFromHeaders } from "./errors";
+import { AiError, AiQuotaUsedUp, AiRateLimited, aiErrorCode, retryAfterFromHeaders } from "./errors";
 import { systemPrompt, userPrompt } from "./prompt";
 import { askAi, type ExpenseProvider } from "./provider";
-import { retryDelayFromBody } from "./providers/gemini";
+import { isDailyQuota, retryDelayFromBody } from "./providers/gemini";
+import { isQuotaUsedUp, markQuotaUsedUp, resetQuota } from "./quota";
 import { checkItems, resolveDate } from "./validate";
 
 const today = "2026-12-11";
@@ -13,9 +14,20 @@ const gemini = { LLM_PROVIDER: "gemini", GEMINI_MODEL: "test-model", GEMINI_API_
 const anthropic = { LLM_PROVIDER: "anthropic", ANTHROPIC_MODEL: "test-model", ANTHROPIC_API_KEY: "test" };
 
 describe("getAiConfig", () => {
-  it("never lets Gemini run in production", () => {
+  it("lets Gemini run in production only with an explicit yes", () => {
     expect(getAiConfig({ ...gemini, VERCEL_ENV: "production" })).toMatchObject({ ok: false, status: 503 });
     expect(getAiConfig({ ...anthropic, ...gemini, VERCEL_ENV: "production" }, "gemini").ok).toBe(false);
+    for (const no of [undefined, "", "false", "1", "TRUE"]) {
+      expect(getAiConfig({ ...gemini, VERCEL_ENV: "production", ALLOW_GEMINI_IN_PRODUCTION: no }), String(no)).toMatchObject({
+        ok: false,
+        status: 503,
+      });
+    }
+    expect(getAiConfig({ ...gemini, VERCEL_ENV: "production", ALLOW_GEMINI_IN_PRODUCTION: "true" })).toEqual({
+      ok: true,
+      provider: "gemini",
+      model: "test-model",
+    });
     expect(getAiConfig({ ...gemini, VERCEL_ENV: "preview" }).ok).toBe(true);
     expect(getAiConfig(gemini)).toEqual({ ok: true, provider: "gemini", model: "test-model" });
     expect(getAiConfig({ ...anthropic, VERCEL_ENV: "production" }).ok).toBe(true);
@@ -78,7 +90,10 @@ describe("checkItems", () => {
 });
 
 describe("askAi", () => {
-  afterEach(() => void vi.useRealTimers());
+  afterEach(() => {
+    vi.useRealTimers();
+    resetQuota();
+  });
   const nothing: AiItems = { items: [], dropped: 0 };
   const provider = (fn: () => Promise<AiItems>) => {
     const parseExpenses = vi.fn<ExpenseProvider["parseExpenses"]>(fn);
@@ -130,6 +145,20 @@ describe("askAi", () => {
     expect(late.parseExpenses).toHaveBeenCalledTimes(1);
   });
 
+  it("doesn't retry a used-up daily quota, and skips the AI until the next IST day", async () => {
+    const p = provider(() => Promise.reject(new AiQuotaUsedUp()));
+    await expect(ask(p)).rejects.toThrow(AiQuotaUsedUp);
+    expect(p.parseExpenses).toHaveBeenCalledTimes(1);
+
+    const next = provider(async () => nothing);
+    await expect(ask(next)).rejects.toThrow(AiQuotaUsedUp);
+    expect(next.parseExpenses).not.toHaveBeenCalled();
+
+    markQuotaUsedUp(new Date("2026-12-11T18:00:00Z")); // 23:30 IST
+    expect(isQuotaUsedUp(new Date("2026-12-11T18:29:00Z"))).toBe(true);
+    expect(isQuotaUsedUp(new Date("2026-12-11T18:30:00Z"))).toBe(false); // midnight IST
+  });
+
   it("stops at the time limit even if the provider never answers", async () => {
     await expect(ask(provider(() => new Promise(() => {})), 30)).rejects.toThrow("timeout");
   });
@@ -147,6 +176,14 @@ describe("prompt and errors", () => {
     expect(retryAfterFromHeaders(new Headers())).toBeNull();
     expect(retryDelayFromBody({ error: { details: [{ retryDelay: "1.5s" }] } })).toBe(1500);
     expect(retryDelayFromBody(undefined)).toBeNull();
+  });
+
+  it("tells Gemini's daily quota from its per-minute limit", () => {
+    expect(isDailyQuota({ error: { code: "quota_exceeded", message: "" } })).toBe(true);
+    expect(isDailyQuota('{"error":{"code":"quota_exceeded"}}')).toBe(true);
+    expect(isDailyQuota({ error: { details: [{ violations: [{ quotaId: "GenerateRequestsPerDayPerProjectPerModel-FreeTier" }] }] } })).toBe(true);
+    expect(isDailyQuota({ error: { code: "rate_limit_exceeded", message: "" } })).toBe(false);
+    expect(isDailyQuota(undefined)).toBe(false);
   });
 
   it("never passes on an unknown error's message", () => {

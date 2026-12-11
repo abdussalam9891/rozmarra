@@ -17,10 +17,19 @@ export class AiRateLimited extends Error {
   }
 }
 
+/** HTTP 429 because the day's quota is gone: waiting a few seconds won't help. */
+export class AiQuotaUsedUp extends Error {
+  constructor() {
+    super("daily_quota");
+    this.name = "AiQuotaUsedUp";
+  }
+}
+
 /** A safe code for log_app_error: never the message of an unknown error. */
 export function aiErrorCode(err: unknown): string {
   if (err instanceof AiError) return err.code;
   if (err instanceof AiRateLimited) return "rate_limited";
+  if (err instanceof AiQuotaUsedUp) return "daily_quota";
   return "unexpected";
 }
 

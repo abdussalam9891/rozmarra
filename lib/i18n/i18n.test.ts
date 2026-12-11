@@ -5,7 +5,8 @@ import { whatsAppInviteUrl } from "@/lib/invite";
 import { DEFAULT_LANG, DEFAULT_THEME, LANGS, THEMES, THEME_HEX, parseLang, parseTheme } from "@/lib/prefs";
 import { hinglish } from "./hinglish";
 import { allNames, displayName, errText, getDict, storedNamesMatching } from "./index";
-import { PRIVACY_COPY } from "./privacy";
+import { namedProvider } from "@/lib/ai/config";
+import { getPrivacyCopy, PRIVACY_COPY } from "./privacy";
 
 /** All leaf paths of a dictionary, e.g. "add.amountLabel". */
 function paths(obj: object, prefix = ""): string[] {
@@ -60,6 +61,20 @@ describe("dictionaries", () => {
   it("has the same privacy sections and points in every language", () => {
     const shape = (l: (typeof LANGS)[number]) => PRIVACY_COPY[l].sections.map((s) => s.points.length);
     for (const lang of LANGS) expect(shape(lang), lang).toEqual(shape("hinglish"));
+  });
+
+  it("the privacy page names the AI company that LLM_PROVIDER sets, in every language", () => {
+    const page = (lang: (typeof LANGS)[number], LLM_PROVIDER?: string) =>
+      getPrivacyCopy(lang, namedProvider({ LLM_PROVIDER })).sections.flatMap((s) => s.points).join("\n");
+    for (const lang of LANGS) {
+      expect(page(lang, "gemini"), lang).toContain("Google Gemini");
+      expect(page(lang, "gemini"), lang).not.toContain("Anthropic");
+      for (const other of ["anthropic", undefined]) {
+        expect(page(lang, other), lang).toContain("Anthropic");
+        expect(page(lang, other), lang).not.toContain("Gemini");
+      }
+      expect(page(lang, "gemini"), lang).not.toContain("{ai}");
+    }
   });
 
   it("has no empty strings (except deliberate sentence fragments)", () => {

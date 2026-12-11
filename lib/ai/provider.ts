@@ -3,7 +3,8 @@ import type { ISODate } from "@/lib/dates";
 import type { CategoryKey } from "@/lib/parse/categories";
 import type { AiItems } from "@/lib/parse/types";
 import type { AiConfig } from "./config";
-import { AiError, AiRateLimited } from "./errors";
+import { AiError, AiQuotaUsedUp, AiRateLimited } from "./errors";
+import { isQuotaUsedUp, markQuotaUsedUp } from "./quota";
 
 /** One AI request, all included: the first try, the wait and the retry. */
 export const AI_TIMEOUT_MS = 10_000;
@@ -41,6 +42,7 @@ export async function askAi(
   todayIST: ISODate,
   timeoutMs = AI_TIMEOUT_MS,
 ): Promise<AiItems> {
+  if (isQuotaUsedUp()) throw new AiQuotaUsedUp();
   const deadline = Date.now() + timeoutMs;
   const signal = AbortSignal.timeout(timeoutMs);
   // Even if an SDK is slow to notice the signal, nobody waits longer than this.
@@ -52,6 +54,7 @@ export async function askAi(
     try {
       return await Promise.race([provider.parseExpenses(text, categories, todayIST, signal), tooLate]);
     } catch (err) {
+      if (err instanceof AiQuotaUsedUp) markQuotaUsedUp();
       throw signal.aborted ? new AiError("timeout") : err;
     }
   };

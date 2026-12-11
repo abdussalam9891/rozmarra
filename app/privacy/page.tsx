@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BackButton } from "@/components/settings/back-button";
+import { namedProvider } from "@/lib/ai/config";
 import { getContactEmail } from "@/lib/env";
 import { getDict } from "@/lib/i18n";
 import { getPrivacyCopy } from "@/lib/i18n/privacy";
@@ -19,7 +20,7 @@ export default async function PrivacyPage({ searchParams }: PageProps<"/privacy"
   const [params, prefs] = await Promise.all([searchParams, getPrefs()]);
   const lang: Lang = isLang(params.lang) ? params.lang : prefs.lang;
   const title = getDict(lang).privacy.title;
-  const t = getPrivacyCopy(lang);
+  const t = getPrivacyCopy(lang, namedProvider());
   const email = getContactEmail();
 
   return (

@@ -1,3 +1,4 @@
+import { AI_POINT } from "./ai-point";
 import type { PrivacyCopy } from "./hinglish";
 
 export const english: PrivacyCopy = {
@@ -30,7 +31,7 @@ export const english: PrivacyCopy = {
       points: [
         "The database and login run on Supabase, and the app runs on Vercel. Google login is handled by Google. These companies process data so the app can work.",
         "The database is in Mumbai. These companies may also process some data on servers outside India.",
-        "Text typed into “Type it in”: the app reads it by itself first. If it can't, the text is sent to an AI company (Anthropic) only to read it. Rozmarra doesn't store that text, only a count of how many times a day the AI was used.",
+        AI_POINT,
       ],
     },
     {
@@ -51,6 +52,11 @@ export const english: PrivacyCopy = {
       ],
     },
   ],
+  /** Replaces AI_POINT, for the AI company that LLM_PROVIDER names. */
+  aiPoint: {
+    anthropic: "Text typed into “Type it in”: the app reads it by itself first. If it can't, the text is sent to an AI company (Anthropic) only to read it. Rozmarra doesn't store that text, only a count of how many times a day the AI was used.",
+    gemini: "Text you type in “Type it in” is sent to Google Gemini to read it. Google may use it to improve its products. Rozmarra doesn't store this text, only a count of how many times a day the AI was used.",
+  },
   contactTitle: "Questions or requests",
   contactBefore: "To see, correct or delete your data, write to:",
   contactFallback: "To see, correct or delete your data, contact the person who gave you Rozmarra.",

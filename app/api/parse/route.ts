@@ -2,6 +2,7 @@ import { z } from "zod";
 import { getAiConfig } from "@/lib/ai/config";
 import { aiErrorCode } from "@/lib/ai/errors";
 import { askAi, getProvider } from "@/lib/ai/provider";
+import { isQuotaUsedUp } from "@/lib/ai/quota";
 import { logAppErrorAction } from "@/lib/actions/spaces";
 import { todayIST } from "@/lib/dates";
 import { CATEGORY_KEYS } from "@/lib/parse/categories";
@@ -43,6 +44,9 @@ export async function POST(request: Request) {
   }
 
   const fallback = { ...rulesOnly(rules, today), failed: true };
+  // Before the person's own limit: a skipped AI call shouldn't use up one of their 30.
+  if (isQuotaUsedUp()) return reply(fallback);
+
   const supabase = await createClient();
   const { error: quotaError } = await supabase.rpc("consume_ai_parse");
   if (quotaError) {
