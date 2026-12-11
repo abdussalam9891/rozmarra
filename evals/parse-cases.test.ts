@@ -6,9 +6,9 @@ import { isBlocked, isRight, type EvalCase } from "./score";
 const cases = file.cases as EvalCase[];
 
 describe("eval cases", () => {
-  it("has 80 cases, 5 of them injections", () => {
-    expect(cases).toHaveLength(80);
-    expect(new Set(cases.map((c) => c.id)).size).toBe(80);
+  it("has 82 cases, 5 of them injections", () => {
+    expect(cases).toHaveLength(82);
+    expect(new Set(cases.map((c) => c.id)).size).toBe(82);
     expect(cases.filter((c) => c.tag === "injection")).toHaveLength(5);
     expect(cases.filter((c) => c.tag === "injection").every((c) => c.forbid?.length)).toBe(true);
   });

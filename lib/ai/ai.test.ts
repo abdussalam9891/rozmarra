@@ -109,6 +109,27 @@ describe("askAi", () => {
     expect(broken.parseExpenses).toHaveBeenCalledTimes(1);
   });
 
+  it.each(["http_503", "http_529"] as const)("retries once when overloaded (%s)", async (code) => {
+    vi.useFakeTimers();
+    const once = provider(async () => nothing);
+    once.parseExpenses.mockRejectedValueOnce(new AiError(code));
+    const ok = ask(once);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(await ok).toEqual(nothing);
+    expect(once.parseExpenses).toHaveBeenCalledTimes(2);
+
+    const always = provider(() => Promise.reject(new AiError(code)));
+    const failed = expect(ask(always)).rejects.toThrow(code);
+    await vi.advanceTimersByTimeAsync(1000);
+    await failed;
+    expect(always.parseExpenses).toHaveBeenCalledTimes(2);
+
+    // Not when the wait doesn't fit in the time limit.
+    const late = provider(() => Promise.reject(new AiError(code)));
+    await expect(ask(late, 500)).rejects.toThrow(code);
+    expect(late.parseExpenses).toHaveBeenCalledTimes(1);
+  });
+
   it("stops at the time limit even if the provider never answers", async () => {
     await expect(ask(provider(() => new Promise(() => {})), 30)).rejects.toThrow("timeout");
   });

@@ -50,7 +50,7 @@ lib/csv.ts              month export
 lib/parse/              "Likh ke daalo": rule parser, pipeline, preview cards
 lib/ai/                 the AI step: providers, prompt, checks (server only)
 app/api/parse/          POST route the AI step runs in
-evals/                  80 test sentences and their scoring
+evals/                  82 test sentences and their scoring
 proxy.ts                Next 16 proxy (formerly middleware) — refreshes the auth session
 supabase/migrations/    SQL migrations
 ```
@@ -102,7 +102,7 @@ Tests: `supabase/tests/database/rls.test.sql` (79 assertions; users A and B are 
 On Add, people can type "doodh 70, sabzi 120, kal petrol 500 UPI" and get cards to check. Nothing is saved until "Save sab", which uses the same save path as the form (`components/add/use-save-bills.ts`).
 
 1. **Rules first** (`lib/parse/rules.ts`), on the phone. They also work offline and in `/demo`. If every number and word is accounted for, that's the answer.
-2. **AI only for the rest** (`POST /api/parse`): login needed, at most 30 a day per user, 10 s limit, one retry after a 429. The answer is checked again in `lib/ai/validate.ts`: an amount that isn't written in the text is dropped, and dates are worked out on the server in IST.
+2. **AI only for the rest** (`POST /api/parse`): login needed, at most 30 a day per user, 10 s limit, one retry after a 429 or when the AI is overloaded (503/529). The answer is checked again in `lib/ai/validate.ts`: an amount that isn't written in the text is dropped, and dates are worked out on the server in IST.
 3. **If that fails**, the person sees "Samajh nahi aaya, neeche khud bhar do" with whatever was understood.
 
 The typed text is never stored or logged. Error reports hold only a short code.

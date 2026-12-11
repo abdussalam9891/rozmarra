@@ -25,7 +25,15 @@ export async function getProvider(config: Extract<AiConfig, { ok: true }>): Prom
     : (await import("./providers/anthropic")).anthropicProvider(config.model);
 }
 
-/** Asks the provider, with a 10 s limit and one retry after a 429 if the wait fits in it. */
+/** How long to wait before the one retry; null when trying again won't help. */
+function retryWait(err: unknown): number | null {
+  if (err instanceof AiRateLimited) return err.retryAfterMs ?? 1000;
+  // Briefly overloaded: 503 at Gemini, 529 at Anthropic.
+  if (err instanceof AiError && (err.code === "http_503" || err.code === "http_529")) return 1000;
+  return null;
+}
+
+/** Asks the provider, with a 10 s limit and one retry (429 or overloaded) if the wait fits in it. */
 export async function askAi(
   provider: ExpenseProvider,
   text: string,
@@ -50,9 +58,8 @@ export async function askAi(
   try {
     return await ask();
   } catch (err) {
-    if (!(err instanceof AiRateLimited)) throw err;
-    const wait = err.retryAfterMs ?? 1000;
-    if (Date.now() + wait >= deadline) throw err;
+    const wait = retryWait(err);
+    if (wait === null || Date.now() + wait >= deadline) throw err;
     await new Promise((r) => setTimeout(r, wait));
     return ask();
   }

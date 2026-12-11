@@ -65,7 +65,21 @@ describe("pipeline", () => {
       missed: 0,
     });
     const back = await parsePipeline("doodh 70, asdf", today, async () => ({ items: [], dropped: 0 }));
-    expect(back).toMatchObject({ failed: true, items: [{ item: "doodh", source: "rules" }, { item: "asdf", amount_paise: null }] });
+    expect(back).toMatchObject({ failed: true, items: [{ item: "doodh", source: "rules" }] });
+    expect(back.items).toHaveLength(1);
+  });
+
+  it("believes the AI when it finds no expense, except for items the rules are sure of", async () => {
+    const none = (text: string, dropped = 0) => parsePipeline(text, today, async () => ({ items: [], dropped }));
+    for (const chat of ["kal milte hain 5 baje", "ok bhai", "khana kha liya?", "meeting 5 6 baje"]) {
+      expect(await none(chat), chat).toMatchObject({ items: [], failed: true });
+    }
+    // A lone number still fills the form.
+    for (const n of ["500", "500 rs"]) expect((await none(n)).items, n).toMatchObject([{ item: "", amount_paise: 50000 }]);
+    // Left out next to a kept item: said, not silent.
+    expect(await none("doodh 70, chacha ko 500")).toMatchObject({ items: [{ item: "doodh" }], missed: 1 });
+    // The AI did answer with something the checks refused: that isn't "no expense".
+    expect((await none("chacha ko 500", 1)).items).toMatchObject([{ item: "chacha" }]);
   });
 
   it("puts back an item without a price that the AI forgot, once", async () => {

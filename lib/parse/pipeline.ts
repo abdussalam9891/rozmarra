@@ -20,6 +20,18 @@ export function rulesOnly(rules: RulesResult, today: ISODate): ParseResult {
   };
 }
 
+/**
+ * The AI says there's no expense in it. Only items with known words are believed
+ * over that, so "kal milte hain 5 baje" doesn't become a ₹5 card.
+ */
+function onlySure(text: string, rules: RulesResult, today: ISODate): ParseResult {
+  const items = rules.items.filter((i) => i.category !== "other");
+  // Just a number ("500", "500 rs") is still worth putting in the form.
+  const justNumbers = !/\p{L}/u.test(text.replace(/\b(rs|inr|rupees?|rupay\w*)\b/gi, ""));
+  const looseAmounts = justNumbers ? rules.looseAmounts : [];
+  return rulesOnly({ ...rules, items, looseAmounts, missed: missedAmounts(text, items, today) }, today);
+}
+
 export async function parsePipeline(
   text: string,
   today: ISODate,
@@ -30,7 +42,11 @@ export async function parsePipeline(
   // Nothing typed: nothing to ask about.
   if (text.trim() === "") return { items: [], failed: true, missed: 0 };
   const { items, dropped } = await askAi();
-  if (items.length === 0) return { ...rulesOnly(rules, today), failed: true };
+  if (items.length === 0) {
+    // The AI did find something, but the checks threw it all away: keep what the rules have.
+    if (dropped > 0) return { ...rulesOnly(rules, today), failed: true };
+    return { ...onlySure(text, rules, today), failed: true };
+  }
   // An item without a price has no amount to miss it by, so the ones the rules know are put back.
   const names = items.map((i) => i.item.toLowerCase());
   const forgotten = rules.items.filter(
