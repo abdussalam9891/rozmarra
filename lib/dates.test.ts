@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   compareWindow,
+  dayPassedThisMonth,
+  monthStartOf,
   monthLabelShort,
   monthTitle,
   addDays,
@@ -181,5 +183,17 @@ describe("compareWindow", () => {
   it("past months: whole month vs whole month", () => {
     expect(compareWindow("2026-11", "2026-12-13")).toEqual({ start: "2026-10-01", endExclusive: "2026-11-01", days: null });
     expect(compareWindow("2026-01", "2026-12-13")).toEqual({ start: "2025-12-01", endExclusive: "2026-01-01", days: null });
+  });
+});
+
+describe("monthly rules (F-16)", () => {
+  it("knows when this month's day has gone by", () => {
+    expect(dayPassedThisMonth(1, "2026-12-13")).toBe(true);
+    expect(dayPassedThisMonth(12, "2026-12-13")).toBe(true);
+    expect(dayPassedThisMonth(13, "2026-12-13")).toBe(false); // today: posted right away
+    expect(dayPassedThisMonth(28, "2026-12-13")).toBe(false);
+  });
+  it("finds the 1st of the month", () => {
+    expect(monthStartOf("2026-12-13")).toBe("2026-12-01");
   });
 });

@@ -362,6 +362,10 @@ export const english: Dict = {
     day: "Day",
     category: "Category",
     hint: "It shows up in History on that day, by itself.",
+    thisMonthAsk: "Add this month's too?",
+    thisMonthDetail: (day) => `The ${day}${day === 1 || day === 21 ? "st" : day === 2 || day === 22 ? "nd" : day === 3 || day === 23 ? "rd" : "th"} has already gone by this month.`,
+    thisMonthYes: "Yes",
+    fromNextMonth: "From next month",
     posted: (n) => (n === 1 ? "1 monthly expense added" : `${n} monthly expenses added`),
   },
 
@@ -395,11 +399,11 @@ export const english: Dict = {
     loginToSync: "Log in again to sync your offline entries.",
     pending: (entries) => `${entries} waiting to sync`,
     syncNow: "Sync now",
+    waitingFor: (entries, name) => `${entries} waiting for ${name}`,
     offline: (pending) =>
       `You're offline. Entries will be saved on this phone${pending > 0 ? ` (${pending} waiting)` : ""}.`,
   },
 
-    waitingFor: (entries, name) => `${entries} waiting for ${name}`,
   splash: {
     tagline: "Everyday spending, sorted",
   },

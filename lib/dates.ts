@@ -130,6 +130,19 @@ export function currentMonthIST(now: Date = new Date()): MonthKey {
   return monthKeyOf(todayIST(now));
 }
 
+/** The 1st of the month `date` is in. */
+export function monthStartOf(date: ISODate): ISODate {
+  return `${monthKeyOf(date)}-01`;
+}
+
+/**
+ * A monthly rule for `dayOfMonth`, made on `today`: has this month's day already
+ * gone by? (Today itself hasn't: that bill is posted right away.)
+ */
+export function dayPassedThisMonth(dayOfMonth: number, today: ISODate): boolean {
+  return dayOfMonth < Number(today.slice(8, 10));
+}
+
 export function isMonthKey(value: string): value is MonthKey {
   const m = MONTH_KEY_RE.exec(value);
   return Boolean(m) && Number(m![2]) >= 1 && Number(m![2]) <= 12;

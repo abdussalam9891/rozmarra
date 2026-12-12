@@ -362,6 +362,10 @@ export const hindi: Dict = {
     day: "तारीख",
     category: "श्रेणी",
     hint: "उस तारीख को अपने आप हिसाब में आ जाएगा।",
+    thisMonthAsk: "इस महीने का भी जोड़ दें?",
+    thisMonthDetail: (day) => `इस महीने की ${day} तारीख निकल चुकी है।`,
+    thisMonthYes: "हाँ",
+    fromNextMonth: "अगले महीने से",
     posted: (n) => (n === 1 ? "हर महीने वाला 1 खर्च जुड़ गया" : `हर महीने वाले ${n} खर्च जुड़ गए`),
   },
 
@@ -395,11 +399,11 @@ export const hindi: Dict = {
     loginToSync: "फ़ोन में रखी एंट्री भेजने के लिए फिर से लॉगिन करें।",
     pending: (entries) => `${entries} भेजना बाकी`,
     syncNow: "अभी भेजें",
+    waitingFor: (entries, name) => `${name} की ${entries} बाकी (उनके लॉग इन पर)`,
     offline: (pending) =>
       `इंटरनेट नहीं है। एंट्री फ़ोन में सेव होंगी${pending > 0 ? ` (${pending} बाकी)` : ""}।`,
   },
 
-    waitingFor: (entries, name) => `${name} की ${entries} बाकी (उनके लॉग इन पर)`,
   splash: {
     tagline: "रोज़ का हिसाब",
   },

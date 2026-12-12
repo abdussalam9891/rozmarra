@@ -373,6 +373,11 @@ export const hinglish = {
     day: "Tareekh",
     category: "Category",
     hint: "Us tareekh ko apne aap History mein aa jayega.",
+    /** The picked day already passed this month. */
+    thisMonthAsk: "Is mahine ka bhi daal dein?",
+    thisMonthDetail: (day: number) => `Is mahine ki ${day} tareekh nikal chuki hai.`,
+    thisMonthYes: "Haan",
+    fromNextMonth: "Agle mahine se",
     posted: (n: number) => (n === 1 ? "1 har-mahine wala kharcha add hua" : `${n} har-mahine wale kharche add hue`),
   },
 
@@ -408,13 +413,13 @@ export const hinglish = {
     loginToSync: "Offline entries sync karne ke liye dobara login karo.",
     pending: (entries: string) => `${entries} sync baaki`,
     syncNow: "Abhi sync karo",
+    /** Logged on this phone by someone else; syncs when they log in here again. */
+    waitingFor: (entries: string, name: string) => `${name} ki ${entries} baaki (unke login pe sync)`,
     offline: (pending: number) =>
       `Offline ho. Entries phone pe save hongi${pending > 0 ? ` (${pending} baaki)` : ""}.`,
   },
 
   /** Launch screen, under the "Rozmarra" wordmark. */
-    /** Logged on this phone by someone else; syncs when they log in here again. */
-    waitingFor: (entries: string, name: string) => `${name} ki ${entries} baaki (unke login pe sync)`,
   splash: {
     tagline: "Roz ka hisaab",
   },

@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { dayPassedThisMonth, monthStartOf, todayIST } from "@/lib/dates";
 import { getT } from "@/lib/i18n/server";
 import { parseRupeesToPaise } from "@/lib/money";
 import { getCurrentContext } from "@/lib/spaces";
@@ -14,6 +15,8 @@ const addSchema = z.object({
   amount: z.string().max(20),
   dayOfMonth: z.number().int().min(1).max(28),
   note: z.string().max(200).optional(),
+  /** The day already passed this month: also add this month's ("Haan"), or start next month. */
+  thisMonth: z.boolean().optional(),
 });
 
 /** New "every month" rule in the current space. Posts any bill already due right away. */
@@ -30,12 +33,17 @@ export async function addRecurringAction(input: z.input<typeof addSchema>): Prom
 
   const supabase = await createClient();
   const note = parsed.data.note?.replace(/\s+/g, " ").trim() || null;
+  const today = todayIST();
+  // Starting on the 1st makes this month's (already passed) day due now. The
+  // database accepts only today or the 1st of this month.
+  const fromMonthStart = parsed.data.thisMonth === true && dayPassedThisMonth(parsed.data.dayOfMonth, today);
   const { error } = await supabase.from("recurring_bills").insert({
     space_id: spaceId,
     category_id: parsed.data.categoryId,
     total_paise: paise,
     day_of_month: parsed.data.dayOfMonth,
     note,
+    ...(fromMonthStart ? { starts_on: monthStartOf(today) } : {}),
   });
   if (error) return { ok: false, error: t.err.generic };
 
