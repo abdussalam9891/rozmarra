@@ -26,7 +26,7 @@ export default async function HistoryPage({ searchParams }: PageProps<"/history"
 
   if (q) {
     const [results, t] = await Promise.all([searchHistory(ctx.space.id, q), getT()]);
-    return <HistorySearchScreen t={t} paths={APP_PATHS} today={todayIST()} feed={results} q={q} />;
+    return <HistorySearchScreen t={t} paths={APP_PATHS} today={todayIST()} feed={results} q={q} family={members.length > 1} />;
   }
 
   const [feed, t] = await Promise.all([getHistory(ctx.space.id, filters), getT()]);

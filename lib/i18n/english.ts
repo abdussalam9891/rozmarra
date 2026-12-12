@@ -90,7 +90,8 @@ export const english: Dict = {
   },
 
   demo: {
-    banner: "Demo with a sample family. Nothing you add is saved, and a refresh starts over.",
+    banner: "Demo: nothing you add is saved",
+    dismiss: "Close",
   },
 
   welcome: {
@@ -224,9 +225,14 @@ export const english: Dict = {
     searchCount: (n, q) => (n === 1 ? `1 entry for "${q}"` : `${n} entries for "${q}"`),
     monthTotal: "Month total",
     filteredTotal: "Filtered total",
-    seeDetails: "Details",
     filterAria: "Filter",
-    all: "All",
+    filterPeople: "Who",
+    filterCategories: "Category",
+    filterPill: (names) => `Filter: ${names}`,
+    filterClear: "Clear filter",
+    searchShow: "Search and filter",
+    searchHide: "Close search",
+    category: "Category",
     me: "Me",
     emptyFiltered: "Nothing matches this filter.",
     showAll: "Show all",

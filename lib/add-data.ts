@@ -5,7 +5,6 @@ import { billTitle, TODAY_ENTRIES } from "@/lib/history";
 import { displayName } from "@/lib/i18n";
 import { getT } from "@/lib/i18n/server";
 import type { CategoryKey } from "@/lib/parse/categories";
-import { OTHER_CATEGORY } from "@/lib/other";
 import { createClient } from "@/lib/supabase/server";
 
 export type AddCategory = {
@@ -97,7 +96,6 @@ export async function getTodayEntries(spaceId: string): Promise<TodayEntry[]> {
     id: b.id,
     title: billTitle({
       note: b.note,
-      is_other: b.categories.name === OTHER_CATEGORY,
       category_name: displayName(t, b.categories.name),
       items: b.bill_items.map((i) => ({ name: displayName(t, i.items.name) })),
     }),

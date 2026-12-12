@@ -1,22 +1,18 @@
-import Form from "next/form";
-import Link from "next/link";
-import { ChevronRight, Search, X } from "lucide-react";
-import { MonthSwitcher } from "@/components/month-switcher";
-import { monthTitle, type ISODate, type MonthKey } from "@/lib/dates";
+import type { ISODate, MonthKey } from "@/lib/dates";
 import { historyHref, type HistoryFeed, type HistoryFilters } from "@/lib/history";
 import type { Dict } from "@/lib/i18n";
 import { formatINR } from "@/lib/money";
 import type { AppPaths } from "@/lib/paths";
 import type { SpaceMember } from "@/lib/spaces";
-import { FilterChips } from "./filter-chips";
 import { HistoryFeedView } from "./history-feed";
+import { HistoryHeader, SearchBox } from "./history-header";
 
 // Both screens only draw what they are given: the app renders them on the
 // server with data from Supabase, the demo in the browser from its own store.
 
 type Common = { t: Dict; paths: AppPaths; today: ISODate; feed: HistoryFeed };
 
-/** One month's feed, with the month switcher and filters. */
+/** One month's feed: "‹ December ›", its total, and the days. Search and filters wait behind a button. */
 export function HistoryScreen({
   t,
   paths,
@@ -40,40 +36,11 @@ export function HistoryScreen({
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col">
       <h1 className="sr-only">{t.nav.history}</h1>
 
-      <div className="rz-enter flex flex-col gap-4 px-5 pt-1">
-        <SearchBox key="" q="" t={t} path={paths.history} />
-        <MonthSwitcher
-          t={t}
-          month={filters.month}
-          currentMonth={currentMonth}
-          hrefFor={(m) => href({ month: m })}
-        />
-
-        {/* The month's total, as big as on Insights. Tap it to open that month there. */}
-        <Link
-          href={filters.month === currentMonth ? paths.insights : `${paths.insights}?month=${filters.month}`}
-          className="-mx-2 flex flex-col rounded-[14px] px-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <span className="eyebrow">{monthTitle(filters.month, currentMonth, t.dates)}</span>
-          <span className="font-display mt-2 text-[56px] tabular-nums">
-            <span className="rupee">₹</span>
-            {formatINR(feed.month_total_paise).replace("₹", "")}
-          </span>
-          <span className="mt-1.5 flex items-center justify-between gap-3 text-sm text-ink-2">
-            {filtered ? t.history.filteredTotal : t.history.monthTotal}
-            <span className="flex items-center gap-0.5 font-medium">
-              {t.history.seeDetails}
-              <ChevronRight className="size-3.5" aria-hidden />
-            </span>
-          </span>
-        </Link>
-      </div>
-
-      <FilterChips
-        t={t}
+      <HistoryHeader
         historyPath={paths.history}
         filters={filters}
         currentMonth={currentMonth}
+        totalPaise={feed.month_total_paise}
         members={members}
         categories={feed.categories}
         myId={myId}
@@ -83,6 +50,7 @@ export function HistoryScreen({
         days={feed.days}
         today={today}
         filtered={filtered}
+        family={members.length > 1}
         clearFiltersHref={href({ member: null, category: null })}
         backHref={href({})}
       />
@@ -91,14 +59,21 @@ export function HistoryScreen({
 }
 
 /** Search results of all time, in the same feed. */
-export function HistorySearchScreen({ t, paths, today, feed: results, q }: Common & { q: string }) {
+export function HistorySearchScreen({
+  t,
+  paths,
+  today,
+  feed: results,
+  q,
+  family,
+}: Common & { q: string; family: boolean }) {
   const count = results.days.reduce((n, d) => n + d.bill_count, 0);
 
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col">
       <h1 className="sr-only">{t.history.searchTitle}</h1>
       <div className="rz-enter flex flex-col gap-4 px-5 pt-1">
-        <SearchBox key={q} q={q} t={t} path={paths.history} />
+        <SearchBox key={q} q={q} path={paths.history} />
         <div className="flex items-end justify-between gap-3">
           <p className="text-sm text-ink-2">{t.history.searchCount(count, q)}</p>
           <p className="font-display text-[28px] tabular-nums">{formatINR(results.month_total_paise)}</p>
@@ -108,43 +83,10 @@ export function HistorySearchScreen({ t, paths, today, feed: results, q }: Commo
         days={results.days}
         today={today}
         filtered
+        family={family}
         clearFiltersHref={paths.history}
         backHref={`${paths.history}?q=${encodeURIComponent(q)}`}
       />
     </main>
-  );
-}
-
-/**
- * GET form: works before JS loads, and the URL can be shared. next/form makes
- * it a client navigation, so the demo's in-memory data survives a search.
- * Give it a `key` per query, or the box keeps the old text after that navigation.
- */
-function SearchBox({ q, t, path }: { q: string; t: Dict; path: string }) {
-  const placeholder = t.history.searchPlaceholder;
-  return (
-    <Form action={path} role="search" className="relative">
-      <Search className="pointer-events-none absolute top-1/2 left-4 size-[18px] -translate-y-1/2 text-ink-3" aria-hidden />
-      <input
-        type="search"
-        name="q"
-        defaultValue={q}
-        placeholder={placeholder}
-        aria-label={placeholder}
-        minLength={2}
-        maxLength={60}
-        enterKeyHint="search"
-        className="h-12 w-full rounded-full bg-sunk pr-12 pl-11 text-base text-ink outline-none placeholder:text-ink-3 focus-visible:ring-2 focus-visible:ring-ring"
-      />
-      {q && (
-        <Link
-          href={path}
-          aria-label={t.history.searchClear}
-          className="absolute top-0 right-0 flex size-12 items-center justify-center rounded-full text-ink-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <X className="size-[18px]" aria-hidden />
-        </Link>
-      )}
-    </Form>
   );
 }

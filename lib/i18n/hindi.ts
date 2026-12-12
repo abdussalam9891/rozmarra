@@ -90,7 +90,8 @@ export const hindi: Dict = {
   },
 
   demo: {
-    banner: "यह डेमो है, एक नमूना परिवार के साथ। यहाँ कुछ सेव नहीं होता, रिफ़्रेश करने पर सब पहले जैसा।",
+    banner: "डेमो है: यहाँ कुछ सेव नहीं होता",
+    dismiss: "बंद करें",
   },
 
   welcome: {
@@ -224,9 +225,14 @@ export const hindi: Dict = {
     searchCount: (n, q) => `"${q}" की ${n} एंट्री`,
     monthTotal: "महीने का कुल",
     filteredTotal: "चुने हुए का कुल",
-    seeDetails: "पूरा देखें",
     filterAria: "छाँटें",
-    all: "सब",
+    filterPeople: "किसने",
+    filterCategories: "श्रेणी",
+    filterPill: (names) => `फ़िल्टर: ${names}`,
+    filterClear: "फ़िल्टर हटाएँ",
+    searchShow: "खोजें और छाँटें",
+    searchHide: "खोज बंद करें",
+    category: "श्रेणी",
     me: "मैं",
     emptyFiltered: "इसमें कुछ नहीं मिला।",
     showAll: "सब दिखाएँ",

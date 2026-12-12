@@ -111,7 +111,7 @@ export function DemoHistory() {
 
   if (q) {
     const results = localiseFeed(t, spaceSearch(db, q, storedNamesMatching(q)));
-    return <HistorySearchScreen {...common} feed={results} q={q} />;
+    return <HistorySearchScreen {...common} feed={results} q={q} family={db.members.length > 1} />;
   }
   return (
     <HistoryScreen

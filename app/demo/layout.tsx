@@ -1,7 +1,10 @@
+import { cookies } from "next/headers";
 import Link from "next/link";
 import { LogIn } from "lucide-react";
 import { AppShell } from "@/components/app-shell/app-shell";
+import { DemoBanner } from "@/components/demo/demo-banner";
 import { DemoProvider } from "@/components/demo/demo-provider";
+import { DEMO_BANNER_COOKIE } from "@/lib/demo/banner";
 import { DEMO_SPACE_NAME } from "@/lib/demo/generate";
 import { getT } from "@/lib/i18n/server";
 
@@ -11,7 +14,8 @@ import { getT } from "@/lib/i18n/server";
  * call anywhere under /demo (and proxy.ts skips the session check for it).
  */
 export default async function DemoLayout({ children }: LayoutProps<"/demo">) {
-  const t = await getT();
+  const [t, jar] = await Promise.all([getT(), cookies()]);
+  const bannerClosed = jar.get(DEMO_BANNER_COOKIE)?.value === "0";
 
   return (
     <DemoProvider now={new Date().toISOString()}>
@@ -28,9 +32,7 @@ export default async function DemoLayout({ children }: LayoutProps<"/demo">) {
             </span>
           </Link>
         }
-        banner={
-          <p className="mx-auto mb-3 w-full max-w-md px-5 text-sm text-ink-2">{t.demo.banner}</p>
-        }
+        banner={bannerClosed ? undefined : <DemoBanner />}
       >
         {children}
       </AppShell>

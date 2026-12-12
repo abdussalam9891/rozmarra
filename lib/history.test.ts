@@ -39,12 +39,13 @@ describe("billTitle", () => {
       }),
     ).toBe("Milk, Bread +2");
   });
-  it('uses the note for "Other", unless there are items', () => {
+  it("uses the note in any category, unless there are items", () => {
     const other = { category_name: "अन्य", is_other: true, note: "Birthday gift", items: [] };
     expect(billTitle(other)).toBe("Birthday gift");
     expect(billTitle({ ...other, note: null })).toBe("अन्य");
+    expect(billTitle({ ...other, note: "   " })).toBe("अन्य");
     expect(billTitle({ ...other, items: [item("Milk")] })).toBe("Milk");
-    expect(billTitle({ ...other, category_name: "Rent", is_other: false })).toBe("Rent");
+    expect(billTitle({ category_name: "Bills", note: " Jio recharge ", items: [] })).toBe("Jio recharge");
   });
 });
 

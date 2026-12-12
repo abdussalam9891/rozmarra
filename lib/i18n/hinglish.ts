@@ -93,7 +93,8 @@ export const hinglish = {
   },
 
   demo: {
-    banner: "Yeh demo hai, sample family ke saath. Yahan kuch save nahi hota, refresh karne pe sab reset.",
+    banner: "Demo hai: yahan kuch save nahi hota",
+    dismiss: "Band karo",
   },
 
   welcome: {
@@ -232,9 +233,14 @@ export const hinglish = {
     searchCount: (n: number, q: string) => (n === 1 ? `"${q}" ki 1 entry` : `"${q}" ki ${n} entries`),
     monthTotal: "Is mahine",
     filteredTotal: "Is filter mein",
-    seeDetails: "Detail dekho",
     filterAria: "Filter",
-    all: "Sab",
+    filterPeople: "Kisne",
+    filterCategories: "Category",
+    filterPill: (names: string) => `Filter: ${names}`,
+    filterClear: "Filter hatao",
+    searchShow: "Dhoondho aur filter",
+    searchHide: "Dhoondhna band karo",
+    category: "Category",
     me: "Main",
     emptyFiltered: "Is filter mein kuch nahi mila.",
     showAll: "Sab dikhao",

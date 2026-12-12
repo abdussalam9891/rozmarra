@@ -6,12 +6,11 @@ import { CategoryIcon } from "@/components/category-icon";
 import { useBackend } from "@/components/backend/backend-provider";
 import { EmptyState } from "@/components/empty-state";
 import { useT } from "@/components/i18n/i18n-provider";
-import { dayLabel, formatTimeIST, toISTDate, type ISODate } from "@/lib/dates";
+import { dayLabel, type ISODate } from "@/lib/dates";
 import {
   billTitle,
   editBillHref,
   firstName,
-  titledByNote,
   type HistoryBill,
   type HistoryDay,
 } from "@/lib/history";
@@ -24,6 +23,8 @@ type Props = {
   days: HistoryDay[];
   today: ISODate;
   filtered: boolean;
+  /** Two or more people in the space: each row says who. */
+  family: boolean;
   clearFiltersHref: string;
   /** Current /history URL, so Edit can come back to the same month and filters. */
   backHref: string;
@@ -32,7 +33,7 @@ type Props = {
 /** Rows stagger in on the first History visit of a session only. */
 let introPlayed = false;
 
-export function HistoryFeedView({ days, today, filtered, clearFiltersHref, backHref }: Props) {
+export function HistoryFeedView({ days, today, filtered, family, clearFiltersHref, backHref }: Props) {
   const [openBill, setOpenBill] = useState<HistoryBill | null>(null);
   const [animateRows] = useState(() => !introPlayed);
   const t = useT();
@@ -79,7 +80,7 @@ export function HistoryFeedView({ days, today, filtered, clearFiltersHref, backH
                   className={cn("group/row", animateRows && "rz-row")}
                   style={animateRows ? ({ "--i": rowIndex++ } as React.CSSProperties) : undefined}
                 >
-                  <BillRow bill={b} backHref={backHref} onOpen={() => setOpenBill(b)} />
+                  <BillRow bill={b} family={family} backHref={backHref} onOpen={() => setOpenBill(b)} />
                 </li>
               ))}
             </ul>
@@ -99,24 +100,21 @@ export function HistoryFeedView({ days, today, filtered, clearFiltersHref, backH
 
 function BillRow({
   bill,
+  family,
   backHref,
   onOpen,
 }: {
   bill: HistoryBill;
+  family: boolean;
   backHref: string;
   onOpen: () => void;
 }) {
   const t = useT();
   const { paths } = useBackend();
+  // Two facts: what was bought, and how much. Who, only when there's more than one person.
+  // Time, payment and the rest are in the sheet a tap away.
   const title = billTitle(bill);
-  const noteIsTitle = titledByNote(bill);
-  const namesCategory = bill.items.length === 0 && !noteIsTitle;
-  const who = firstName(bill.added_by_name, t.common.someone);
-  // Time only when logged on the day it's dated: for a back-dated bill it would be misleading.
-  const time = toISTDate(bill.created_at) === bill.spent_on ? formatTimeIST(bill.created_at) : null;
-  const meta = [who, time, t.payment[bill.payment_mode], noteIsTitle ? null : bill.note]
-    .filter(Boolean)
-    .join(" · ");
+  const namesCategory = title === bill.category_name;
 
   const addPriceHere = bill.total_paise === null && bill.can_edit;
 
@@ -131,11 +129,14 @@ function BillRow({
         {/* The hairline starts after the icon (inset), and not above the first row. */}
         <span className="flex min-h-16 min-w-0 flex-1 items-center gap-3 border-t border-line py-2.5 pr-4 group-first/row:border-t-0">
           <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span className="truncate text-base font-medium">{title}</span>
-            <span className="truncate text-sm text-ink-2">
-              {!namesCategory && <span className="sr-only">{bill.category_name} · </span>}
-              {meta}
+            <span className="truncate text-base font-medium">
+              {title}
+              {/* The icon carries the category; a screen reader hears it. */}
+              {!namesCategory && <span className="sr-only"> · {bill.category_name}</span>}
             </span>
+            {family && (
+              <span className="truncate text-sm text-ink-2">{firstName(bill.added_by_name, t.common.someone)}</span>
+            )}
           </span>
           <span className="shrink-0 text-[17px] text-ink tabular-nums">
             {bill.total_paise !== null ? (

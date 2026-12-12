@@ -65,21 +65,19 @@ export function firstName(name: string | null | undefined, fallback = "Koi"): st
   return first || fallback;
 }
 
-/** The row shows the note as its title, so it needn't repeat it below. */
-export function titledByNote(
-  bill: Pick<HistoryBill, "is_other" | "note"> & { items: unknown[] },
-): boolean {
-  return Boolean(bill.is_other && bill.note && bill.items.length === 0);
+/** A bill without items is named by its note ("Jio recharge"), if it has one. */
+export function titledByNote(bill: Pick<HistoryBill, "note"> & { items: unknown[] }): boolean {
+  return Boolean(bill.note?.trim() && bill.items.length === 0);
 }
 
 /**
- * Row title: the first items when the bill is itemised ("Milk, Bread +2"),
- * otherwise the category name. "Other" says nothing, so there the note is the title.
+ * Row title: what was bought. The first items when the bill is itemised
+ * ("Milk, Bread +2"), else the note ("Petrol"), else the category name.
  */
 export function billTitle(
-  bill: Pick<HistoryBill, "category_name" | "is_other" | "note"> & { items: Pick<HistoryItem, "name">[] },
+  bill: Pick<HistoryBill, "category_name" | "note"> & { items: Pick<HistoryItem, "name">[] },
 ): string {
-  if (titledByNote(bill)) return bill.note!;
+  if (titledByNote(bill)) return bill.note!.trim();
   const names = bill.items.map((i) => i.name);
   if (names.length === 0) return bill.category_name;
   const shown = names.slice(0, 2).join(", ");

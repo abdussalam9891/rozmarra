@@ -18,7 +18,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { dayLabel, formatTimeIST, type ISODate } from "@/lib/dates";
-import { billTitle, editBillHref, firstName, type HistoryBill } from "@/lib/history";
+import { billTitle, editBillHref, firstName, titledByNote, type HistoryBill } from "@/lib/history";
 import { formatINR } from "@/lib/money";
 import { PriceMissingTag } from "./price-missing-tag";
 
@@ -89,11 +89,13 @@ export function BillDetailSheet({ bill, today, backHref, onClose }: Props) {
               </SheetTitle>
               <SheetDescription className="flex items-center gap-2.5 text-base font-medium text-ink">
                 <CategoryIcon emoji={bill.category_emoji} size={32} />
-                {bill.category_name}
+                <span className="min-w-0 break-words">{billTitle(bill)}</span>
               </SheetDescription>
             </SheetHeader>
 
             <dl className="mx-5 grid grid-cols-[auto_1fr] gap-x-4 rounded-[18px] bg-sunk/60 px-4 py-1 text-base [&>dd]:py-2.5 [&>dt]:py-2.5">
+              <dt className="text-ink-2">{t.history.category}</dt>
+              <dd>{bill.category_name}</dd>
               <dt className="text-ink-2">{t.history.when}</dt>
               <dd>
                 {dayLabel(bill.spent_on, today, { today: t.common.today, yesterday: t.common.yesterday }, t.dates)}
@@ -106,7 +108,8 @@ export function BillDetailSheet({ bill, today, backHref, onClose }: Props) {
               <dd>{firstName(bill.added_by_name, t.common.someone)}</dd>
               <dt className="text-ink-2">{t.history.paidVia}</dt>
               <dd>{t.payment[bill.payment_mode] ?? bill.payment_mode}</dd>
-              {bill.note && (
+              {/* Already the title when the bill has no items. */}
+              {bill.note && !titledByNote(bill) && (
                 <>
                   <dt className="text-ink-2">{t.history.note}</dt>
                   <dd className="break-words">{bill.note}</dd>
