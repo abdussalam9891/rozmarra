@@ -124,7 +124,7 @@ export function InsightsScreen({
             {headline && headlinePct !== null && (
               <p className="mt-5 text-[17px] leading-[1.45] text-ink">
                 {t.insights.headlineLead}{" "}
-                <em className="font-display text-[1.2em] italic">{headline.name}</em>{" "}
+                <em className="font-semibold">{headline.name}</em>{" "}
                 {t.insights.headlineTail(headlinePct)}
                 <span className="mt-0.5 block text-sm text-ink-2 tabular-nums">
                   {formatINR(headline.total)}
@@ -202,7 +202,7 @@ export function InsightsScreen({
                 {items.map((i, n) => (
                   <li key={i.item_id} className="group/row flex min-h-16 items-center gap-3 pl-4">
                     <span
-                      className="font-display w-7 shrink-0 text-[20px] text-ink-3 tabular-nums"
+                      className="w-7 shrink-0 text-base font-medium text-ink-3 tabular-nums"
                       aria-hidden
                     >
                       {String(n + 1).padStart(2, "0")}

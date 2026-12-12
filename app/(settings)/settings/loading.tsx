@@ -13,7 +13,7 @@ export default async function SettingsLoading() {
               <ArrowLeft className="size-5" aria-hidden />
             </span>
           </span>
-          <h1 className="font-display text-[28px]">{t.settings.title}</h1>
+          <h1 className="rz-title text-[28px]">{t.settings.title}</h1>
         </div>
       </header>
 

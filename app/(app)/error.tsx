@@ -13,7 +13,7 @@ export default function AppError({ error, reset }: { error: Error & { digest?: s
 
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col items-start gap-4 px-5 pt-10">
-      <p className="font-display text-[28px] leading-tight">{t.err.screenTitle}</p>
+      <p className="rz-title text-[28px]">{t.err.screenTitle}</p>
       <p className="text-base text-ink-2">{t.err.generic}</p>
       <button
         type="button"

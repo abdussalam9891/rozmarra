@@ -172,7 +172,7 @@ function Rich({ parts }: { parts: string[] }) {
 function Step({ n, icon, children }: { n: number; icon: React.ReactNode; children: React.ReactNode }) {
   return (
     <li className="flex items-center gap-3 rounded-xl border p-3">
-      <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
+      <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">
         {n}
       </span>
       <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted">

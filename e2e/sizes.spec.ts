@@ -1,7 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 
 /**
- * At 360px nothing to tap is smaller than 44×44, and no text is under 12px.
+ * At 360px nothing to tap is smaller than 44×44, no text is under 12px, and the
+ * font rules hold (serif ≥ 20px, weights 400–600, no italics).
  * Checked on every screen of /demo, and on the Add screen in each of its states.
  */
 
@@ -55,11 +56,36 @@ async function smallText(page: Page) {
   }, MIN_TEXT);
 }
 
+/**
+ * Font rules: the serif never under 20px; weights only 400, 500, 600 (the
+ * splash wordmark is the logo); no italics.
+ */
+async function badFonts(page: Page) {
+  return page.evaluate(() => {
+    const out: string[] = [];
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const text = node.textContent?.trim();
+      const el = node.parentElement;
+      if (!text || !el || el.closest("script, style, noscript, .rz-splash-word")) continue;
+      if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+      const style = getComputedStyle(el);
+      const size = parseFloat(style.fontSize);
+      const what = `"${text.slice(0, 30)}"`;
+      if (/Instrument[ _]Serif/.test(style.fontFamily) && size < 20) out.push(`${what} serif at ${size}px`);
+      if (Number(style.fontWeight) > 600) out.push(`${what} weight ${style.fontWeight}`);
+      if (style.fontStyle !== "normal") out.push(`${what} ${style.fontStyle}`);
+    }
+    return out;
+  });
+}
+
 async function expectSizes(page: Page) {
   // Entrances (cards rising, digits) settle first, so boxes are measured at rest.
   await page.waitForTimeout(700);
   expect(await smallTargets(page), "tap targets under 44×44").toEqual([]);
   expect(await smallText(page), "text under 12px").toEqual([]);
+  expect(await badFonts(page), "font rules").toEqual([]);
 }
 
 test("Add", async ({ page }) => {

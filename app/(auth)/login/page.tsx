@@ -23,10 +23,10 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
       <header className="rz-enter flex flex-col gap-6">
         <LogoMark size={64} label="Rozmarra" />
         <div className="flex flex-col gap-3">
-          <h1 className="font-display text-[40px] leading-[1.05]">
+          <h1 className="rz-title text-[40px]">
             {t.login.headlineTop}
             <br />
-            <em className="italic">{t.login.headlineEm}</em>
+            <em className="text-brand-ink">{t.login.headlineEm}</em>
           </h1>
           <p className="text-[17px] text-ink-2">{t.login.subtitle}</p>
         </div>

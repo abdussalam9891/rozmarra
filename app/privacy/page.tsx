@@ -29,7 +29,7 @@ export default async function PrivacyPage({ searchParams }: PageProps<"/privacy"
         <div className="mx-auto flex h-16 w-full max-w-md items-center gap-2 px-5">
           {/* /login sends signed-in people on to the app. */}
           <BackButton fallback="/login" openedKey={OPENED_PRIVACY_KEY} />
-          <h1 className="font-display text-[28px]">{title}</h1>
+          <h1 className="rz-title text-[28px]">{title}</h1>
         </div>
       </header>
 

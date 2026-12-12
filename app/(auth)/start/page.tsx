@@ -16,7 +16,7 @@ export default async function StartPage({ searchParams }: PageProps<"/start">) {
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-10 px-5 pt-[calc(3.5rem+env(safe-area-inset-top))] pb-[calc(2rem+env(safe-area-inset-bottom))]">
       <header className="rz-enter flex flex-col gap-6">
         <LogoMark size={64} />
-        <h1 className="font-display text-[40px] leading-[1.05]">Rozmarra</h1>
+        <h1 className="rz-title text-[40px]">Rozmarra</h1>
       </header>
       <StartForm next={next} initialLang={lang} />
     </main>

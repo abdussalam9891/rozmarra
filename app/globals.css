@@ -287,6 +287,15 @@
   html {
     @apply font-sans;
   }
+  /* Only 400, 500 and 600 in the UI (the browser's own bold is 700), and no italics. */
+  b,
+  strong {
+    font-weight: 600;
+  }
+  em,
+  i {
+    font-style: normal;
+  }
 
   /* Press: every tappable thing gives a little on touch. Utilities such as
      active:scale-95 still win over this. */
@@ -335,22 +344,29 @@
 }
 
 @layer utilities {
-  /* Display face for big amounts, screen titles and totals. */
+  /* Serif display face: only the family name, totals and the big amount in the
+     manual form. Never buttons, labels or body text; never below 20px. */
   .font-display {
     font-family: var(--font-serif);
     font-weight: 400;
     line-height: 1;
     letter-spacing: -0.01em;
   }
-  /* Section eyebrow: 12px, 600, uppercase, tracked. --ink-2, not the brief's
+  /* Section eyebrow: 12px, 600, uppercase, 0.06em. --ink-2, not the brief's
      --ink-3: that is 2.8:1 on paper and small text needs 4.5:1 (AA). */
   .eyebrow {
     font-size: 12px;
     font-weight: 600;
     line-height: 1.2;
     text-transform: uppercase;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.06em;
     color: var(--ink-2);
+  }
+  /* Screen and dialog titles: Instrument Sans 600, a little tight. */
+  .rz-title {
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
   }
   /* History rows: stagger in, 30ms apart, capped at 8 (set --i). */
   .rz-row {
@@ -583,18 +599,14 @@
 }
 
 /*
- * Hindi. Our two fonts have no Devanagari letters, so the
- * phone's own (Noto on Android, system fonts on iPhone) are used: no download.
- * It stacks marks above and below the line, joins letters along a
- * headline, and has no italics, so it needs taller lines, no letter-spacing
- * and upright text. Unlayered, so it wins over the utility classes.
+ * Hindi. Instrument has no Devanagari letters, so Noto Sans Devanagari is
+ * used for them (the sans fallback, app/layout.tsx). It stacks marks above and
+ * below the line and joins letters along a headline, so it needs taller lines
+ * and no letter-spacing. Unlayered, so it wins over the utility classes.
  */
-:is(.font-display:not(.tabular-nums), .leading-none, .leading-tight, .leading-\[1\.2\]):lang(hi) {
+:is(.font-display:not(.tabular-nums), .rz-title, .leading-none, .leading-tight, .leading-\[1\.2\]):lang(hi) {
   line-height: 1.35;
 }
-:is(.font-display, .eyebrow, .uppercase, .rz-splash-tagline):lang(hi):not(input) {
+:is(.font-display, .rz-title, .eyebrow, .uppercase, .rz-splash-tagline):lang(hi):not(input) {
   letter-spacing: 0;
-}
-.italic:lang(hi) {
-  font-style: normal;
 }

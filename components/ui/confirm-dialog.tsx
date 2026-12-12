@@ -42,7 +42,7 @@ export function ConfirmDialog({
           initialFocus={keep}
           className="fixed inset-x-0 top-1/2 z-50 mx-auto w-[calc(100%-2.5rem)] max-w-sm -translate-y-1/2 rounded-[24px] bg-surface p-5 text-ink shadow-float outline-none transition duration-200 ease-[var(--ease-out)] data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0"
         >
-          <AlertDialog.Title className="font-display text-[28px] leading-tight">{title}</AlertDialog.Title>
+          <AlertDialog.Title className="rz-title text-[28px]">{title}</AlertDialog.Title>
           <AlertDialog.Description className="mt-1.5 text-base break-words text-ink-2 tabular-nums">
             {detail}
           </AlertDialog.Description>

@@ -44,7 +44,7 @@ export function Avatar({ name, size = "md" }: { name: string; size?: "md" | "lg"
       aria-hidden
       className={cn(
         "flex shrink-0 items-center justify-center rounded-full bg-sunk font-semibold text-ink-2",
-        size === "lg" ? "font-display size-14 text-[28px] font-normal text-ink" : "size-9 text-base",
+        size === "lg" ? "size-14 text-2xl text-ink" : "size-9 text-base",
       )}
     >
       {initial}

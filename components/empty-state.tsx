@@ -21,7 +21,7 @@ export function EmptyState({
   return (
     <div className="rz-enter flex flex-1 flex-col items-start justify-center gap-5 px-5 py-10">
       <LogoMark outline size={56} className="text-ink-3" />
-      <p className="font-display max-w-[16em] text-[28px] leading-[1.15] text-ink">{line}</p>
+      <p className="rz-title max-w-[16em] text-[28px] text-ink">{line}</p>
       <Link
         href={href}
         className={cn(

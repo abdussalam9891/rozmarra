@@ -34,7 +34,7 @@ export default async function WelcomePage() {
 
       <header className="rz-enter flex flex-col gap-3">
         <LogoMark size={48} />
-        <h1 className="font-display text-[40px] leading-[1.05]">
+        <h1 className="rz-title text-[40px]">
           {t.welcome.hello(firstName)}
         </h1>
         <p className="text-base text-ink-2">

@@ -152,7 +152,7 @@ export function Composer({ text, onText, onRead, reading, failed, done, examples
           <ol className="flex flex-col gap-1">
             {t.add.quickHow.map((step, i) => (
               <li key={step} className="flex items-baseline gap-2.5 text-base text-ink-2">
-                <span aria-hidden className="font-display w-3 text-[20px] text-brand-ink">
+                <span aria-hidden className="w-3 font-semibold text-brand-ink tabular-nums">
                   {i + 1}
                 </span>
                 {step}

@@ -21,7 +21,7 @@ const sans = Instrument_Sans({
 const serif = Instrument_Serif({
   subsets: ["latin", "latin-ext"],
   weight: "400",
-  style: ["normal", "italic"],
+  style: "normal",
   display: "swap",
   variable: "--font-instrument-serif",
 });

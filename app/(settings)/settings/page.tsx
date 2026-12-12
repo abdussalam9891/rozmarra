@@ -48,7 +48,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
       <header className="sticky top-0 z-30 bg-background/90 pt-[env(safe-area-inset-top)] backdrop-blur-md">
         <div className="mx-auto flex h-16 w-full max-w-md items-center gap-2 px-5">
           <BackButton fallback={back} />
-          <h1 className="font-display text-[28px]">{t.settings.title}</h1>
+          <h1 className="rz-title text-[28px]">{t.settings.title}</h1>
         </div>
       </header>
 

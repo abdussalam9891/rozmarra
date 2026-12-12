@@ -63,7 +63,7 @@ export const hinglish = {
   login: {
     demo: "Demo dekho",
     tagline: "Roz ka hisaab, poore ghar ka.",
-    /** Login headline: two lines, the second in serif italic. */
+    /** Login headline: two lines, the second in brand red. */
     headlineTop: "Roz ka hisaab,",
     headlineEm: "ab saaf.",
     subtitle: "Poore ghar ka kharcha, ek jagah.",
@@ -252,7 +252,7 @@ export const hinglish = {
 
   insights: {
     top: (isCurrent: boolean): string => (isCurrent ? "Is mahine sabse zyada" : "Us mahine sabse zyada"),
-    /** Summary sentence: lead + category name (serif italic) + tail. */
+    /** Summary sentence: lead + category name (semibold) + tail. */
     headlineLead: "Sabse zyada kharcha",
     headlineTail: (pct: number): string => `pe hua — total ka ${pct}%.`,
     vsLastMonth: (change: string) => `pichle mahine se ${change}`,
