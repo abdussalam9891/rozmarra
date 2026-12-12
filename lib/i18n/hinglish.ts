@@ -378,6 +378,9 @@ export const hinglish = {
     thisMonthDetail: (day: number) => `Is mahine ki ${day} tareekh nikal chuki hai.`,
     thisMonthYes: "Haan",
     fromNextMonth: "Agle mahine se",
+    /** Editing an auto-added bill into another month (the database refuses it). */
+    cantMoveMonth: (name: string) =>
+      `Ye ${name} ka auto-bill hai. Doosre mahine mein nahi jaa sakta, ise delete karke wahan naya daalo.`,
     posted: (n: number) => (n === 1 ? "1 har-mahine wala kharcha add hua" : `${n} har-mahine wale kharche add hue`),
   },
 

@@ -8,7 +8,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(24);
+select plan(29);
 
 create schema tests;
 grant usage on schema tests to anon, authenticated;
@@ -71,6 +71,23 @@ select is((select count(*)::int from public.bills
   'the auto bill''s date was edited');
 select is(public.post_due_recurring(tests.id('space_a')), 0,
   'editing an auto bill''s date does not make the next run post that month again');
+
+-- An auto bill moves freely inside its month, but not to another month.
+do $$ begin
+  perform set_config('test.emi_last', (select id::text from public.bills
+    where recurring_id = current_setting('test.rule_emi')::uuid and spent_on = tests.month_start(1) + 1), true);
+end $$;
+select lives_ok(
+  format($$ select public.save_bill(%L, %L, %L, 990000, %L) $$,
+         tests.id('emi_last'), tests.id('space_a'), tests.month_start(1) + 9, tests.id('cat_rent')),
+  'an auto bill can move to another day of the same month');
+select throws_ok(
+  format($$ select public.save_bill(%L, %L, %L, 990000, %L) $$,
+         tests.id('emi_last'), tests.id('space_a'), tests.month_start(2) + 9, tests.id('cat_rent')),
+  '23514', 'auto bill cannot move to another month', 'an auto bill cannot move to another month (save_bill)');
+select throws_ok(
+  format($$ update public.bills set spent_on = %L where id = %L $$, tests.month_start(0), tests.id('emi_last')),
+  '23514', 'auto bill cannot move to another month', '... nor by a direct update');
 
 -- Deleted month stays skipped.
 update public.bills set deleted_at = now()
@@ -145,6 +162,9 @@ select throws_ok(
   format($$ select public.save_bill(gen_random_uuid(), %L, '2099-01-01', 7000, %L) $$,
          tests.id('space_a'), tests.id('cat_dairy')),
   '22023', null, '2099 is refused');
+select throws_ok(
+  format($$ update public.bills set spent_on = '2099-01-01' where id = %L $$, tests.id('emi_last')),
+  '22023', null, 'a direct update to a far-future date is refused too (trigger, not only save_bill)');
 
 -- ---------------------------------------------------------------------------
 -- F-03: a late offline replay (insert-only) never overwrites what's on the server.
@@ -183,6 +203,9 @@ select is((select count(*)::int from public.push_subscriptions where endpoint = 
 select tests.login_as(tests.id('user_a'));
 select is((select count(*)::int from public.push_subscriptions where endpoint = 'https://push.example/shared'), 0,
   'and the previous person no longer gets reminders there');
+
+select function_returns('public', 'save_push_subscription', array['text', 'text', 'text', 'text'], 'void',
+  'the takeover returns nothing (nothing about the previous owner)');
 
 select * from finish();
 rollback;

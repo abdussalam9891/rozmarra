@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import type { AddItem } from "@/lib/add-data";
 import { isUnit } from "@/lib/bill-draft";
-import { errText } from "@/lib/i18n";
+import { displayName, errText, type Dict } from "@/lib/i18n";
 import { getT } from "@/lib/i18n/server";
 import { getCurrentContext } from "@/lib/spaces";
 import { createClient } from "@/lib/supabase/server";
@@ -31,6 +31,25 @@ function isPermanentDbError(code: string | undefined): boolean {
   if (!code) return false;
   // 22xxx bad data, 23xxx constraint (e.g. category from another space), 42501 not allowed.
   return code.startsWith("22") || code.startsWith("23") || code === "42501";
+}
+
+/**
+ * An auto-added recurring bill edited into another month: the database refuses
+ * it and names the rule in DETAIL. Says which rule ("Flat rent"), or null if
+ * that isn't the error.
+ */
+async function autoBillMonthError(
+  t: Dict,
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  error: { message?: string; details?: string } | null,
+): Promise<string | null> {
+  if (!error?.message?.includes("auto bill cannot move to another month")) return null;
+  const rule = z.uuid().safeParse(error.details);
+  const { data } = rule.success
+    ? await supabase.from("recurring_bills").select("note, categories(name)").eq("id", rule.data).maybeSingle()
+    : { data: null };
+  const name = data?.note || (data?.categories ? displayName(t, data.categories.name) : null);
+  return t.recurring.cantMoveMonth(name ?? t.recurring.section);
 }
 
 /**
@@ -83,6 +102,9 @@ export async function saveBillAction(
     })),
     p_insert_only: options?.insertOnly === true,
   });
+
+  const autoBill = await autoBillMonthError(t, supabase, error);
+  if (autoBill) return { ok: false, code: "invalid", error: autoBill };
 
   if (error || !data) {
     console.error("save_bill failed", error);
