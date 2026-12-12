@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ChevronDown, Info, TriangleAlert } from "lucide-react";
-import { CategoryIcon, categoryTone } from "@/components/category-icon";
+import { CategoryIcon } from "@/components/category-icon";
 import { EmptyState } from "@/components/empty-state";
 import { BarRow } from "@/components/insights/bar-row";
 import { CompareLine } from "@/components/insights/compare-line";
@@ -10,12 +10,13 @@ import { ShareSummaryButton } from "@/components/insights/share-summary-button";
 import { ShowMoreRows } from "@/components/insights/show-more-rows";
 import { MonthNav } from "@/components/month-nav";
 import { Avatar } from "@/components/settings/settings-ui";
-import { monthTitle, shiftMonth, type MonthKey } from "@/lib/dates";
+import type { MonthKey } from "@/lib/dates";
 import { firstName, historyFromInsightsHref } from "@/lib/history";
 import type { Dict } from "@/lib/i18n";
 import {
   changeLabel,
   changeWorthAChip,
+  comparedWith,
   fixedCategoryRows,
   headlineCategory,
   honestyNotes,
@@ -72,18 +73,17 @@ export function InsightsScreen({
   const items = data.top_items.slice(0, 5);
   const historyHref = isCurrent ? paths.history : `${paths.history}?month=${month}`;
 
-  const headlinePct =
-    headline && data.total_paise > 0 ? Math.round((headline.total * 100) / data.total_paise) : null;
 
+  // Like for like: while the month is going, against the same days of last month.
   const comparison = monthComparison(data.total_paise, data.prev_total_paise);
-  const prevName = monthTitle(shiftMonth(month, -1), currentMonth, t.dates);
+  const vs = comparedWith(t, month, currentMonth, data.compare_days);
   const compareText =
     comparison &&
     (comparison.direction === "up"
-      ? t.insights.moreThan(formatINR(comparison.diffPaise), prevName)
+      ? t.insights.moreThan(formatINR(comparison.diffPaise), vs)
       : comparison.direction === "down"
-        ? t.insights.lessThan(formatINR(comparison.diffPaise), prevName)
-        : t.insights.sameAs(prevName));
+        ? t.insights.lessThan(formatINR(comparison.diffPaise), vs)
+        : t.insights.sameAs(vs));
 
   const categoryRow = (b: (typeof bars)[number], i: number) => (
     <BarRow
@@ -91,9 +91,8 @@ export function InsightsScreen({
       lead={<CategoryIcon emoji={b.emoji} size={40} />}
       label={b.name}
       value={formatINR(b.total_paise)}
-      note={changeWorthAChip(b.change) ? <ChangeChip change={b.change} t={t} /> : null}
+      note={changeWorthAChip(b.change) ? <ChangeChip change={b.change} label={t.insights.vsPrev(changeLabel(b.change) ?? "", vs)} /> : null}
       widthPct={b.widthPct}
-      color={categoryTone(b.emoji)}
       index={i}
       href={historyFromInsightsHref(month, currentMonth, b.category_id, paths.history)}
       linkLabel={`${b.name}: ${formatINR(b.total_paise)}. ${t.insights.seeInHistory}`}
@@ -130,7 +129,7 @@ export function InsightsScreen({
             {comparison && compareText && (
               <CompareLine
                 text={compareText}
-                prevText={t.insights.prevMonth(formatINR(data.prev_total_paise))}
+                prevText={t.insights.prevTotal(vs, formatINR(data.prev_total_paise))}
                 direction={comparison.direction}
               />
             )}
@@ -147,15 +146,15 @@ export function InsightsScreen({
       ) : (
         <div className="flex flex-col gap-8 px-5 pt-4 pb-6">
           {/* 2. The one-line story */}
-          {headline && headlinePct !== null && (
+          {headline && (
             <p className="rz-enter rz-enter-1 text-[17px] leading-[1.45] text-ink">
               {t.insights.headlineLead}{" "}
               <em className="font-semibold">{headline.name}</em>{" "}
-              {t.insights.headlineTail(headlinePct)}
+              {t.insights.headlineTail(headline.pct)}
               <span className="mt-0.5 block text-sm text-ink-2 tabular-nums">
                 {formatINR(headline.total)}
                 {headline.change !== null && (
-                  <> · {t.insights.vsLastMonth(change(headline.change) ?? "")}</>
+                  <> · {t.insights.vsPrev(change(headline.change) ?? "", vs)}</>
                 )}
               </span>
             </p>
@@ -298,7 +297,7 @@ export function InsightsScreen({
                 </h2>
                 <Info className="mt-px size-4 shrink-0" aria-hidden />
                 <div className="flex flex-col gap-1">
-                  <p>{t.insights.vsLegend}</p>
+                  <p>{t.insights.vsLegend(vs)}</p>
                   {notes.itemised && <p>{t.insights.itemised(notes.itemised.name, notes.itemised.pct)}</p>}
                   <p>{t.insights.other(notes.otherPct)}</p>
                   {notes.otherHint && <p className="text-ink">{t.insights.otherTip}</p>}
@@ -313,11 +312,10 @@ export function InsightsScreen({
 }
 
 /** "↑32%" on a category bar, only when the change is big enough to matter. */
-function ChangeChip({ change, t }: { change: number; t: Dict }) {
-  const label = changeLabel(change) ?? "";
+function ChangeChip({ change, label }: { change: number; label: string }) {
   return (
     <span
-      aria-label={t.insights.vsLastMonth(label)}
+      aria-label={label}
       className={cn(
         "rounded-full px-2 py-0.5 text-xs font-semibold",
         change > 0
@@ -325,7 +323,7 @@ function ChangeChip({ change, t }: { change: number; t: Dict }) {
           : "bg-[color-mix(in_srgb,var(--down)_10%,transparent)] text-down-ink",
       )}
     >
-      {label}
+      {changeLabel(change)}
     </span>
   );
 }

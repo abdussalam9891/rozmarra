@@ -6,7 +6,7 @@
 import type { MonthKey } from "@/lib/dates";
 import { monthLabel } from "@/lib/dates";
 import type { Dict } from "@/lib/i18n";
-import { changeLabel, percentOf, shortCategoryName, type MonthInsights } from "@/lib/insights";
+import { changeLabel, comparedWith, percentOf, shortCategoryName, type MonthInsights } from "@/lib/insights";
 import { formatINR, percentChange } from "@/lib/money";
 
 /** How many categories and items to list before "…and N more". */
@@ -26,7 +26,8 @@ export function monthSummaryText(
   head.push("", t.share.total(formatINR(data.total_paise)));
   const totalChange = changeLabel(percentChange(data.total_paise, data.prev_total_paise), t.insights.same);
   if (data.prev_total_paise > 0 && totalChange) {
-    head.push(t.share.vsPrev(totalChange, formatINR(data.prev_total_paise)));
+    // Like for like: while the month is going, the same days of last month.
+    head.push(t.share.vsPrev(totalChange, formatINR(data.prev_total_paise), comparedWith(t, month, month, data.compare_days)));
   }
   head.push(t.share.entries(data.bill_count));
   blocks.push(head);

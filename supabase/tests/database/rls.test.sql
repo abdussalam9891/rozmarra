@@ -13,7 +13,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(79);
+select plan(81);
 
 -- ---------------------------------------------------------------------------
 -- Test helpers (rolled back with everything else)
@@ -313,6 +313,13 @@ select is(count(*)::int, 1, 'Undo restores the bill') from u;
 -- =============================================================================
 -- 8. Insights aggregate (A's space: 50000 + 7000 + 12000)
 -- =============================================================================
+-- Last month, for the like-for-like comparison: day 1 always counts, its last
+-- day only when the whole month is compared (today's day >= its length).
+insert into public.bills (space_id, added_by, total_paise, category_id, spent_on) values
+  (tests.id('space_a'), tests.id('user_a'), 4000, tests.id('cat_dairy'),
+   (date_trunc('month', tests.today()) - interval '1 month')::date),
+  (tests.id('space_a'), tests.id('user_a'), 3000, tests.id('cat_dairy'),
+   (date_trunc('month', tests.today()) - interval '1 day')::date);
 do $$ begin
   perform set_config('test.insights', public.get_month_insights(tests.id('space_a'), tests.today())::text, true);
 end $$;
@@ -328,6 +335,14 @@ select is((select (c ->> 'itemised_paise')::bigint
   'itemised share is computed per category');
 select is(current_setting('test.insights')::jsonb -> 'top_items' -> 0 ->> 'name', 'Milk packet',
   'top repeated items ranked');
+select is((current_setting('test.insights')::jsonb ->> 'compare_days')::int,
+  case when extract(day from tests.today()) >= extract(day from date_trunc('month', tests.today()) - interval '1 day')
+    then null else extract(day from tests.today())::int end,
+  'current month is compared with the same days of last month (all of it when last month is that short)');
+select is((current_setting('test.insights')::jsonb ->> 'prev_total_paise')::bigint,
+  case when extract(day from tests.today()) >= extract(day from date_trunc('month', tests.today()) - interval '1 day')
+    then 7000 else 4000 end::bigint,
+  'last month''s total counts only the days compared');
 
 -- =============================================================================
 -- 9. Anonymous users get nothing

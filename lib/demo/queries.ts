@@ -7,7 +7,7 @@
  */
 import type { CategoryRow, ItemRow, LastPriceRow } from "@/lib/add-screen";
 import type { EditableBill } from "@/lib/bill-data";
-import { addDays, monthRange, type ISODate, type MonthKey } from "@/lib/dates";
+import { addDays, compareWindow, monthRange, todayIST, type ISODate, type MonthKey } from "@/lib/dates";
 import type { HistoryBill, HistoryDay, HistoryFeed, HistoryFilters } from "@/lib/history";
 import type { InsightCategory, InsightItem, InsightMember, MonthInsights } from "@/lib/insights";
 import { sumPaise } from "@/lib/money";
@@ -80,11 +80,12 @@ export function findBill(db: DemoDb, id: string): EditableBill | null {
 }
 
 /** get_month_insights() */
-export function monthInsights(db: DemoDb, month: MonthKey): MonthInsights {
+export function monthInsights(db: DemoDb, month: MonthKey, today: ISODate = todayIST()): MonthInsights {
   const bills = live(db);
   const current = inMonth(bills, month);
-  const prevMonth = addDays(monthRange(month).start, -1).slice(0, 7);
-  const previous = inMonth(bills, prevMonth);
+  // Like for like: the same days of last month while this month is still going.
+  const window = compareWindow(month, today);
+  const previous = bills.filter((b) => b.spent_on >= window.start && b.spent_on < window.endExclusive);
 
   const categories: InsightCategory[] = db.categories
     .map((c) => {
@@ -139,6 +140,7 @@ export function monthInsights(db: DemoDb, month: MonthKey): MonthInsights {
   return {
     month,
     total_paise: total(current),
+    compare_days: window.days,
     prev_total_paise: total(previous),
     fixed_paise: sumPaise(categories.filter((c) => c.is_fixed).map((c) => c.total_paise)),
     variable_paise: sumPaise(categories.filter((c) => !c.is_fixed).map((c) => c.total_paise)),

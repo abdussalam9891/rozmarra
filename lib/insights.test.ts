@@ -61,11 +61,12 @@ describe("variableCategoryBars", () => {
 });
 
 describe("headlineCategory", () => {
-  it("prefers the biggest variable category over rent", () => {
-    expect(headlineCategory([rent, ration, dairy])).toEqual({ name: "Ration", emoji: ration.emoji, total: 620000, change: 18 });
+  it("is the biggest day-to-day category, as a share of day-to-day spending only", () => {
+    const pct = Math.round((620000 * 100) / (ration.total_paise + dairy.total_paise));
+    expect(headlineCategory([rent, ration, dairy])).toEqual({ name: "Ration", emoji: ration.emoji, total: 620000, pct, change: 18 });
   });
-  it("falls back to fixed when that is all there is", () => {
-    expect(headlineCategory([rent])?.name).toBe("Rent");
+  it("is null when there is only fixed spending", () => {
+    expect(headlineCategory([rent])).toBeNull();
   });
   it("is null for an empty month", () => {
     expect(headlineCategory([cat({ name: "Health", prev_total_paise: 500 })])).toBeNull();

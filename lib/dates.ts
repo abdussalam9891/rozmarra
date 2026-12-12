@@ -164,6 +164,25 @@ export function monthRange(month: MonthKey): {
   return { start, endExclusive, lastDay: addDays(endExclusive, -1) };
 }
 
+/**
+ * The part of last month that `month` is compared with, like for like. For the
+ * current month: last month's days 1 to today's day of month (Dec 13 → Nov 1–13).
+ * When last month is that short or shorter (Mar 30 → all of Feb), and for any
+ * past month: all of it, and `days` is null. SQL: get_month_insights() does the same.
+ */
+export function compareWindow(
+  month: MonthKey,
+  today: ISODate,
+): { start: ISODate; endExclusive: ISODate; days: number | null } {
+  const prev = monthRange(shiftMonth(month, -1));
+  const day = Number(today.slice(8, 10));
+  const prevLength = Number(prev.lastDay.slice(8, 10));
+  if (monthKeyOf(today) !== month || day >= prevLength) {
+    return { start: prev.start, endExclusive: prev.endExclusive, days: null };
+  }
+  return { start: prev.start, endExclusive: addDays(prev.start, day), days: day };
+}
+
 /** "December 2026" */
 export function monthLabel(month: MonthKey, names: DateNames = ENGLISH_NAMES): string {
   if (!isMonthKey(month)) throw new Error(`Invalid month key: ${month}`);

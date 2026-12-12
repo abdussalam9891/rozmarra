@@ -43,7 +43,7 @@ describe("demo queries match the SQL", () => {
   it.each(fixture.insights.map((sql) => [sql.month, sql as MonthInsights] as const))(
     "get_month_insights: %s",
     (month, sql) => {
-      const ours = monthInsights(db, month);
+      const ours = monthInsights(db, month, fixture.today);
       expect({ ...ours, top_items: settleTies(ours.top_items) }).toEqual({
         ...sql,
         top_items: settleTies(sql.top_items),

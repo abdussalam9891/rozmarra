@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  compareWindow,
   monthLabelShort,
   monthTitle,
   addDays,
@@ -155,5 +156,30 @@ describe("monthLabelShort / monthTitle", () => {
     expect(monthTitle("2026-01", "2026-12")).toBe("January");
     expect(monthTitle("2025-11", "2026-01")).toBe("November 2025");
     expect(() => monthTitle("2026-13", "2026-12")).toThrow();
+  });
+});
+
+describe("compareWindow", () => {
+  it("current month: the same days of last month", () => {
+    expect(compareWindow("2026-12", "2026-12-13")).toEqual({ start: "2026-11-01", endExclusive: "2026-11-14", days: 13 });
+    expect(compareWindow("2026-12", "2026-12-01")).toEqual({ start: "2026-11-01", endExclusive: "2026-11-02", days: 1 });
+  });
+  it("last month as short as today's day or shorter: all of it", () => {
+    // Mar 30 and Mar 31 vs a 28-day Feb; Mar 28 too (all 28 days).
+    for (const today of ["2026-03-28", "2026-03-30", "2026-03-31"]) {
+      expect(compareWindow("2026-03", today)).toEqual({ start: "2026-02-01", endExclusive: "2026-03-01", days: null });
+    }
+    expect(compareWindow("2026-03", "2026-03-27")).toEqual({ start: "2026-02-01", endExclusive: "2026-02-28", days: 27 });
+    // Leap year: Feb has 29.
+    expect(compareWindow("2028-03", "2028-03-28").days).toBe(28);
+    expect(compareWindow("2028-03", "2028-03-29").days).toBeNull();
+    // Dec 31 vs a 30-day Nov, Jan 31 vs a 31-day Dec.
+    expect(compareWindow("2026-12", "2026-12-30").days).toBeNull();
+    expect(compareWindow("2027-01", "2027-01-30")).toEqual({ start: "2026-12-01", endExclusive: "2026-12-31", days: 30 });
+    expect(compareWindow("2027-01", "2027-01-31").days).toBeNull();
+  });
+  it("past months: whole month vs whole month", () => {
+    expect(compareWindow("2026-11", "2026-12-13")).toEqual({ start: "2026-10-01", endExclusive: "2026-11-01", days: null });
+    expect(compareWindow("2026-01", "2026-12-13")).toEqual({ start: "2025-12-01", endExclusive: "2026-01-01", days: null });
   });
 });

@@ -22,6 +22,7 @@ const data: MonthInsights = {
   month: "2026-12-01",
   total_paise: 2_500_000,
   prev_total_paise: 2_000_000,
+  compare_days: 13,
   fixed_paise: 1_500_000,
   variable_paise: 1_000_000,
   bill_count: 42,
@@ -45,13 +46,21 @@ const data: MonthInsights = {
 const opts = { spaceName: "Salam Family", month: "2026-12", isCurrent: true };
 
 describe("monthSummaryText", () => {
+  it("a past month compares whole months", () => {
+    const text = monthSummaryText(hinglish, { ...data, compare_days: null }, { ...opts, month: "2026-11", isCurrent: false });
+    expect(text).toContain("October mein ₹20,000 tha (↑25%)");
+    expect(monthSummaryText(english, { ...data, compare_days: null }, { ...opts, month: "2026-11", isCurrent: false })).toContain(
+      "October: ₹20,000 (↑25%)",
+    );
+  });
+
   it("builds the full Hinglish summary", () => {
     expect(monthSummaryText(hinglish, data, opts)).toBe(
       [
         "📊 *Salam Family · December 2026 (aaj tak)*",
         "",
         "💰 *Total: ₹25,000*",
-        "Pichle mahine ₹20,000 tha (↑25%)",
+        "November ke pehle 13 din mein ₹20,000 tha (↑25%)",
         "🧾 42 entries likhi gayi",
         "",
         "📌 Har mahine ke (rent, bills, fees): ₹15,000 (60%)",

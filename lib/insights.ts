@@ -3,6 +3,7 @@
  * get_month_insights() SQL function; this file only ranks, picks and
  * computes percentages of numbers that are already aggregated.
  */
+import { monthTitle, shiftMonth, type MonthKey } from "@/lib/dates";
 import { displayName, type Dict } from "@/lib/i18n";
 import { percentChange } from "@/lib/money";
 
@@ -39,7 +40,13 @@ export type InsightMember = {
 export type MonthInsights = {
   month: string;
   total_paise: number;
+  /**
+   * Last month's total over the days compared (`compare_days`), like the
+   * categories' prev_total_paise: the same days while this month is still going.
+   */
   prev_total_paise: number;
+  /** Days of last month compared (Dec 13 → 13); null = the whole month. */
+  compare_days: number | null;
   fixed_paise: number;
   variable_paise: number;
   bill_count: number;
@@ -107,21 +114,22 @@ export function fixedCategoryRows(categories: InsightCategory[]): FixedRow[] {
 }
 
 /**
- * The headline: the biggest variable category (fixed costs like rent are
- * expected, so they don't make a useful "sabse zyada"). Falls back to the
- * biggest category of any kind when there is no variable spending.
+ * The headline: the biggest day-to-day category, and its share of day-to-day
+ * spending (fixed costs like rent are expected, so they don't make a useful
+ * "sabse zyada", nor a useful base). null when there is no day-to-day spending.
  */
 export function headlineCategory(
   categories: InsightCategory[],
-): { name: string; emoji: string; total: number; change: number | null } | null {
-  const pick =
-    variableCategoryBars(categories)[0] ??
-    [...categories].filter((c) => c.total_paise > 0).sort((a, b) => b.total_paise - a.total_paise)[0];
+): { name: string; emoji: string; total: number; pct: number; change: number | null } | null {
+  const bars = variableCategoryBars(categories);
+  const pick = bars[0];
   if (!pick) return null;
+  const variable = bars.reduce((sum, c) => sum + c.total_paise, 0);
   return {
     name: shortCategoryName(pick.name),
     emoji: pick.emoji,
     total: pick.total_paise,
+    pct: percentOf(pick.total_paise, variable),
     change: percentChange(pick.total_paise, pick.prev_total_paise),
   };
 }
@@ -191,4 +199,18 @@ export function monthComparison(
   if (prevTotalPaise <= 0) return null;
   const diff = totalPaise - prevTotalPaise;
   return { direction: diff > 0 ? "up" : diff < 0 ? "down" : "same", diffPaise: Math.abs(diff) };
+}
+
+/**
+ * What `month` is compared with, in words: "November", or while the month is
+ * still going "November ke pehle 13 din". The year shows only when it differs from `relativeTo`'s.
+ */
+export function comparedWith(
+  t: Pick<Dict, "dates" | "insights">,
+  month: MonthKey,
+  relativeTo: MonthKey,
+  compareDays: number | null,
+): string {
+  const name = monthTitle(shiftMonth(month, -1), relativeTo, t.dates);
+  return compareDays === null ? name : t.insights.firstDays(name, compareDays);
 }
