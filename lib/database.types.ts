@@ -473,6 +473,7 @@ export type Database = {
         Args: {
           p_category_id: string
           p_id: string
+          p_insert_only?: boolean
           p_items?: Json
           p_note?: string
           p_payment_mode?: string
@@ -481,6 +482,15 @@ export type Database = {
           p_total_paise: number
         }
         Returns: string
+      }
+      save_push_subscription: {
+        Args: {
+          p_auth: string
+          p_endpoint: string
+          p_lang: string
+          p_p256dh: string
+        }
+        Returns: undefined
       }
       space_categories: {
         Args: { p_space_id: string }
