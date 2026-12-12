@@ -172,3 +172,23 @@ export function memberBars(members: InsightMember[]): (InsightMember & { widthPc
     widthPct: max > 0 && m.total_paise > 0 ? Math.max(2, Math.round((m.total_paise * 100) / max)) : 0,
   }));
 }
+
+/** How many category bars Insights shows before "See all categories". */
+export const TOP_BARS = 4;
+
+/** A category's change vs last month earns a chip only from this size up, either way. */
+export const CHIP_CHANGE_PCT = 25;
+
+export function changeWorthAChip(change: number | null): change is number {
+  return change !== null && Math.abs(change) >= CHIP_CHANGE_PCT;
+}
+
+/** This month vs last: which way and by how much. null when last month had nothing to compare with. */
+export function monthComparison(
+  totalPaise: number,
+  prevTotalPaise: number,
+): { direction: "up" | "down" | "same"; diffPaise: number } | null {
+  if (prevTotalPaise <= 0) return null;
+  const diff = totalPaise - prevTotalPaise;
+  return { direction: diff > 0 ? "up" : diff < 0 ? "down" : "same", diffPaise: Math.abs(diff) };
+}

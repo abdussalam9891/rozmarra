@@ -293,6 +293,14 @@ export const hinglish = {
     addInHistory: "History mein amount daalo",
     emptyCurrent: "Is mahine abhi kuch nahi likha.",
     emptyPast: "Us mahine kuch nahi likha gaya.",
+    /** One line under the month's total; tapping it shows last month's total. */
+    moreThan: (amount: string, month: string) => `${month} se ${amount} zyada`,
+    lessThan: (amount: string, month: string) => `${month} se ${amount} kam`,
+    sameAs: (month: string) => `${month} jitna hi`,
+    showAll: (n: number) => `Sab categories dekho (${n})`,
+    showLess: "Kam dikhao",
+    moreDetail: "Aur detail",
+    seeInHistory: "History mein dekho",
   },
 
   settings: {

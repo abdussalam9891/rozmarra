@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
   changeLabel,
+  changeWorthAChip,
   fixedCategoryRows,
   headlineCategory,
   honestyNotes,
   memberBars,
+  monthComparison,
   percentOf,
   shortCategoryName,
   variableCategoryBars,
@@ -124,5 +126,27 @@ describe("fixedCategoryRows", () => {
 
   it("is empty when nothing fixed was spent", () => {
     expect(fixedCategoryRows([ration, dairy])).toEqual([]);
+  });
+});
+
+describe("changeWorthAChip", () => {
+  it("only for a change of 25% or more, either way", () => {
+    expect(changeWorthAChip(25)).toBe(true);
+    expect(changeWorthAChip(-40)).toBe(true);
+    expect(changeWorthAChip(24)).toBe(false);
+    expect(changeWorthAChip(-24)).toBe(false);
+    expect(changeWorthAChip(0)).toBe(false);
+    expect(changeWorthAChip(null)).toBe(false);
+  });
+});
+
+describe("monthComparison", () => {
+  it("says which way and by how much", () => {
+    expect(monthComparison(1_000_000, 790_000)).toEqual({ direction: "up", diffPaise: 210_000 });
+    expect(monthComparison(500_000, 800_000)).toEqual({ direction: "down", diffPaise: 300_000 });
+    expect(monthComparison(500_000, 500_000)).toEqual({ direction: "same", diffPaise: 0 });
+  });
+  it("is null when last month had nothing", () => {
+    expect(monthComparison(500_000, 0)).toBeNull();
   });
 });

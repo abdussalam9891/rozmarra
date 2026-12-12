@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { billTitle, firstName, editBillHref, historyHref, type HistoryItem } from "./history";
+import { billTitle, firstName, editBillHref, historyFromInsightsHref, historyHref, type HistoryItem } from "./history";
 
 const item = (name: string): HistoryItem => ({
   item_id: name,
@@ -78,6 +78,16 @@ describe("editBillHref", () => {
   it("stays inside the demo", () => {
     expect(editBillHref("b1", "/demo/history", false, "/demo/history")).toBe(
       "/demo/history/b1/edit?back=%2Fdemo%2Fhistory",
+    );
+  });
+});
+
+describe("historyFromInsightsHref", () => {
+  const cat = "11111111-1111-4111-8111-111111111111";
+  it("opens the category in that month, and says it came from Insights", () => {
+    expect(historyFromInsightsHref("2026-12", "2026-12", cat)).toBe(`/history?category=${cat}&from=insights`);
+    expect(historyFromInsightsHref("2026-11", "2026-12", cat, "/demo/history")).toBe(
+      `/demo/history?month=2026-11&category=${cat}&from=insights`,
     );
   });
 });

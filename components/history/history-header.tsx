@@ -3,9 +3,10 @@
 import { useState } from "react";
 import Form from "next/form";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, Search, X } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { useT } from "@/components/i18n/i18n-provider";
-import { monthLabel, monthTitle, shiftMonth, type MonthKey } from "@/lib/dates";
+import { headerIconButton, MonthNav } from "@/components/month-nav";
+import { monthTitle, type MonthKey } from "@/lib/dates";
 import { firstName, historyHref, type HistoryFeed, type HistoryFilters } from "@/lib/history";
 import { formatINR } from "@/lib/money";
 import type { SpaceMember } from "@/lib/spaces";
@@ -13,12 +14,12 @@ import { cn } from "@/lib/utils";
 import { FilterChips } from "./filter-chips";
 
 const focusRing = "outline-none focus-visible:ring-2 focus-visible:ring-ring";
-const iconButton = `flex size-12 shrink-0 items-center justify-center rounded-full text-ink ${focusRing}`;
 
 /**
  * "‹ December ›" and the month's total; everything else waits behind the search
  * button: the search box and the filter chips. An active filter always shows as
- * one pill, so it's never a hidden state.
+ * one pill, so it's never a hidden state. Opened from an Insights bar, that pill
+ * says where you are instead: "Groceries · December · ₹8,400 ×".
  */
 export function HistoryHeader({
   historyPath,
@@ -28,6 +29,7 @@ export function HistoryHeader({
   members,
   categories,
   myId,
+  fromInsights = false,
 }: {
   historyPath: string;
   filters: HistoryFilters;
@@ -36,13 +38,12 @@ export function HistoryHeader({
   members: SpaceMember[];
   categories: HistoryFeed["categories"];
   myId: string;
+  /** Came here by tapping a category bar in Insights. */
+  fromInsights?: boolean;
 }) {
   const t = useT();
   const [open, setOpen] = useState(false);
   const href = (patch: Partial<HistoryFilters>) => historyHref(filters, currentMonth, patch, historyPath);
-  const prev = shiftMonth(filters.month, -1);
-  const next = shiftMonth(filters.month, 1);
-  const hasNext = next <= currentMonth;
 
   const member = members.find((m) => m.userId === filters.member);
   const category = categories.find((c) => c.id === filters.category);
@@ -50,34 +51,36 @@ export function HistoryHeader({
     member && (member.userId === myId ? t.history.me : firstName(member.displayName, t.common.someone)),
     category?.name,
   ].filter(Boolean) as string[];
+  const insightsContext = fromInsights && category && !member;
+  const pillText = insightsContext
+    ? [category.name, monthTitle(filters.month, currentMonth, t.dates), formatINR(totalPaise)].join(" · ")
+    : t.history.filterPill(active.join(" · "));
+  const pill = active.length > 0 && (
+    <Link
+      href={href({ member: null, category: null })}
+      aria-label={`${pillText}. ${t.history.filterClear}`}
+      className={`group -ml-1 flex h-11 w-fit max-w-full items-center rounded-full px-1 ${focusRing}`}
+    >
+      <span className="flex h-8 min-w-0 items-center gap-1 rounded-full bg-ink pr-2 pl-3 text-sm font-medium text-paper">
+        <span className="truncate tabular-nums">{pillText}</span>
+        <X className="size-4 shrink-0" aria-hidden />
+      </span>
+    </Link>
+  );
 
   return (
     <div className="rz-enter flex flex-col px-5">
+      {/* Opened from Insights: where you are comes first. */}
+      {insightsContext && pill}
       <div className="-mx-3 flex items-center">
-        <nav aria-label={t.month.aria} className="flex min-w-0 items-center">
-          <Link href={href({ month: prev })} aria-label={`${t.month.prev}: ${monthLabel(prev, t.dates)}`} className={iconButton}>
-            <ChevronLeft className="size-5" aria-hidden />
-          </Link>
-          <h2 className="rz-title truncate px-1 text-[20px] tabular-nums" aria-live="polite">
-            {monthTitle(filters.month, currentMonth, t.dates)}
-          </h2>
-          {hasNext ? (
-            <Link href={href({ month: next })} aria-label={`${t.month.next}: ${monthLabel(next, t.dates)}`} className={iconButton}>
-              <ChevronRight className="size-5" aria-hidden />
-            </Link>
-          ) : (
-            <span aria-hidden className={cn(iconButton, "text-ink-3/50")}>
-              <ChevronRight className="size-5" />
-            </span>
-          )}
-        </nav>
+        <MonthNav t={t} month={filters.month} currentMonth={currentMonth} hrefFor={(month) => href({ month })} />
         <button
           type="button"
           onClick={() => setOpen(!open)}
           aria-expanded={open}
           aria-controls="history_search"
           aria-label={open ? t.history.searchHide : t.history.searchShow}
-          className={cn(iconButton, "ml-auto", open && "bg-sunk")}
+          className={cn(headerIconButton, "ml-auto", open && "bg-sunk")}
         >
           {open ? <X className="size-5" aria-hidden /> : <Search className="size-5" aria-hidden />}
         </button>
@@ -89,18 +92,7 @@ export function HistoryHeader({
         {formatINR(totalPaise).replace("₹", "")}
       </p>
 
-      {active.length > 0 && (
-        <Link
-          href={href({ member: null, category: null })}
-          aria-label={`${t.history.filterPill(active.join(", "))}. ${t.history.filterClear}`}
-          className={`group -ml-1 flex h-11 w-fit max-w-full items-center rounded-full px-1 ${focusRing}`}
-        >
-          <span className="flex h-8 min-w-0 items-center gap-1 rounded-full bg-ink pr-2 pl-3 text-sm font-medium text-paper">
-            <span className="truncate">{t.history.filterPill(active.join(" · "))}</span>
-            <X className="size-4 shrink-0" aria-hidden />
-          </span>
-        </Link>
-      )}
+      {!insightsContext && pill}
 
       {open && (
         <div id="history_search" className="flex flex-col pt-2">

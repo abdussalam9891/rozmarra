@@ -106,7 +106,7 @@ export function DemoHistory() {
   const t = useT();
   const query = useSearchParams();
   const currentMonth = currentMonthIST();
-  const { filters, q } = parseHistoryQuery((key) => query.get(key), db.members, currentMonth);
+  const { filters, q, fromInsights } = parseHistoryQuery((key) => query.get(key), db.members, currentMonth);
   const common = { t, paths: DEMO_PATHS, today: todayIST() };
 
   if (q) {
@@ -121,6 +121,7 @@ export function DemoHistory() {
       currentMonth={currentMonth}
       members={db.members}
       myId={db.myId}
+      fromInsights={fromInsights}
     />
   );
 }

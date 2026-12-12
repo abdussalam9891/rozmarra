@@ -22,7 +22,7 @@ export default async function HistoryPage({ searchParams }: PageProps<"/history"
     const v = query[key];
     return typeof v === "string" ? v : null;
   };
-  const { filters, q } = parseHistoryQuery(param, members, currentMonth);
+  const { filters, q, fromInsights } = parseHistoryQuery(param, members, currentMonth);
 
   if (q) {
     const [results, t] = await Promise.all([searchHistory(ctx.space.id, q), getT()]);
@@ -40,6 +40,7 @@ export default async function HistoryPage({ searchParams }: PageProps<"/history"
       currentMonth={currentMonth}
       members={members}
       myId={ctx.user.id}
+      fromInsights={fromInsights}
     />
   );
 }

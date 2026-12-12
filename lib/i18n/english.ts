@@ -284,6 +284,13 @@ export const english: Dict = {
     addInHistory: "Add amounts in History",
     emptyCurrent: "Nothing logged this month yet.",
     emptyPast: "Nothing was logged that month.",
+    moreThan: (amount, month) => `${amount} more than ${month}`,
+    lessThan: (amount, month) => `${amount} less than ${month}`,
+    sameAs: (month) => `Same as ${month}`,
+    showAll: (n) => `See all categories (${n})`,
+    showLess: "Show fewer",
+    moreDetail: "More detail",
+    seeInHistory: "See in History",
   },
 
   settings: {

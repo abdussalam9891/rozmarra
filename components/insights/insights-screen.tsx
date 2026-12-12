@@ -1,32 +1,39 @@
 import Link from "next/link";
-import { Info, TriangleAlert } from "lucide-react";
+import { ChevronDown, Info, TriangleAlert } from "lucide-react";
 import { CategoryIcon, categoryTone } from "@/components/category-icon";
 import { EmptyState } from "@/components/empty-state";
 import { BarRow } from "@/components/insights/bar-row";
+import { CompareLine } from "@/components/insights/compare-line";
 import { CountUp } from "@/components/insights/count-up";
 import { FixedVariableSplit } from "@/components/insights/fixed-variable-split";
 import { ShareSummaryButton } from "@/components/insights/share-summary-button";
-import { MonthSwitcher } from "@/components/month-switcher";
+import { ShowMoreRows } from "@/components/insights/show-more-rows";
+import { MonthNav } from "@/components/month-nav";
 import { Avatar } from "@/components/settings/settings-ui";
-import { monthTitle, type MonthKey } from "@/lib/dates";
-import { firstName } from "@/lib/history";
+import { monthTitle, shiftMonth, type MonthKey } from "@/lib/dates";
+import { firstName, historyFromInsightsHref } from "@/lib/history";
 import type { Dict } from "@/lib/i18n";
 import {
   changeLabel,
+  changeWorthAChip,
   fixedCategoryRows,
   headlineCategory,
   honestyNotes,
   memberBars,
+  monthComparison,
+  TOP_BARS,
   variableCategoryBars,
   type MonthInsights,
 } from "@/lib/insights";
 import { monthSummaryText } from "@/lib/insights-share";
-import { formatINR, percentChange } from "@/lib/money";
+import { formatINR } from "@/lib/money";
 import type { AppPaths } from "@/lib/paths";
 import { cn } from "@/lib/utils";
 
 /**
- * The whole Insights screen for one month. Only draws what it is given: the app
+ * The whole Insights screen for one month: the total and how it moved, the
+ * story, the top categories and any missing prices. The rest waits behind
+ * "See all categories" and "More detail". Only draws what it is given: the app
  * renders it on the server with data from Supabase, the demo in the browser
  * from its own store.
  */
@@ -65,21 +72,71 @@ export function InsightsScreen({
   const items = data.top_items.slice(0, 5);
   const historyHref = isCurrent ? paths.history : `${paths.history}?month=${month}`;
 
-  const totalPct = percentChange(data.total_paise, data.prev_total_paise);
-  const totalChange = change(totalPct);
   const headlinePct =
     headline && data.total_paise > 0 ? Math.round((headline.total * 100) / data.total_paise) : null;
+
+  const comparison = monthComparison(data.total_paise, data.prev_total_paise);
+  const prevName = monthTitle(shiftMonth(month, -1), currentMonth, t.dates);
+  const compareText =
+    comparison &&
+    (comparison.direction === "up"
+      ? t.insights.moreThan(formatINR(comparison.diffPaise), prevName)
+      : comparison.direction === "down"
+        ? t.insights.lessThan(formatINR(comparison.diffPaise), prevName)
+        : t.insights.sameAs(prevName));
+
+  const categoryRow = (b: (typeof bars)[number], i: number) => (
+    <BarRow
+      key={b.category_id}
+      lead={<CategoryIcon emoji={b.emoji} size={40} />}
+      label={b.name}
+      value={formatINR(b.total_paise)}
+      note={changeWorthAChip(b.change) ? <ChangeChip change={b.change} t={t} /> : null}
+      widthPct={b.widthPct}
+      color={categoryTone(b.emoji)}
+      index={i}
+      href={historyFromInsightsHref(month, currentMonth, b.category_id, paths.history)}
+      linkLabel={`${b.name}: ${formatINR(b.total_paise)}. ${t.insights.seeInHistory}`}
+    />
+  );
 
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col">
       <h1 className="sr-only">{t.nav.insights}</h1>
-      <MonthSwitcher
-        t={t}
-        month={month}
-        currentMonth={currentMonth}
-        hrefFor={(m) => (m === currentMonth ? paths.insights : `${paths.insights}?month=${m}`)}
-        className="rz-enter mx-5 mt-1"
-      />
+
+      {/* 1. "‹ December ›", the total, one line on how it moved */}
+      <div className="rz-enter flex flex-col px-5">
+        <div className="-mx-3 flex items-center">
+          <MonthNav
+            t={t}
+            month={month}
+            currentMonth={currentMonth}
+            hrefFor={(m) => (m === currentMonth ? paths.insights : `${paths.insights}?month=${m}`)}
+          />
+          {data.bill_count > 0 && (
+            <ShareSummaryButton
+              summary={monthSummaryText(t, data, { spaceName, month, isCurrent })}
+              path={`${paths.insights}?month=${month}`}
+            />
+          )}
+        </div>
+        {data.bill_count > 0 && (
+          <>
+            <p className="font-display text-[56px] leading-[1.1] tabular-nums">
+              <span className="sr-only">{t.insights.monthTotal(isCurrent)}: </span>
+              <span className="rupee">₹</span>
+              <CountUp paise={data.total_paise} playKey={month} />
+            </p>
+            {comparison && compareText && (
+              <CompareLine
+                text={compareText}
+                prevText={t.insights.prevMonth(formatINR(data.prev_total_paise))}
+                direction={comparison.direction}
+              />
+            )}
+          </>
+        )}
+      </div>
 
       {data.bill_count === 0 ? (
         <EmptyState
@@ -88,87 +145,23 @@ export function InsightsScreen({
           action={t.common.addExpense}
         />
       ) : (
-        <div className="flex flex-col gap-8 px-5 pt-6 pb-6">
-          {/* 1. Hero: the month's total, how it moved, the one-line story, the split */}
-          <section aria-labelledby="totals" className="rz-enter rz-enter-1 flex flex-col">
-            <h2 id="totals" className="eyebrow">
-              <span aria-hidden>{monthTitle(month, currentMonth, t.dates)}</span>
-              <span className="sr-only">{t.insights.monthTotal(isCurrent)}</span>
-            </h2>
-            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
-              <p className="font-display text-[56px] tabular-nums">
-                <span className="rupee">₹</span>
-                <CountUp paise={data.total_paise} playKey={month} />
-              </p>
-              {data.prev_total_paise > 0 && totalChange && (
-                <span
-                  className={cn(
-                    "rounded-full px-2.5 py-1 text-sm font-semibold tabular-nums",
-                    totalPct === null || totalPct === 0
-                      ? "bg-sunk text-ink-2"
-                      : totalPct > 0
-                        ? "bg-[color-mix(in_srgb,var(--up)_10%,transparent)] text-up-ink"
-                        : "bg-[color-mix(in_srgb,var(--down)_10%,transparent)] text-down-ink",
-                  )}
-                >
-                  {t.insights.vsLastMonth(totalChange)}
-                </span>
-              )}
-            </div>
-            {data.prev_total_paise > 0 && (
-              <p className="mt-1.5 text-sm text-ink-2 tabular-nums">
-                {t.insights.prevMonth(formatINR(data.prev_total_paise))}
-              </p>
-            )}
+        <div className="flex flex-col gap-8 px-5 pt-4 pb-6">
+          {/* 2. The one-line story */}
+          {headline && headlinePct !== null && (
+            <p className="rz-enter rz-enter-1 text-[17px] leading-[1.45] text-ink">
+              {t.insights.headlineLead}{" "}
+              <em className="font-semibold">{headline.name}</em>{" "}
+              {t.insights.headlineTail(headlinePct)}
+              <span className="mt-0.5 block text-sm text-ink-2 tabular-nums">
+                {formatINR(headline.total)}
+                {headline.change !== null && (
+                  <> · {t.insights.vsLastMonth(change(headline.change) ?? "")}</>
+                )}
+              </span>
+            </p>
+          )}
 
-            {headline && headlinePct !== null && (
-              <p className="mt-5 text-[17px] leading-[1.45] text-ink">
-                {t.insights.headlineLead}{" "}
-                <em className="font-semibold">{headline.name}</em>{" "}
-                {t.insights.headlineTail(headlinePct)}
-                <span className="mt-0.5 block text-sm text-ink-2 tabular-nums">
-                  {formatINR(headline.total)}
-                  {headline.change !== null && (
-                    <> · {t.insights.vsLastMonth(change(headline.change) ?? "")}</>
-                  )}
-                </span>
-              </p>
-            )}
-
-            {/* Fixed vs variable: one whole split into two parts */}
-            <div className="mt-6 rounded-[20px] bg-surface p-4">
-              {data.total_paise > 0 && (
-                <div className="flex h-2.5 gap-1" aria-hidden>
-                  {data.fixed_paise > 0 && (
-                    <div className="rz-bar rounded-full bg-ink" style={{ flexGrow: data.fixed_paise }} />
-                  )}
-                  {data.variable_paise > 0 && (
-                    <div
-                      className="rz-bar rounded-full bg-brand-ink"
-                      style={{ flexGrow: data.variable_paise, "--i": 1 } as React.CSSProperties}
-                    />
-                  )}
-                </div>
-              )}
-              <FixedVariableSplit
-                fixed={{
-                  label: t.insights.fixed,
-                  value: formatINR(data.fixed_paise),
-                  hint: t.insights.fixedHint,
-                }}
-                variable={{
-                  label: t.insights.variable,
-                  value: formatINR(data.variable_paise),
-                  hint: t.insights.variableHint,
-                }}
-                fixedRows={fixedRows}
-                variableHref={bars.length > 0 ? "#category-list" : null}
-                breakdownLabel={t.insights.fixedBreakdown}
-              />
-            </div>
-          </section>
-
-          {/* 2. Variable spending by category */}
+          {/* 3. The biggest day-to-day categories; the rest open in place. A bar opens History. */}
           {bars.length > 0 && (
             <section
               id="category-list"
@@ -177,126 +170,163 @@ export function InsightsScreen({
             >
               <SectionTitle id="by-category">{t.insights.byCategory}</SectionTitle>
               <ul className="overflow-hidden rounded-[18px] bg-surface">
-                {bars.map((b, i) => (
-                  <BarRow
-                    key={b.category_id}
-                    lead={<CategoryIcon emoji={b.emoji} size={40} />}
-                    label={b.name}
-                    value={formatINR(b.total_paise)}
-                    note={b.change === null ? t.insights.isNew : change(b.change)}
-                    widthPct={b.widthPct}
-                    color={categoryTone(b.emoji)}
-                    index={i}
-                  />
-                ))}
-              </ul>
-              <p className="px-1 pt-2 text-xs text-ink-2">{t.insights.vsLegend}</p>
-            </section>
-          )}
-
-          {/* 3. Top repeated items, numbered */}
-          {items.length > 0 && (
-            <section aria-labelledby="top-items" className="rz-enter rz-enter-3">
-              <SectionTitle id="top-items">{t.insights.topItems}</SectionTitle>
-              <ol className="overflow-hidden rounded-[18px] bg-surface">
-                {items.map((i, n) => (
-                  <li key={i.item_id} className="group/row flex min-h-16 items-center gap-3 pl-4">
-                    <span
-                      className="w-7 shrink-0 text-base font-medium text-ink-3 tabular-nums"
-                      aria-hidden
-                    >
-                      {String(n + 1).padStart(2, "0")}
-                    </span>
-                    <span className="flex min-h-16 min-w-0 flex-1 items-center gap-3 border-t border-line py-2.5 pr-4 group-first/row:border-t-0">
-                      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                        <span className="truncate text-base font-medium">{i.name}</span>
-                        <span className="text-sm text-ink-2">{t.insights.times(i.times)}</span>
-                      </span>
-                      {i.total_paise > 0 && (
-                        <span className="shrink-0 text-base tabular-nums">
-                          {formatINR(i.total_paise)}
-                        </span>
-                      )}
-                    </span>
-                  </li>
-                ))}
-              </ol>
-            </section>
-          )}
-
-          {/* 4. Per member */}
-          {members.length > 1 && (
-            <section aria-labelledby="members" className="rz-enter rz-enter-4">
-              <SectionTitle id="members">{t.insights.byMember}</SectionTitle>
-              <ul className="overflow-hidden rounded-[18px] bg-surface">
-                {members.map((m, i) => {
-                  const name = firstName(m.display_name, t.common.someone);
-                  return (
-                    <BarRow
-                      key={m.user_id}
-                      lead={<Avatar name={name} />}
-                      label={
-                        m.user_id === myId ? (
-                          <>
-                            {name} <span className="text-ink-2">{t.common.you}</span>
-                          </>
-                        ) : (
-                          name
-                        )
-                      }
-                      value={formatINR(m.total_paise)}
-                      note={t.common.entries(m.bill_count)}
-                      widthPct={m.widthPct}
-                      index={i}
-                    />
-                  );
-                })}
-              </ul>
-            </section>
-          )}
-
-          {/* 5. Data honesty: quiet footnotes, except the actionable "price missing" */}
-          <section aria-labelledby="honesty" className="flex flex-col gap-3">
-            <h2 id="honesty" className="sr-only">
-              {t.insights.honestyAria}
-            </h2>
-            {data.price_missing_count > 0 && (
-              <div className="flex gap-3 rounded-[18px] bg-[color-mix(in_srgb,var(--up)_10%,transparent)] p-4 text-sm">
-                <TriangleAlert className="size-5 shrink-0 text-up-ink" aria-hidden />
-                <p>
-                  <span className="font-semibold text-up-ink">
-                    {t.insights.priceMissing(data.price_missing_count)}
-                  </span>{" "}
-                  {t.insights.notCounted}{" "}
-                  <Link
-                    href={historyHref}
-                    className="font-semibold text-ink underline underline-offset-4"
-                  >
-                    {t.insights.addInHistory}
-                  </Link>
-                </p>
-              </div>
-            )}
-            <div className="flex gap-2 px-1 text-xs text-ink-2">
-              <Info className="mt-px size-4 shrink-0" aria-hidden />
-              <div className="flex flex-col gap-1">
-                {notes.itemised && (
-                  <p>{t.insights.itemised(notes.itemised.name, notes.itemised.pct)}</p>
+                {bars.slice(0, TOP_BARS).map(categoryRow)}
+                {bars.length > TOP_BARS && (
+                  <ShowMoreRows showLabel={t.insights.showAll(bars.length)} lessLabel={t.insights.showLess}>
+                    {bars.slice(TOP_BARS).map((b, i) => categoryRow(b, i))}
+                  </ShowMoreRows>
                 )}
-                <p>{t.insights.other(notes.otherPct)}</p>
-                {notes.otherHint && <p className="text-ink">{t.insights.otherTip}</p>}
-              </div>
-            </div>
-          </section>
+              </ul>
+            </section>
+          )}
 
-          {/* 6. Send the month's summary to the family group */}
-          <ShareSummaryButton
-            summary={monthSummaryText(t, data, { spaceName, month, isCurrent })}
-            path={`${paths.insights}?month=${month}`}
-          />
+          {/* 4. The one thing to act on: prices still missing */}
+          {data.price_missing_count > 0 && (
+            <div className="flex gap-3 rounded-[18px] bg-[color-mix(in_srgb,var(--up)_10%,transparent)] p-4 text-sm">
+              <TriangleAlert className="size-5 shrink-0 text-up-ink" aria-hidden />
+              <p>
+                <span className="font-semibold text-up-ink">
+                  {t.insights.priceMissing(data.price_missing_count)}
+                </span>{" "}
+                {t.insights.notCounted}{" "}
+                <Link href={historyHref} className="font-semibold text-ink underline underline-offset-4">
+                  {t.insights.addInHistory}
+                </Link>
+              </p>
+            </div>
+          )}
+
+          {/* 5. Everything else, closed until asked for. <details> opens without JS. */}
+          <details className="group/more rounded-[18px] bg-surface">
+            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 rounded-[18px] px-4 text-base font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+              {t.insights.moreDetail}
+              <ChevronDown className="size-5 text-ink-2 transition-transform group-open/more:rotate-180" aria-hidden />
+            </summary>
+            <div className="flex flex-col gap-8 px-3 pt-2 pb-5">
+              {/* Fixed vs variable: one whole split into two parts */}
+              <div className="rounded-[18px] bg-paper p-4">
+                {data.total_paise > 0 && (
+                  <div className="flex h-2.5 gap-1" aria-hidden>
+                    {data.fixed_paise > 0 && (
+                      <div className="rz-bar rounded-full bg-ink" style={{ flexGrow: data.fixed_paise }} />
+                    )}
+                    {data.variable_paise > 0 && (
+                      <div
+                        className="rz-bar rounded-full bg-brand-ink"
+                        style={{ flexGrow: data.variable_paise, "--i": 1 } as React.CSSProperties}
+                      />
+                    )}
+                  </div>
+                )}
+                <FixedVariableSplit
+                  fixed={{
+                    label: t.insights.fixed,
+                    value: formatINR(data.fixed_paise),
+                    hint: t.insights.fixedHint,
+                  }}
+                  variable={{
+                    label: t.insights.variable,
+                    value: formatINR(data.variable_paise),
+                    hint: t.insights.variableHint,
+                  }}
+                  fixedRows={fixedRows}
+                  variableHref={bars.length > 0 ? "#category-list" : null}
+                  breakdownLabel={t.insights.fixedBreakdown}
+                />
+              </div>
+
+              {/* Top repeated items, numbered */}
+              {items.length > 0 && (
+                <section aria-labelledby="top-items">
+                  <SectionTitle id="top-items">{t.insights.topItems}</SectionTitle>
+                  <ol className="overflow-hidden rounded-[18px] bg-paper">
+                    {items.map((i, n) => (
+                      <li key={i.item_id} className="group/row flex min-h-16 items-center gap-3 pl-4">
+                        <span className="w-7 shrink-0 text-base font-medium text-ink-3 tabular-nums" aria-hidden>
+                          {String(n + 1).padStart(2, "0")}
+                        </span>
+                        <span className="flex min-h-16 min-w-0 flex-1 items-center gap-3 border-t border-line py-2.5 pr-4 group-first/row:border-t-0">
+                          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                            <span className="truncate text-base font-medium">{i.name}</span>
+                            <span className="text-sm text-ink-2">{t.insights.times(i.times)}</span>
+                          </span>
+                          {i.total_paise > 0 && (
+                            <span className="shrink-0 text-base tabular-nums">{formatINR(i.total_paise)}</span>
+                          )}
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
+                </section>
+              )}
+
+              {/* Per member */}
+              {members.length > 1 && (
+                <section aria-labelledby="members">
+                  <SectionTitle id="members">{t.insights.byMember}</SectionTitle>
+                  <ul className="overflow-hidden rounded-[18px] bg-paper">
+                    {members.map((m, i) => {
+                      const name = firstName(m.display_name, t.common.someone);
+                      return (
+                        <BarRow
+                          key={m.user_id}
+                          lead={<Avatar name={name} />}
+                          label={
+                            m.user_id === myId ? (
+                              <>
+                                {name} <span className="text-ink-2">{t.common.you}</span>
+                              </>
+                            ) : (
+                              name
+                            )
+                          }
+                          value={formatINR(m.total_paise)}
+                          note={t.common.entries(m.bill_count)}
+                          widthPct={m.widthPct}
+                          index={i}
+                        />
+                      );
+                    })}
+                  </ul>
+                </section>
+              )}
+
+              {/* Legend and data-honesty footnotes */}
+              <section aria-labelledby="honesty" className="flex gap-2 px-1 text-xs text-ink-2">
+                <h2 id="honesty" className="sr-only">
+                  {t.insights.honestyAria}
+                </h2>
+                <Info className="mt-px size-4 shrink-0" aria-hidden />
+                <div className="flex flex-col gap-1">
+                  <p>{t.insights.vsLegend}</p>
+                  {notes.itemised && <p>{t.insights.itemised(notes.itemised.name, notes.itemised.pct)}</p>}
+                  <p>{t.insights.other(notes.otherPct)}</p>
+                  {notes.otherHint && <p className="text-ink">{t.insights.otherTip}</p>}
+                </div>
+              </section>
+            </div>
+          </details>
         </div>
       )}
     </main>
+  );
+}
+
+/** "↑32%" on a category bar, only when the change is big enough to matter. */
+function ChangeChip({ change, t }: { change: number; t: Dict }) {
+  const label = changeLabel(change) ?? "";
+  return (
+    <span
+      aria-label={t.insights.vsLastMonth(label)}
+      className={cn(
+        "rounded-full px-2 py-0.5 text-xs font-semibold",
+        change > 0
+          ? "bg-[color-mix(in_srgb,var(--up)_10%,transparent)] text-up-ink"
+          : "bg-[color-mix(in_srgb,var(--down)_10%,transparent)] text-down-ink",
+      )}
+    >
+      {label}
+    </span>
   );
 }
 

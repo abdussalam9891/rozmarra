@@ -284,6 +284,13 @@ export const hindi: Dict = {
     addInHistory: "हिसाब में रकम डालें",
     emptyCurrent: "इस महीने अभी कुछ नहीं लिखा।",
     emptyPast: "उस महीने कुछ नहीं लिखा गया।",
+    moreThan: (amount, month) => `${month} से ${amount} ज़्यादा`,
+    lessThan: (amount, month) => `${month} से ${amount} कम`,
+    sameAs: (month) => `${month} जितना ही`,
+    showAll: (n) => `सारी श्रेणियाँ देखें (${n})`,
+    showLess: "कम दिखाएँ",
+    moreDetail: "और जानकारी",
+    seeInHistory: "हिसाब में देखें",
   },
 
   settings: {

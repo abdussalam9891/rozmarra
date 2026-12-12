@@ -2,7 +2,7 @@ import { getT } from "@/lib/i18n/server";
 
 const bone = "animate-pulse rounded-full bg-sunk";
 
-/** Skeleton shaped like the Insights screen: switcher, hero, split card, list group. */
+/** Skeleton shaped like the Insights screen: "‹ month ›", total, story, top categories, "More detail". */
 export default async function InsightsLoading() {
   const t = await getT();
   return (
@@ -11,18 +11,14 @@ export default async function InsightsLoading() {
       aria-busy="true"
       aria-label={t.common.loading}
     >
-      <div className={`h-12 w-56 ${bone}`} />
+      <div className="flex items-center justify-between">
+        <div className={`h-8 w-44 ${bone}`} />
+        <div className={`size-10 ${bone}`} />
+      </div>
       <div className="flex flex-col gap-3">
-        <div className={`h-3 w-24 ${bone}`} />
         <div className={`h-14 w-48 ${bone}`} />
-        <div className={`h-4 w-3/4 ${bone}`} />
-        <div className="mt-3 flex flex-col gap-4 rounded-[20px] bg-surface p-4">
-          <div className={`h-2.5 w-full ${bone}`} />
-          <div className="grid grid-cols-2 gap-3">
-            <div className={`h-10 ${bone}`} />
-            <div className={`h-10 ${bone}`} />
-          </div>
-        </div>
+        <div className={`h-4 w-52 ${bone}`} />
+        <div className={`mt-4 h-4 w-3/4 ${bone}`} />
       </div>
       <div className="flex flex-col gap-5 rounded-[18px] bg-surface p-4">
         {[100, 70, 45, 25].map((w) => (
@@ -35,6 +31,7 @@ export default async function InsightsLoading() {
           </div>
         ))}
       </div>
+      <div className="h-14 rounded-[18px] bg-surface" />
     </main>
   );
 }

@@ -115,6 +115,20 @@ export function localiseFeed(t: Dict, feed: HistoryFeed): HistoryFeed {
 }
 
 /** History URL for a month and filters. Omits defaults so links stay short. */
+/**
+ * A category bar in Insights opens History on that category and month, with a
+ * "from=insights" so History can say where you are ("Groceries · December · ₹8,400").
+ */
+export function historyFromInsightsHref(
+  month: MonthKey,
+  currentMonth: MonthKey,
+  category: string,
+  path = "/history",
+): string {
+  const href = historyHref({ month, member: null, category }, currentMonth, {}, path);
+  return `${href}${href.includes("?") ? "&" : "?"}from=insights`;
+}
+
 export function historyHref(
   filters: HistoryFilters,
   currentMonth: MonthKey,

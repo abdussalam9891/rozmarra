@@ -22,11 +22,13 @@ export function HistoryScreen({
   currentMonth,
   members,
   myId,
+  fromInsights = false,
 }: Common & {
   filters: HistoryFilters;
   currentMonth: MonthKey;
   members: SpaceMember[];
   myId: string;
+  fromInsights?: boolean;
 }) {
   const filtered = filters.member !== null || filters.category !== null;
   const href = (patch: Partial<HistoryFilters>) =>
@@ -44,6 +46,7 @@ export function HistoryScreen({
         members={members}
         categories={feed.categories}
         myId={myId}
+        fromInsights={fromInsights}
       />
 
       <HistoryFeedView
