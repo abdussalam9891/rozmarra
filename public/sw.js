@@ -2,7 +2,7 @@
  * Rozmarra service worker (hand-written, no build step).
  *
  * Goals: the Add screen opens without network, static assets load fast.
- *   - /_next/static/*, /icons/*, manifest: cache-first (file names are content-hashed).
+ *   - /_next/static/*, /icons/*, manifest: cache-first (_next/static is content-hashed; /icons is NOT, so bump VERSION when icons change).
  *   - App pages (/add, /history, /insights): network-first; on success the HTML is
  *     kept so the page still opens offline. Never cached when the server redirected
  *     (e.g. to /login), so a signed-out response never replaces a real page.
@@ -15,7 +15,7 @@
  *
  * Bump VERSION to drop all old caches on the next visit.
  */
-const VERSION = "v7"; // v7: dark theme
+const VERSION = "v8"; // v8: bahi-khata icons (icons are not content-hashed, bump on every icon change)
 const STATIC_CACHE = `rz-static-${VERSION}`;
 const PAGE_CACHE = `rz-pages-${VERSION}`;
 const APP_PAGES = ["/add", "/history", "/insights"];
