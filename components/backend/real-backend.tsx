@@ -3,8 +3,9 @@
 import { createItemAction, deleteBillAction, restoreBillAction, saveBillAction } from "@/lib/actions/bills";
 import { logAppErrorAction } from "@/lib/actions/spaces";
 import { familyCardShown, markFamilyCardShown } from "@/lib/family-card-storage";
+import { useMemo } from "react";
 import { pendingPaise, queueBills, undoQueuedBill, watchQueue } from "@/lib/offline/client";
-import { withTimeout } from "@/lib/offline/queue";
+import { withTimeout, type QueueOwner } from "@/lib/offline/queue";
 import { isLongText, type ParseResult } from "@/lib/parse/types";
 import { APP_PATHS } from "@/lib/paths";
 import { BackendProvider, type Backend } from "./backend-provider";
@@ -26,19 +27,28 @@ async function parseExpenses(text: string): Promise<ParseResult> {
   return res.json();
 }
 
-const real: Backend = {
-  paths: APP_PATHS,
-  saveBill: saveBillAction,
-  deleteBill: deleteBillAction,
-  restoreBill: restoreBillAction,
-  createItem: createItemAction,
-  parseExpenses,
-  offline: { queue: queueBills, undo: undoQueuedBill, pendingPaise, watch: watchQueue },
-  familyCard: { shown: familyCardShown, markShown: markFamilyCardShown },
-  logError: (where, message) => void logAppErrorAction(where, message),
-};
+function realBackend(user: QueueOwner): Backend {
+  return {
+    paths: APP_PATHS,
+    saveBill: saveBillAction,
+    deleteBill: deleteBillAction,
+    restoreBill: restoreBillAction,
+    createItem: createItemAction,
+    parseExpenses,
+    // Queued bills remember who logged them, so on a shared phone they only sync for that person.
+    offline: {
+      queue: (inputs, spaceId, maybeSaved) => queueBills(inputs, spaceId, user, maybeSaved),
+      undo: undoQueuedBill,
+      pendingPaise: (spaceId, day) => pendingPaise(spaceId, day, user.id),
+      watch: watchQueue,
+    },
+    familyCard: { shown: familyCardShown, markShown: markFamilyCardShown },
+    logError: (where, message) => void logAppErrorAction(where, message),
+  };
+}
 
 /** The signed-in app: server actions (Supabase) and the offline queue. */
-export function RealBackend({ children }: { children: React.ReactNode }) {
-  return <BackendProvider value={real}>{children}</BackendProvider>;
+export function RealBackend({ user, children }: { user: QueueOwner; children: React.ReactNode }) {
+  const value = useMemo(() => realBackend({ id: user.id, name: user.name }), [user.id, user.name]);
+  return <BackendProvider value={value}>{children}</BackendProvider>;
 }

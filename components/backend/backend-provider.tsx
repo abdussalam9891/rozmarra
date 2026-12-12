@@ -26,8 +26,11 @@ export type Backend = {
   parseExpenses: ((text: string) => Promise<ParseResult>) | null;
   /** Where a new bill goes when there is no network. Null: saving needs no network. */
   offline: {
-    /** All bills of one save (several for a split). */
-    queue(inputs: SaveBillInput[], spaceId: string): Promise<void>;
+    /**
+     * All bills of one save (several for a split), for the signed-in person.
+     * `maybeSaved`: sent but timed out, so it may already be on the server.
+     */
+    queue(inputs: SaveBillInput[], spaceId: string, maybeSaved?: boolean): Promise<void>;
     undo(id: string): Promise<boolean>;
     /** Waiting on this phone for that day, so not in the server's total yet. */
     pendingPaise(spaceId: string, day: string): Promise<number>;

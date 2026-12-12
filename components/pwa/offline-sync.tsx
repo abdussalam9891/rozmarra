@@ -8,9 +8,11 @@ import { toast } from "sonner";
 import { useT } from "@/components/i18n/i18n-provider";
 import { formatINR } from "@/lib/money";
 import { QUEUE_CHANGED_EVENT } from "@/lib/offline/idb-store";
-import { pendingCount, runSync } from "@/lib/offline/client";
+import { getQueueStatus, runSync } from "@/lib/offline/client";
+import type { QueueStatus } from "@/lib/offline/queue";
 
 const RETRY_MS = 30_000;
+const EMPTY: QueueStatus = { mine: 0, undone: 0, others: [] };
 
 function subscribeOnline(cb: () => void) {
   window.addEventListener("online", cb);
@@ -22,11 +24,13 @@ function subscribeOnline(cb: () => void) {
 }
 
 /**
- * Syncs the offline queue (on load, when the network returns, when the app comes
- * back to the foreground, and every 30s while anything is pending), and shows a
- * one-line status under the header while offline or while entries are waiting.
+ * Syncs the signed-in person's offline queue (on load, when the network returns,
+ * when the app comes back to the foreground, and every 30s while anything is
+ * pending), and shows a one-line status under the header while offline or while
+ * entries are waiting. Entries someone else logged on this phone are kept for
+ * them and only listed ("1 entry waiting for Rajesh").
  */
-export function OfflineSync() {
+export function OfflineSync({ userId }: { userId: string }) {
   const router = useRouter();
   const t = useT();
   const online = useSyncExternalStore(
@@ -34,17 +38,21 @@ export function OfflineSync() {
     () => navigator.onLine,
     () => true,
   );
-  const [pending, setPending] = useState(0);
+  const [status, setStatus] = useState<QueueStatus>(EMPTY);
+  const pending = status.mine;
+  // Undos still to finish on the server keep the retries going, but aren't shown.
+  const work = status.mine + status.undone;
   const authToastShown = useRef(false);
 
   const refreshCount = useCallback(() => {
-    pendingCount().then(setPending, () => setPending(0));
-  }, []);
+    getQueueStatus(userId).then(setStatus, () => setStatus(EMPTY));
+  }, [userId]);
 
   const sync = useCallback(async () => {
     if (!navigator.onLine) return;
-    if ((await pendingCount()) === 0) return;
-    const res = await runSync();
+    const now = await getQueueStatus(userId);
+    if (now.mine + now.undone === 0) return;
+    const res = await runSync(userId);
 
     if (res.synced.length > 0) {
       toast.success(t.pwa.synced(res.synced.length));
@@ -60,7 +68,7 @@ export function OfflineSync() {
       toast.error(t.pwa.loginToSync);
     }
     refreshCount();
-  }, [refreshCount, router, t]);
+  }, [refreshCount, router, t, userId]);
 
   useEffect(() => {
     refreshCount();
@@ -82,17 +90,30 @@ export function OfflineSync() {
   }, [refreshCount, sync]);
 
   useEffect(() => {
-    if (pending === 0 || !online) return;
+    if (work === 0 || !online) return;
     const t = setInterval(() => void sync(), RETRY_MS);
     return () => clearInterval(t);
-  }, [pending, online, sync]);
+  }, [work, online, sync]);
 
-  if (online && pending === 0) return null;
+  const othersLine = status.others.map((o) => t.pwa.waitingFor(t.common.entries(o.count), o.name)).join(" · ");
+
+  if (online && pending === 0) {
+    if (!othersLine) return null;
+    return (
+      <div
+        role="status"
+        className="mx-auto flex w-full max-w-md items-center gap-2 border-t bg-notice px-4 py-3 text-sm text-notice-ink"
+      >
+        <RefreshCw className="size-4 shrink-0" aria-hidden />
+        <span className="flex-1">{othersLine}</span>
+      </div>
+    );
+  }
 
   return (
     <div
       role="status"
-      className="mx-auto flex w-full max-w-md items-center gap-2 border-t bg-notice px-4 py-1.5 text-sm text-notice-ink"
+      className="mx-auto flex w-full max-w-md flex-wrap items-center gap-x-2 border-t bg-notice px-4 py-1.5 text-sm text-notice-ink"
     >
       {online ? (
         <>
@@ -116,6 +137,7 @@ export function OfflineSync() {
           </span>
         </>
       )}
+      {othersLine && <span className="basis-full pb-1 pl-6">{othersLine}</span>}
     </div>
   );
 }

@@ -40,8 +40,15 @@ function isPermanentDbError(code: string | undefined): boolean {
  * `spaceId`: the space the bill was logged in (offline entries sync later, maybe
  * after a space switch). It is only accepted if the user is a member of it,
  * and the database checks membership again (RLS) either way.
+ *
+ * `insertOnly` (offline-queue replays): if the bill is already on the server,
+ * leave it exactly as it is there (it may have been edited or deleted since).
  */
-export async function saveBillAction(input: SaveBillInput, spaceId?: string): Promise<SaveResult> {
+export async function saveBillAction(
+  input: SaveBillInput,
+  spaceId?: string,
+  options?: { insertOnly?: boolean },
+): Promise<SaveResult> {
   const t = await getT();
   const parsed = saveBillSchema().safeParse(input);
   if (!parsed.success) {
@@ -74,6 +81,7 @@ export async function saveBillAction(input: SaveBillInput, spaceId?: string): Pr
       unit: i.unit,
       price_paise: i.pricePaise,
     })),
+    p_insert_only: options?.insertOnly === true,
   });
 
   if (error || !data) {
@@ -93,11 +101,11 @@ export async function saveBillAction(input: SaveBillInput, spaceId?: string): Pr
  * Soft delete (deleted = true) or restore (Undo). RLS lets only the adder or
  * the space owner do either; zero rows back means "not allowed" or "already done".
  */
-async function setBillDeleted(billId: string, deleted: boolean): Promise<boolean> {
+async function setBillDeleted(billId: string, deleted: boolean, inSpace?: string): Promise<boolean> {
   const id = z.uuid().safeParse(billId);
   if (!id.success) return false;
 
-  const spaceId = await currentSpaceId();
+  const spaceId = inSpace ?? (await currentSpaceId());
   if (!spaceId) return false;
 
   const supabase = await createClient();
@@ -122,6 +130,20 @@ export async function deleteBillAction(billId: string): Promise<Result> {
   return (await setBillDeleted(billId, true))
     ? { ok: true, data: undefined }
     : { ok: false, error: (await getT()).err.deleteNotAllowed };
+}
+
+/**
+ * Undo of an offline-queued bill whose first save may have reached the server
+ * (it timed out). Makes sure the row exists (insert-only, so nothing on the
+ * server is overwritten), then soft-deletes it. A first save that lands even
+ * later only updates a deleted row, so the Undo can't be lost. Safe to repeat.
+ */
+export async function discardBillAction(input: SaveBillInput, spaceId: string): Promise<SaveResult> {
+  const saved = await saveBillAction(input, spaceId, { insertOnly: true });
+  if (!saved.ok) return saved;
+  // False also when it was already deleted: either way it is gone now.
+  await setBillDeleted(saved.data.id, true, spaceId);
+  return saved;
 }
 
 /** Undo for "Hata diya". */

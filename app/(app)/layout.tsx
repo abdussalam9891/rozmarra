@@ -11,11 +11,11 @@ import { getCurrentContext } from "@/lib/spaces";
 export default async function AppLayout({ children }: LayoutProps<"/">) {
   const ctx = await getCurrentContext();
   if (!ctx) redirect("/login");
-  const { space } = ctx;
+  const { space, user } = ctx;
   if (!space) redirect("/welcome");
 
   return (
-    <RealBackend>
+    <RealBackend user={{ id: user.id, name: space.displayName }}>
       <AppShell
         name={space.name}
         action={
@@ -23,7 +23,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
             <SettingsButton />
           </Suspense>
         }
-        status={<OfflineSync />}
+        status={<OfflineSync userId={user.id} />}
         banner={<InstallBanner />}
       >
         {children}

@@ -49,6 +49,7 @@ function run<T>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest<
 
 const idbStore: QueueStore = {
   list: () => run<QueuedBill[]>("readonly", (s) => s.getAll() as IDBRequest<QueuedBill[]>),
+  get: (id) => run<QueuedBill | undefined>("readonly", (s) => s.get(id) as IDBRequest<QueuedBill | undefined>),
   put: async (bill) => {
     await run("readwrite", (s) => s.put(bill));
     notify();

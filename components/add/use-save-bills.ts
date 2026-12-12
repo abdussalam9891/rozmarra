@@ -85,9 +85,15 @@ export function useSaveBills(spaceId: string, todayPaise: number) {
     // New bills survive a dead network: they go to the offline queue and sync later.
     // Edits need the network (the screen came from the server anyway).
     const { offline } = backend;
-    // `unsaved`: without the bills that did reach the server.
-    async function saveOffline(store: NonNullable<typeof offline>, unsaved: SaveBillInput[]) {
-      await store.queue(unsaved, spaceId);
+    // `unsaved`: without the bills that did reach the server. `maybeSaved`: the
+    // save was sent but timed out, so it may have landed anyway; the queue then
+    // replays it insert-only, and Undo also takes it back on the server.
+    async function saveOffline(
+      store: NonNullable<typeof offline>,
+      unsaved: SaveBillInput[],
+      maybeSaved: boolean,
+    ) {
+      await store.queue(unsaved, spaceId, maybeSaved);
       toast.success(text.savedOffline, {
         action: { label: t.common.undo, onClick: () => void undoOffline(ids, store) },
         duration: UNDO_TOAST_MS,
@@ -99,7 +105,7 @@ export function useSaveBills(spaceId: string, todayPaise: number) {
     setSaving(true);
     try {
       if (offline && !isEdit && !navigator.onLine) {
-        await saveOffline(offline, inputs);
+        await saveOffline(offline, inputs, false);
         return { ok: true };
       }
       const res = await saveBatch(inputs, (bill) =>
@@ -112,7 +118,7 @@ export function useSaveBills(spaceId: string, todayPaise: number) {
       if (res.status === "failed") {
         if (offline && !isEdit && isNetworkError(res.cause, navigator.onLine)) {
           try {
-            await saveOffline(offline, res.rest);
+            await saveOffline(offline, res.rest, true);
             return { ok: true };
           } catch {
             // Couldn't even store it on the phone: fall through, the draft stays on screen.

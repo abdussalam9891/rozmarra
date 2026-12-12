@@ -399,6 +399,7 @@ export const english: Dict = {
       `You're offline. Entries will be saved on this phone${pending > 0 ? ` (${pending} waiting)` : ""}.`,
   },
 
+    waitingFor: (entries, name) => `${entries} waiting for ${name}`,
   splash: {
     tagline: "Everyday spending, sorted",
   },

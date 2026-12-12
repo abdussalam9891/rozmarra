@@ -399,6 +399,7 @@ export const hindi: Dict = {
       `इंटरनेट नहीं है। एंट्री फ़ोन में सेव होंगी${pending > 0 ? ` (${pending} बाकी)` : ""}।`,
   },
 
+    waitingFor: (entries, name) => `${name} की ${entries} बाकी (उनके लॉग इन पर)`,
   splash: {
     tagline: "रोज़ का हिसाब",
   },

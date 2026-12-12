@@ -413,6 +413,8 @@ export const hinglish = {
   },
 
   /** Launch screen, under the "Rozmarra" wordmark. */
+    /** Logged on this phone by someone else; syncs when they log in here again. */
+    waitingFor: (entries: string, name: string) => `${name} ki ${entries} baaki (unke login pe sync)`,
   splash: {
     tagline: "Roz ka hisaab",
   },
