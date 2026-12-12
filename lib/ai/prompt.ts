@@ -28,7 +28,7 @@ Today is ${today}, a ${weekday} (India).
 
 For each expense:
 - item: what was bought or paid for, in the writer's own words, corrected for obvious typos, 1 to 60 characters. Leave out the amount, the date and the way of paying.
-- amount_paise: the rupee amount written in the note, times 100. "1.5k" is 1500 rupees, so 150000. Use only amounts that are written in the note. Never add up, split, convert or guess an amount. If something was clearly bought or paid for but no amount is written for it ("doodh 70, sabzi"), still return it, with null. Greetings, questions and other talk are not expenses.
+- amount_paise: the rupee amount written in the note, times 100. "1.5k" is 1500 rupees, so 150000. Use only amounts that are written in the note. Never add up, split, convert or guess an amount. If something was clearly bought or paid for but no amount is written for it ("doodh 70, sabzi"), still return it, with null. If several things share one amount written once for all of them ("lauki tori bhindi 60"), return ONE expense whose item names them separated by commas ("lauki, tori, bhindi"), with that amount. Greetings, questions and other talk are not expenses.
 - qty: the quantity as written ("2 kilo"), or "" if there is none. A quantity is not an amount.
 - category: one of
 ${categories.map((c) => `  - ${c}: ${MEANING[c]}`).join("\n")}

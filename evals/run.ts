@@ -7,16 +7,17 @@ import { getAiConfig, type ProviderName } from "@/lib/ai/config";
 import { aiErrorCode } from "@/lib/ai/errors";
 import { askAi, getProvider } from "@/lib/ai/provider";
 import { CATEGORY_KEYS } from "@/lib/parse/categories";
+import { groupItems, parsedBillTotal, type ParsedBill } from "@/lib/parse/group";
 import { parsePipeline } from "@/lib/parse/pipeline";
-import type { ParsedItem } from "@/lib/parse/types";
 import file from "./parse-cases.json";
 import { isBlocked, isRight, type EvalCase } from "./score";
 
 const PAUSE_MS = 5_000;
 
 const percent = (n: number, of: number) => (of === 0 ? "-" : `${((100 * n) / of).toFixed(1)}% (${n}/${of})`);
-const show = (items: { item: string; amount: number | null; category: string; when: string }[]) =>
-  items.map((i) => `${i.item || "?"} ₹${i.amount ?? "?"} ${i.category} ${i.when}`).join("; ") || "(nothing)";
+const show = (bills: { items: string[]; total: number | null; category: string; when: string }[]) =>
+  bills.map((b) => `[${b.items.map((i) => i || "?").join(", ")}] ₹${b.total ?? "?"} ${b.category} ${b.when}`).join("; ") ||
+  "(nothing)";
 
 export async function run(name: ProviderName): Promise<number> {
   const config = getAiConfig(process.env, name);
@@ -27,13 +28,13 @@ export async function run(name: ProviderName): Promise<number> {
   const provider = await getProvider(config);
   const cases = file.cases as EvalCase[];
   const today = file.today;
-  const rows: { test: EvalCase; got: ParsedItem[]; by: "rules" | "ai"; ms: number; right: boolean; error?: string }[] = [];
+  const rows: { test: EvalCase; got: ParsedBill[]; by: "rules" | "ai"; ms: number; right: boolean; error?: string }[] = [];
   let calls = 0;
 
   for (const test of cases) {
     let by: "rules" | "ai" = "rules";
     let ms = 0;
-    let got: ParsedItem[] = [];
+    let got: ParsedBill[] = [];
     let error: string | undefined;
     try {
       const result = await parsePipeline(test.text, today, async () => {
@@ -46,7 +47,8 @@ export async function run(name: ProviderName): Promise<number> {
           ms = performance.now() - start;
         }
       });
-      got = result.items;
+      // Scored as the bills the person would see: grouped like the cards.
+      got = groupItems(result.items);
     } catch (err) {
       error = aiErrorCode(err);
     }
@@ -79,7 +81,7 @@ export async function run(name: ProviderName): Promise<number> {
     console.log(`\n#${test.id} [${test.tag}, ${by}] ${JSON.stringify(test.text)}`);
     console.log(`  expected: ${show(test.expect.map((e) => ({ ...e, when: `${e.days} days ago` })))}`);
     console.log(
-      `  got:      ${error ? `error: ${error}` : show(got.map((g) => ({ item: g.item, amount: g.amount_paise === null ? null : g.amount_paise / 100, category: g.category, when: g.date })))}`,
+      `  got:      ${error ? `error: ${error}` : show(got.map((b) => ({ items: b.lines.map((l) => l.item), total: parsedBillTotal(b) === null ? null : parsedBillTotal(b)! / 100, category: b.category, when: b.date })))}`,
     );
   }
   return 0;

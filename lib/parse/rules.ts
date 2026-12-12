@@ -9,7 +9,7 @@ import type { PaymentMode } from "@/lib/bill-draft";
 import { addDays, isISODate, type ISODate } from "@/lib/dates";
 import { parseRupeesToPaise } from "@/lib/money";
 import { MAX_DAYS_BACK, MAX_ITEM_PAISE, MAX_ITEMS, type ParsedItem } from "./types";
-import { knownCategory } from "./vocabulary";
+import { knownCategory, listedVegetables } from "./vocabulary";
 
 export type RulesResult = {
   items: ParsedItem[];
@@ -352,7 +352,7 @@ export function parseWithRules(input: string, today: ISODate): RulesResult {
     for (const pair of pairs) {
       const category = knownCategory(pair.words.map((w) => w.toLowerCase()));
       if (!category) complete = false;
-      const item = pair.words.join(" ").slice(0, 60).trim();
+      const item = (category === "vegetables" ? listedVegetables(pair.words) : pair.words.join(" ")).slice(0, 60).trim();
       items.push({
         item,
         amount_paise: pair.paise,

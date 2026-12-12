@@ -16,7 +16,7 @@ const WORDS: Record<CategoryKey, string> = {
   dairy: `doodh dudh milk dahi curd paneer makhan butter ghee chaas lassi cheese cream malai amul
     दूध दही पनीर मक्खन घी छाछ लस्सी`,
   vegetables: `sabzi sabji subzi vegetables vegetable veggies aloo aalu potato pyaz pyaaz onion tamatar tomato bhindi gobi gobhi
-    palak matar gajar mooli baingan lauki karela adrak ginger lehsun lahsun garlic nimbu lemon hara dhaniya pudina
+    palak matar mirch gajar mooli baingan lauki karela adrak ginger lehsun lahsun garlic nimbu lemon dhaniya pudina
     fruit fruits phal kela kele banana seb apple aam mango angoor grapes santra orange anar papaya tarbooz
     सब्ज़ी सब्जी आलू प्याज प्याज़ टमाटर भिंडी गोभी पालक मटर गाजर अदरक लहसुन नींबू धनिया फल केला केले सेब आम`,
   eating_out: `chai tea samosa samose swiggy zomato pizza burger momo momos dosa idli biryani roll chaat golgappe panipuri
@@ -53,7 +53,7 @@ const BY_WORD = new Map<string, CategoryKey>(
 
 /** Known only next to something else: "gas bill", "hara dhaniya", "school bag". Never decides the category alone. */
 const COMPANIONS = new Set(
-  `bill wala wali wale packet ka-packet patta cold drink drinks hari fresh chota bada ghar room bachche bachchon
+  `bill wala wali wale packet ka-packet patta cold drink drinks hari hara fresh chota bada ghar room bachche bachchon
    बिल वाला वाली हरा हरी घर`
     .normalize("NFC")
     .split(/\s+/),
@@ -70,4 +70,26 @@ export function knownCategory(words: string[]): CategoryKey | null {
   if (found.length === 0) return null;
   // "school bag" / "mobile cover": two different categories, so it's a guess.
   return found.every((k) => k === found[0]) ? found[0] : null;
+}
+
+/**
+ * "hari mirch dhaniya matar" → "hari mirch, dhaniya, matar": vegetables written in a row
+ * are several things, each with the words in front of it ("hari"). Other categories
+ * stay one name: "school fees" and "sarson tel" are one thing each.
+ */
+export function listedVegetables(words: string[]): string {
+  const groups: string[][] = [];
+  let current: string[] = [];
+  for (const w of words) {
+    current.push(w);
+    if (BY_WORD.get(w.toLowerCase().normalize("NFC")) === "vegetables") {
+      groups.push(current);
+      current = [];
+    }
+  }
+  if (current.length > 0) {
+    if (groups.length === 0) return words.join(" ");
+    groups.at(-1)!.push(...current);
+  }
+  return groups.map((g) => g.join(" ")).join(groups.length >= 2 ? ", " : " ");
 }

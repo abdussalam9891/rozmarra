@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
-const TWENTY_FIVE = Array.from({ length: 25 }, (_, i) => `doodh ${i + 10}`).join(", ");
+// A different day each, so they stay 25 bills (the same category on one day becomes one).
+const TWENTY_FIVE = Array.from({ length: 25 }, (_, i) => `${i + 1} din pehle doodh ${i + 10}`).join(", ");
 
 test.beforeEach(async ({ context, page }) => {
   await context.addCookies([{ name: "rz_lang", value: "hinglish", url: "http://localhost:3000" }]);
@@ -68,6 +69,31 @@ test("tapping the reason goes to the card without an amount", async ({ page }) =
   const amount = page.locator("li.rz-card").last().getByLabel("Amount");
   await expect(amount).toBeFocused();
   await expect(amount).toBeInViewport();
+});
+
+test.describe("grouped card", () => {
+  test.use({ viewport: { width: 360, height: 740 } });
+
+  test("same category and day: one card; a missing price waits for it or for the sum", async ({ page }) => {
+    await understand(page, "hari mirch 20, dhaniya, matar 40");
+    const cards = page.locator("li.rz-card");
+    await expect(cards).toHaveCount(1);
+    await expect(cards.first()).toContainText("Hari mirch, Dhaniya, Matar");
+    await expect(saveBar(page)).toContainText("dhaniya ka daam daalo, ya ₹60 hi rakho");
+    await page.getByRole("button", { name: "₹60 hi sahi" }).click();
+    await expect(saveBar(page).getByRole("button")).toHaveText("Save sab · ₹60");
+    await expect(saveBar(page).getByRole("button")).not.toHaveAttribute("aria-disabled");
+  });
+
+  test("one amount for all: one ₹ kitna?, and Alag karo splits it", async ({ page }) => {
+    await understand(page, "hari mirch dhaniya matar");
+    const cards = page.locator("li.rz-card");
+    await expect(cards).toHaveCount(1);
+    await expect(cards.first().getByLabel("Amount")).toHaveCount(1);
+    await cards.first().getByRole("button", { name: /3 cheezein dekho/ }).click();
+    await page.getByRole("button", { name: "Alag karo" }).click();
+    await expect(cards).toHaveCount(3);
+  });
 });
 
 test("Save without a category: one message, no outlined tiles", async ({ page }) => {

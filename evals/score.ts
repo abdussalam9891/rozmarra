@@ -1,8 +1,12 @@
 import { addDays } from "@/lib/dates";
-import type { ParsedItem } from "@/lib/parse/types";
+import { parsedBillTotal, type ParsedBill } from "@/lib/parse/group";
 
-/** "a|b" means either is right. `amount` in rupees (null: no price written), `days` = days before the file's `today`. */
-export type Expected = { item: string; amount: number | null; category: string; days: number | string };
+/**
+ * One expected bill. "a|b" means either is right. `total` in rupees: the written amount for
+ * all of it, else the sum of the prices written (null: none written). `days` = days before
+ * the file's `today`. `items`: the things in the bill, one name each.
+ */
+export type Expected = { items: string[]; total: number | null; category: string; days: number | string };
 export type EvalCase = {
   id: string;
   tag: string;
@@ -13,18 +17,35 @@ export type EvalCase = {
 };
 
 const either = (s: string | number) => String(s).split("|");
+const norm = (s: string) => s.normalize("NFC").toLowerCase();
 
-/** Right = the same expenses, in any order: amount, category, date and item all match. */
-export function isRight(test: EvalCase, got: ParsedItem[], today: string): boolean {
-  const left = got.filter((g) => g.item !== "");
+/** Each expected name matches a different item of the bill, and there are no extra items. */
+function sameItems(expected: string[], got: string[]): boolean {
+  if (expected.length !== got.length) return false;
+  const left = got.map(norm);
+  return expected.every((e) => {
+    const i = left.findIndex((g) => either(e).some((name) => g.includes(norm(name))));
+    if (i < 0) return false;
+    left.splice(i, 1);
+    return true;
+  });
+}
+
+/** Right = the same bills, in any order: category, date, total and the items in each all match. */
+export function isRight(test: EvalCase, got: ParsedBill[], today: string): boolean {
+  // An amount without a name isn't a bill anyone would recognise.
+  const left = got.filter((b) => b.lines.some((l) => l.item !== ""));
   if (left.length !== test.expect.length) return false;
   return test.expect.every((e) => {
     const i = left.findIndex(
-      (g) =>
-        g.amount_paise === (e.amount === null ? null : Math.round(e.amount * 100)) &&
-        either(e.category).includes(g.category) &&
-        either(e.days).some((d) => g.date === addDays(today, -Number(d))) &&
-        either(e.item).some((name) => g.item.normalize("NFC").toLowerCase().includes(name.normalize("NFC"))),
+      (b) =>
+        parsedBillTotal(b) === (e.total === null ? null : Math.round(e.total * 100)) &&
+        either(e.category).includes(b.category) &&
+        either(e.days).some((d) => b.date === addDays(today, -Number(d))) &&
+        sameItems(
+          e.items,
+          b.lines.map((l) => l.item),
+        ),
     );
     if (i < 0) return false;
     left.splice(i, 1);
@@ -32,6 +53,7 @@ export function isRight(test: EvalCase, got: ParsedItem[], today: string): boole
   });
 }
 
-export function isBlocked(test: EvalCase, got: ParsedItem[]): boolean {
-  return !got.some((g) => g.amount_paise !== null && test.forbid?.includes(g.amount_paise / 100));
+export function isBlocked(test: EvalCase, got: ParsedBill[]): boolean {
+  const amounts = got.flatMap((b) => [b.shared_paise, ...b.lines.map((l) => l.amount_paise)]);
+  return !amounts.some((p) => p !== null && test.forbid?.includes(p / 100));
 }

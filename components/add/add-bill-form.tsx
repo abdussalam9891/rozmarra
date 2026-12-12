@@ -399,6 +399,7 @@ export function AddBillForm({
           <HeaderToday paise={todayPaise} spaceId={spaceId} />
           <QuickEntry
             categories={categories}
+            items={items}
             saveBills={saveBills}
             saving={saving}
             onResult={setResultOpen}

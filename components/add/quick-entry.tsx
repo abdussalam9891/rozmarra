@@ -7,17 +7,28 @@ import { useBackend } from "@/components/backend/backend-provider";
 import { CountTo } from "@/components/count-to";
 import { useT } from "@/components/i18n/i18n-provider";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import type { AddCategory } from "@/lib/add-data";
+import type { AddCategory, AddItem } from "@/lib/add-data";
 import { todayIST } from "@/lib/dates";
-import { formatINR, groupAmountInput } from "@/lib/money";
-import { cardAmount, cardsToBills, cardsTotal, categoryFor, toCards, type Card } from "@/lib/parse/cards";
+import { formatINR } from "@/lib/money";
+import {
+  cardProblem,
+  cardsToBills,
+  cardsTotal,
+  cardTitle,
+  categoryFor,
+  splitCard,
+  toCards,
+  unknownNames,
+  type Card,
+} from "@/lib/parse/cards";
+import { groupItems } from "@/lib/parse/group";
 import { rulesOnly } from "@/lib/parse/pipeline";
 import { parseWithRules } from "@/lib/parse/rules";
 import type { ParsedItem, ParseResult } from "@/lib/parse/types";
 import { UNDO_TOAST_MS } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { Composer } from "./composer";
-import { cardAmountId, QuickCard } from "./quick-card";
+import { problemInputId, QuickCard } from "./quick-card";
 import { SaveBar } from "./save-bar";
 import type { useSaveBills } from "./use-save-bills";
 
@@ -27,6 +38,8 @@ const DONE_MS = 1200;
 
 type Props = {
   categories: AddCategory[];
+  /** The space's items: a grouped card's things are saved as these. */
+  items: AddItem[];
   saveBills: ReturnType<typeof useSaveBills>["saveBills"];
   saving: boolean;
   /** The result is showing: the form below steps aside. */
@@ -46,6 +59,7 @@ type Props = {
  */
 export function QuickEntry({
   categories,
+  items: knownItems,
   saveBills,
   saving,
   onResult,
@@ -76,6 +90,11 @@ export function QuickEntry({
   // The card × or a swipe wants gone; kept while the dialog closes, so its text doesn't vanish early.
   const [removing, setRemoving] = useState<Card | null>(null);
   const [asking, setAsking] = useState(false);
+  /** Items made for grouped cards, kept so a retry doesn't make them again. */
+  const madeItems = useRef<AddItem[]>([]);
+  // Making those items, before the bills go to saveBills.
+  const [preparing, setPreparing] = useState(false);
+  const busy = saving || preparing;
   const result = cards.length > 0 && !editing;
 
   useEffect(() => {
@@ -120,7 +139,7 @@ export function QuickEntry({
   }
 
   async function read() {
-    if (reading || saving) return;
+    if (reading || busy) return;
     const typed = text.trim();
     // Nothing was changed: the same cards again, with the edits made on them.
     if (cards.length > 0 && typed === readText) {
@@ -138,9 +157,10 @@ export function QuickEntry({
       if (only && onPrefill(only, categoryFor(only.category, categories)?.id ?? null)) return;
       // With nothing understood, "fill it in below" already says it.
       if (items.length === 0) return;
-      const next = toCards(items, categories, newId);
+      // One trip to the sabziwala is one bill: same category, day and payment go together.
+      const next = toCards(groupItems(items), categories, newId);
       setMissed(left);
-      setAskId(next.find((c) => c.amountText === "")?.id ?? null);
+      setAskId(next.find((c) => cardProblem(c)?.kind === "need")?.id ?? null);
       setStagger(true);
       setCards(next);
       onResult(true);
@@ -183,32 +203,61 @@ export function QuickEntry({
     });
   }
 
+  function split(card: Card) {
+    setStagger(false);
+    setAskId(null);
+    setCards((all) => all.flatMap((c) => (c.id === card.id ? splitCard(c, newId) : [c])));
+  }
+
   /** Scrolls to the first card whose amount is missing or wrong, and puts the cursor in it. */
   function goToMissing(except?: string) {
-    const card = cards.find((c) => c.id !== except && cardAmount(c).error !== null);
-    const amount = card && document.getElementById(cardAmountId(card.id));
+    const card = cards.find((c) => c.id !== except && cardProblem(c) !== null);
+    const amount = card && document.getElementById(problemInputId(card));
     if (!amount) return;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     amount.focus({ preventScroll: true });
     amount.closest("li")?.scrollIntoView({ block: "center", behavior: still ? "auto" : "smooth" });
   }
 
-  // Null while any card has no (or a wrong) amount: then there is nothing to save yet.
-  const bills = cardsToBills(cards);
   const total = cardsTotal(cards);
-  const blocked = cards.find((c) => cardAmount(c).error !== null);
-  const reason = blocked
-    ? blocked.amountText.trim() === ""
-      ? t.add.quickNeedAmount(blocked.item.trim())
-      : t.add.quickFixAmount(blocked.item.trim())
-    : null;
+  const blocked = cards.map((c) => ({ card: c, problem: cardProblem(c) })).find((x) => x.problem !== null);
+  // Something is still missing or wrong: then there is nothing to save yet.
+  const ready = !blocked;
+  const reason = !blocked?.problem
+    ? null
+    : blocked.problem.kind === "need"
+      ? t.add.quickNeedAmount(blocked.problem.name)
+      : blocked.problem.kind === "fix"
+        ? t.add.quickFixAmount(blocked.problem.name)
+        : t.add.quickUnsure(blocked.problem.name, formatINR(cardsTotal([blocked.card]).paise));
+
+  /** A grouped card's things are saved as the space's items; new names are made first. Offline they go in the note. */
+  async function itemsForSave(): Promise<AddItem[]> {
+    const known = [...knownItems, ...madeItems.current];
+    const missing = unknownNames(cards, known);
+    if (missing.length === 0 || !navigator.onLine) return known;
+    setPreparing(true);
+    try {
+      for (const input of missing) {
+        const res = await backend.createItem(input);
+        if (res.ok) madeItems.current.push(res.data);
+      }
+    } catch {
+      // No network after all: the bills still save, with the names in the note.
+    } finally {
+      setPreparing(false);
+    }
+    return [...knownItems, ...madeItems.current];
+  }
 
   async function saveAll() {
-    if (saving) return;
-    if (!bills) {
+    if (busy) return;
+    if (!ready) {
       goToMissing();
       return;
     }
+    const bills = cardsToBills(cards, await itemsForSave());
+    if (!bills) return;
     dropUndo();
     const sum = formatINR(total.paise);
     const res = await saveBills(bills, {
@@ -251,7 +300,7 @@ export function QuickEntry({
       <button
         type="button"
         onClick={edit}
-        disabled={saving}
+        disabled={busy}
         aria-label={t.add.quickEdit(text)}
         className="rz-enter flex h-12 shrink-0 items-center gap-3 rounded-[16px] bg-sunk px-4 text-left text-base text-ink-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
@@ -288,6 +337,7 @@ export function QuickEntry({
               setRemoving(card);
               setAsking(true);
             }}
+            onSplit={() => split(card)}
             onAmountDone={() => goToMissing(card.id)}
           />
         ))}
@@ -296,7 +346,7 @@ export function QuickEntry({
         <ConfirmDialog
           open={asking}
           title={t.common.deleteAsk}
-          detail={[removing.item.trim() || t.add.quickItem, removing.amountText.trim() && `₹${groupAmountInput(removing.amountText)}`]
+          detail={[cardTitle(removing).trim() || t.add.quickItem, cardsTotal([removing]).paise > 0 && formatINR(cardsTotal([removing]).paise)]
             .filter(Boolean)
             .join(" · ")}
           confirmLabel={t.common.deleteYes}
@@ -309,15 +359,15 @@ export function QuickEntry({
         <button
           type="button"
           onClick={() => void saveAll()}
-          disabled={saving}
+          disabled={busy}
           // Still tappable: the tap goes to the amount that is missing.
-          aria-disabled={!bills || undefined}
+          aria-disabled={!ready || undefined}
           className={cn(
             "h-14 w-full rounded-full text-[17px] font-semibold tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-            saving || !bills ? "bg-sunk text-ink-2" : "bg-primary text-primary-foreground",
+            busy || !ready ? "bg-sunk text-ink-2" : "bg-primary text-primary-foreground",
           )}
         >
-          {saving ? t.common.saving : t.add.quickSaveAll(formatINR(total.paise))}
+          {busy ? t.common.saving : t.add.quickSaveAll(formatINR(total.paise))}
         </button>
       </SaveBar>
     </section>

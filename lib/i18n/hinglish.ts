@@ -207,6 +207,12 @@ export const hinglish = {
     /** Above "Save sab" while it can't be tapped yet. */
     quickNeedAmount: (name: string) => `${name || "Is cheez"} ka amount daalo`,
     quickFixAmount: (name: string) => `${name || "Is cheez"} ka amount sahi karo`,
+    quickUnsure: (name: string, amount: string) => `${name} ka daam daalo, ya ${amount} hi rakho`,
+    quickAcceptSum: (amount: string) => `${amount} hi sahi`,
+    quickSplit: "Alag karo",
+    quickNoPrice: "₹?",
+    quickShowItems: (n: number) => `${n} cheezein dekho`,
+    quickLinePrice: (name: string) => `${name || "Is cheez"} ka daam`,
     quickHowTitle: "Kaise likhein",
     quickHow: ["Jaise WhatsApp pe likhte ho", "Samjho dabao", "Check karke Save"],
     todayEntries: "Aaj ki entries",
