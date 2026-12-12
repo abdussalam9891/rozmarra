@@ -209,8 +209,9 @@ export function comparedWith(
   t: Pick<Dict, "dates" | "insights">,
   month: MonthKey,
   relativeTo: MonthKey,
-  compareDays: number | null,
+  compareDays: number | null | undefined,
 ): string {
   const name = monthTitle(shiftMonth(month, -1), relativeTo, t.dates);
-  return compareDays === null ? name : t.insights.firstDays(name, compareDays);
+  // `== null`: before the same-days migration the SQL had no compare_days, and compared whole months.
+  return compareDays == null ? name : t.insights.firstDays(name, compareDays);
 }

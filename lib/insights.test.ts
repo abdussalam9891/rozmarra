@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { english } from "./i18n/english";
+import { hinglish } from "./i18n/hinglish";
 import {
   changeLabel,
   changeWorthAChip,
+  comparedWith,
   fixedCategoryRows,
   headlineCategory,
   honestyNotes,
@@ -149,5 +152,16 @@ describe("monthComparison", () => {
   });
   it("is null when last month had nothing", () => {
     expect(monthComparison(500_000, 0)).toBeNull();
+  });
+});
+
+describe("comparedWith", () => {
+  it("names the same days while the month is going, else the month", () => {
+    expect(comparedWith(hinglish, "2026-12", "2026-12", 13)).toBe("November ke pehle 13 din");
+    expect(comparedWith(english, "2026-12", "2026-12", 13)).toBe("November 1–13");
+    expect(comparedWith(hinglish, "2026-11", "2026-12", null)).toBe("October");
+  });
+  it("whole months when the SQL predates compare_days", () => {
+    expect(comparedWith(hinglish, "2026-12", "2026-12", undefined)).toBe("November");
   });
 });
