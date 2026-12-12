@@ -82,8 +82,8 @@ export function FixedVariableSplit({
               <CategoryIcon emoji={r.emoji} size={36} />
               <div className="flex min-w-0 flex-1 flex-col gap-1.5">
                 <div className="flex items-baseline justify-between gap-2">
-                  <span className="min-w-0 truncate text-[13px] font-medium">{r.name}</span>
-                  <span className="shrink-0 text-[13px] tabular-nums">{r.value}</span>
+                  <span className="min-w-0 truncate text-sm font-medium">{r.name}</span>
+                  <span className="shrink-0 text-sm tabular-nums">{r.value}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <div className="h-1.5 flex-1 rounded-full bg-surface" aria-hidden>
@@ -123,7 +123,7 @@ function StatBody({
 }) {
   return (
     <>
-      <span className="flex items-center gap-1.5 text-[13px] text-ink-2">
+      <span className="flex items-center gap-1.5 text-sm text-ink-2">
         <span className={`size-2 rounded-full ${dotClass}`} aria-hidden />
         {stat.label}
         {chevron && (

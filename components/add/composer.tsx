@@ -86,7 +86,7 @@ export function Composer({ text, onText, onRead, reading, failed, done, examples
         <div className="flex items-center justify-between gap-3 p-2 pl-4">
           <p
             id="quick_count"
-            className={cn("text-[13px] tabular-nums", text.length > WARN_TEXT ? "font-semibold text-danger" : "text-ink-2")}
+            className={cn("text-sm tabular-nums", text.length > WARN_TEXT ? "font-semibold text-danger" : "text-ink-2")}
           >
             {text.length}/{MAX_TEXT}
           </p>
@@ -95,7 +95,7 @@ export function Composer({ text, onText, onRead, reading, failed, done, examples
             onClick={onRead}
             disabled={blank || tooLong || reading}
             className={cn(
-              "relative flex h-12 items-center gap-2 overflow-hidden rounded-full px-5 text-[15px] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface",
+              "relative flex h-12 items-center gap-2 overflow-hidden rounded-full px-5 text-base font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface",
               reading
                 ? "rz-shimmer bg-primary text-primary-foreground"
                 : blank || tooLong
@@ -120,7 +120,7 @@ export function Composer({ text, onText, onRead, reading, failed, done, examples
         )}
       </div>
 
-      <div role="status" id="quick_message" className="px-1 text-[13px] font-medium empty:hidden">
+      <div role="status" id="quick_message" className="px-1 text-sm font-medium empty:hidden">
         {tooLong ? (
           <FieldError>{t.add.quickTooLong}</FieldError>
         ) : reading && isLongText(text) ? (
@@ -136,7 +136,7 @@ export function Composer({ text, onText, onRead, reading, failed, done, examples
           {chips.map((example) => (
             <li key={example}>
               <button type="button" onClick={() => fill(example)} className="group flex h-12 items-center outline-none">
-                <span className="flex h-9 items-center rounded-full bg-sunk px-3.5 text-[13px] font-medium whitespace-nowrap text-ink-2 group-focus-visible:ring-2 group-focus-visible:ring-ring">
+                <span className="flex h-9 items-center rounded-full bg-sunk px-3.5 text-sm font-medium whitespace-nowrap text-ink-2 group-focus-visible:ring-2 group-focus-visible:ring-ring">
                   {example}
                 </span>
               </button>
@@ -151,7 +151,7 @@ export function Composer({ text, onText, onRead, reading, failed, done, examples
           </h2>
           <ol className="flex flex-col gap-1">
             {t.add.quickHow.map((step, i) => (
-              <li key={step} className="flex items-baseline gap-2.5 text-[15px] text-ink-2">
+              <li key={step} className="flex items-baseline gap-2.5 text-base text-ink-2">
                 <span aria-hidden className="font-display w-3 text-[20px] text-brand-ink">
                   {i + 1}
                 </span>

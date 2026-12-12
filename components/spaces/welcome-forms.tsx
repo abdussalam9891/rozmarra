@@ -44,7 +44,7 @@ export function WelcomeForms({ defaultName }: { defaultName: string }) {
   return (
     <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor="display_name" className="text-[13px] font-normal text-ink-2">
+        <Label htmlFor="display_name" className="text-sm font-normal text-ink-2">
           {t.welcome.yourName}
         </Label>
         <Input
@@ -56,7 +56,7 @@ export function WelcomeForms({ defaultName }: { defaultName: string }) {
           onChange={(e) => setDisplayName(e.target.value)}
           className={well}
         />
-        <p className="text-[13px] text-ink-2">{t.welcome.nameHint}</p>
+        <p className="text-sm text-ink-2">{t.welcome.nameHint}</p>
       </div>
 
       <div className="flex flex-col gap-3">
@@ -70,7 +70,7 @@ export function WelcomeForms({ defaultName }: { defaultName: string }) {
         >
           <form action={createAction} className="flex flex-col gap-3">
             <input type="hidden" name="display_name" value={displayName} />
-            <Label htmlFor="space_name" className="text-[13px] font-normal text-ink-2">
+            <Label htmlFor="space_name" className="text-sm font-normal text-ink-2">
               {t.welcome.homeName}
             </Label>
             <Input
@@ -117,7 +117,7 @@ export function WelcomeForms({ defaultName }: { defaultName: string }) {
         >
           <form action={joinAction} className="flex flex-col gap-3">
             <input type="hidden" name="display_name" value={displayName} />
-            <Label htmlFor="invite_code" className="text-[13px] font-normal text-ink-2">
+            <Label htmlFor="invite_code" className="text-sm font-normal text-ink-2">
               {t.welcome.codeLabel}
             </Label>
             <Input
@@ -149,7 +149,7 @@ type Choice = "create" | "solo" | "join";
 const well =
   "h-12 rounded-[14px] border-transparent bg-surface px-4 text-base focus-visible:border-transparent";
 const inkPill =
-  "flex h-12 w-full items-center justify-center rounded-full bg-ink text-[15px] font-semibold text-paper outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:bg-sunk disabled:text-ink-3";
+  "flex h-12 w-full items-center justify-center rounded-full bg-ink text-base font-semibold text-paper outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:bg-sunk disabled:text-ink-3";
 
 /** A surface card: icon tile, title and one line; tapping it opens its form underneath. */
 function ChoiceCard({
@@ -189,7 +189,7 @@ function ChoiceCard({
           </span>
           <span className="flex min-w-0 flex-1 flex-col gap-0.5">
             <span className="text-[17px] font-semibold">{title}</span>
-            <span className="text-[13px] leading-snug text-ink-2">{hint}</span>
+            <span className="text-sm leading-snug text-ink-2">{hint}</span>
           </span>
           <ChevronDown
             className={cn(

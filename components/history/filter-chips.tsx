@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 /* Quiet 36px pill inside a 48px-tall link (thumb target). */
 const chip = "group flex h-12 shrink-0 items-center outline-none";
 const pill =
-  "flex h-9 items-center gap-1.5 rounded-full px-3.5 text-[13px] whitespace-nowrap transition-colors duration-[var(--dur-state)] group-focus-visible:ring-2 group-focus-visible:ring-ring";
+  "flex h-9 items-center gap-1.5 rounded-full px-3.5 text-sm whitespace-nowrap transition-colors duration-[var(--dur-state)] group-focus-visible:ring-2 group-focus-visible:ring-ring";
 const on = "bg-ink font-semibold text-paper";
 const off = "bg-sunk font-medium text-ink-2";
 

@@ -72,7 +72,7 @@ export function CategoryChips({ categories, value, multiple, onChange, missed = 
               )}
             >
               <CategoryIcon emoji={c.emoji} inverted={selected} />
-              <span className="line-clamp-2 text-[13px] leading-[1.2] font-medium">{c.name}</span>
+              <span className="line-clamp-2 text-sm leading-[1.2] font-medium">{c.name}</span>
             </button>
           );
         })}
@@ -82,7 +82,7 @@ export function CategoryChips({ categories, value, multiple, onChange, missed = 
           type="button"
           onClick={() => setMoreOpen((o) => !o)}
           aria-expanded={showAll}
-          className="mt-1 -mb-2 flex h-12 items-center gap-1 text-[13px] font-medium text-ink-2 outline-none focus-visible:underline"
+          className="mt-1 -mb-2 flex h-12 items-center gap-1 text-sm font-medium text-ink-2 outline-none focus-visible:underline"
         >
           {showAll ? t.add.fewerCategories : t.add.moreCategories}
           <ChevronDown

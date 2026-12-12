@@ -27,14 +27,14 @@ export function FamilyCard({
       aria-labelledby="family-card"
       className="rz-enter mx-5 mt-2 flex flex-col gap-3 rounded-[20px] bg-surface p-4"
     >
-      <p id="family-card" className="text-[15px] font-semibold">
+      <p id="family-card" className="text-base font-semibold">
         {t.add.familyCard}
       </p>
       <div className="flex gap-2">
         <button
           type="button"
           onClick={share}
-          className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-ink text-[15px] font-semibold text-paper outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+          className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-ink text-base font-semibold text-paper outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
         >
           <WhatsAppIcon className="size-[18px]" />
           {t.settings.whatsapp}
@@ -42,7 +42,7 @@ export function FamilyCard({
         <button
           type="button"
           onClick={onClose}
-          className="h-12 shrink-0 rounded-full px-4 text-[13px] font-medium text-ink-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="h-12 shrink-0 rounded-full px-4 text-sm font-medium text-ink-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           {t.pwa.later}
         </button>

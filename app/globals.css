@@ -179,8 +179,8 @@
   --chart-3: var(--cat-ochre);
   --chart-4: var(--cat-slate);
   --chart-5: var(--cat-plum);
-  /* next/font sets --font-instrument-sans / --font-instrument-serif on <html> (app/layout.tsx). */
-  --font-sans: var(--font-instrument-sans), ui-sans-serif, sans-serif;
+  /* next/font sets --font-instrument-sans / --font-instrument-serif / --font-noto-devanagari on <html> (app/layout.tsx). */
+  --font-sans: var(--font-instrument-sans), var(--font-noto-devanagari), ui-sans-serif, sans-serif;
   --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
   --radius: 1rem;
   --sidebar: var(--surface);
@@ -281,7 +281,7 @@
   }
   body {
     @apply bg-background text-foreground;
-    font-size: 15px;
+    font-size: 1rem;
     line-height: 1.45;
   }
   html {

@@ -14,11 +14,11 @@ export default function AppError({ error, reset }: { error: Error & { digest?: s
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col items-start gap-4 px-5 pt-10">
       <p className="font-display text-[28px] leading-tight">{t.err.screenTitle}</p>
-      <p className="text-[15px] text-ink-2">{t.err.generic}</p>
+      <p className="text-base text-ink-2">{t.err.generic}</p>
       <button
         type="button"
         onClick={reset}
-        className="h-12 rounded-full bg-ink px-6 text-[15px] font-semibold text-paper outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="h-12 rounded-full bg-ink px-6 text-base font-semibold text-paper outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         {t.err.retry}
       </button>

@@ -45,13 +45,13 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         <LoginForm next={next} />
         <Link
           href={DEMO_PATHS.add}
-          className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-surface px-3 text-[15px] font-semibold text-ink outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-surface px-3 text-base font-semibold text-ink outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <Play className="size-[18px] text-ink-2" aria-hidden />
           {t.login.demo}
         </Link>
         <LangSwitch next={next} />
-        <PrivacyLink className="flex h-12 items-center justify-center self-center rounded-full px-3 text-[13px] text-ink-2 underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <PrivacyLink className="flex h-12 items-center justify-center self-center rounded-full px-3 text-sm text-ink-2 underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring">
           {t.privacy.title}
         </PrivacyLink>
       </div>

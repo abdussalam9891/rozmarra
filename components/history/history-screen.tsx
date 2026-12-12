@@ -59,7 +59,7 @@ export function HistoryScreen({
             <span className="rupee">₹</span>
             {formatINR(feed.month_total_paise).replace("₹", "")}
           </span>
-          <span className="mt-1.5 flex items-center justify-between gap-3 text-[13px] text-ink-2">
+          <span className="mt-1.5 flex items-center justify-between gap-3 text-sm text-ink-2">
             {filtered ? t.history.filteredTotal : t.history.monthTotal}
             <span className="flex items-center gap-0.5 font-medium">
               {t.history.seeDetails}
@@ -100,7 +100,7 @@ export function HistorySearchScreen({ t, paths, today, feed: results, q }: Commo
       <div className="rz-enter flex flex-col gap-4 px-5 pt-1">
         <SearchBox key={q} q={q} t={t} path={paths.history} />
         <div className="flex items-end justify-between gap-3">
-          <p className="text-[13px] text-ink-2">{t.history.searchCount(count, q)}</p>
+          <p className="text-sm text-ink-2">{t.history.searchCount(count, q)}</p>
           <p className="font-display text-[28px] tabular-nums">{formatINR(results.month_total_paise)}</p>
         </div>
       </div>
@@ -134,7 +134,7 @@ function SearchBox({ q, t, path }: { q: string; t: Dict; path: string }) {
         minLength={2}
         maxLength={60}
         enterKeyHint="search"
-        className="h-12 w-full rounded-full bg-sunk pr-12 pl-11 text-[15px] text-ink outline-none placeholder:text-ink-3 focus-visible:ring-2 focus-visible:ring-ring"
+        className="h-12 w-full rounded-full bg-sunk pr-12 pl-11 text-base text-ink outline-none placeholder:text-ink-3 focus-visible:ring-2 focus-visible:ring-ring"
       />
       {q && (
         <Link

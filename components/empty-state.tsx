@@ -25,7 +25,7 @@ export function EmptyState({
       <Link
         href={href}
         className={cn(
-          "inline-flex h-12 items-center rounded-full px-6 text-[15px] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+          "inline-flex h-12 items-center rounded-full px-6 text-base font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
           quiet ? "bg-sunk text-ink" : "bg-ink text-paper",
         )}
       >

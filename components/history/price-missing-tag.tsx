@@ -9,7 +9,7 @@ export function PriceMissingTag({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        "inline-flex h-8 items-center rounded-full bg-[color-mix(in_srgb,var(--up)_10%,transparent)] px-3 text-[13px] font-semibold whitespace-nowrap text-up-ink",
+        "inline-flex h-8 items-center rounded-full bg-[color-mix(in_srgb,var(--up)_10%,transparent)] px-3 text-sm font-semibold whitespace-nowrap text-up-ink",
         className,
       )}
     >

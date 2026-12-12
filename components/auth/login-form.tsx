@@ -18,7 +18,7 @@ const RESEND_SECONDS = 60;
 const inkPill =
   "flex h-14 w-full items-center justify-center gap-3 rounded-full bg-ink text-[17px] font-semibold text-paper outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:bg-sunk disabled:text-ink-3";
 const textButton =
-  "flex h-12 items-center justify-center gap-2 rounded-full px-3 text-[15px] font-medium text-ink-2 outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:text-ink-3";
+  "flex h-12 items-center justify-center gap-2 rounded-full px-3 text-base font-medium text-ink-2 outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:text-ink-3";
 const well =
   "h-12 rounded-[14px] border-transparent bg-surface px-4 text-base focus-visible:border-transparent";
 
@@ -143,7 +143,7 @@ export function LoginForm({ next }: { next: string }) {
 
       {step === "email" && (
         <form onSubmit={sendLink} className="flex flex-col gap-3" noValidate>
-          <Label htmlFor="email" className="text-[13px] font-normal text-ink-2">
+          <Label htmlFor="email" className="text-sm font-normal text-ink-2">
             {t.login.yourEmail}
           </Label>
           <Input
@@ -158,7 +158,7 @@ export function LoginForm({ next }: { next: string }) {
             onChange={(e) => setEmail(e.target.value)}
             className={well}
           />
-          <button type="submit" disabled={busy !== null} className={cn(inkPill, "h-12 text-[15px]")}>
+          <button type="submit" disabled={busy !== null} className={cn(inkPill, "h-12 text-base")}>
             {busy === "send" ? t.login.sending : t.login.sendLink}
           </button>
         </form>
@@ -166,7 +166,7 @@ export function LoginForm({ next }: { next: string }) {
 
       {step === "code" && (
         <form onSubmit={verifyCode} className="flex flex-col gap-3" noValidate>
-          <p className="text-[15px] text-ink-2">
+          <p className="text-base text-ink-2">
             {t.login.sentBefore}
             <strong className="font-semibold break-all text-ink">{email}</strong>
             {t.login.sentAfter}
@@ -193,7 +193,7 @@ export function LoginForm({ next }: { next: string }) {
           <div className="flex items-center justify-between gap-2">
             <button
               type="button"
-              className={cn(textButton, "-ml-3 text-[13px]")}
+              className={cn(textButton, "-ml-3 text-sm")}
               onClick={() => {
                 setStep("email");
               }}
@@ -202,7 +202,7 @@ export function LoginForm({ next }: { next: string }) {
             </button>
             <button
               type="button"
-              className={cn(textButton, "-mr-3 text-[13px]")}
+              className={cn(textButton, "-mr-3 text-sm")}
               disabled={cooldown > 0 || busy !== null}
               onClick={() => sendLink()}
             >

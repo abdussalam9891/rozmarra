@@ -11,7 +11,7 @@ export function OtherItemForm({ busy, onAdd }: { busy: boolean; onAdd: (name: st
 
   return (
     <div className="rz-enter flex flex-col gap-2 rounded-[18px] bg-surface p-3">
-      <label htmlFor="other_item" className="text-[15px] font-semibold">
+      <label htmlFor="other_item" className="text-base font-semibold">
         {t.add.otherItem}
       </label>
       <Input
@@ -36,7 +36,7 @@ export function OtherItemForm({ busy, onAdd }: { busy: boolean; onAdd: (name: st
         type="button"
         onClick={() => onAdd(name)}
         disabled={busy}
-        className="min-h-12 rounded-full bg-ink px-4 text-[15px] font-semibold break-words text-paper outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:bg-sunk disabled:text-ink-2"
+        className="min-h-12 rounded-full bg-ink px-4 text-base font-semibold break-words text-paper outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:bg-sunk disabled:text-ink-2"
       >
         {busy ? t.add.adding : name.trim() ? t.add.addNew(name.trim()) : t.add.otherItemSkip}
       </button>

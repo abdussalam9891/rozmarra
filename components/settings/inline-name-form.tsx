@@ -39,7 +39,7 @@ export function InlineNameForm({ id, label, name, spaceId, initialValue, maxLeng
   return (
     <form action={formAction} className="flex flex-col gap-1.5 px-4 py-3">
       <input type="hidden" name="space_id" value={spaceId} />
-      <Label htmlFor={id} className="text-[13px] font-normal text-ink-2">
+      <Label htmlFor={id} className="text-sm font-normal text-ink-2">
         {label}
       </Label>
       <div className="flex gap-2">
@@ -56,7 +56,7 @@ export function InlineNameForm({ id, label, name, spaceId, initialValue, maxLeng
           type="submit"
           disabled={pending || unchanged}
           className={cn(
-            "h-12 min-w-20 rounded-full px-5 text-[15px] font-semibold outline-none transition-colors duration-[var(--dur-state)] focus-visible:ring-2 focus-visible:ring-ring",
+            "h-12 min-w-20 rounded-full px-5 text-base font-semibold outline-none transition-colors duration-[var(--dur-state)] focus-visible:ring-2 focus-visible:ring-ring",
             pending || unchanged ? "bg-sunk text-ink-3" : "bg-ink text-paper",
           )}
         >

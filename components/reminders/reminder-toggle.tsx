@@ -94,7 +94,7 @@ export function ReminderToggle() {
         <IconBadge>
           <BellRing className="size-5" aria-hidden />
         </IconBadge>
-        <span className="flex-1 text-[15px] text-ink-2">{t.reminders.installFirst}</span>
+        <span className="flex-1 text-base text-ink-2">{t.reminders.installFirst}</span>
       </div>
     );
   }
@@ -106,7 +106,7 @@ export function ReminderToggle() {
       </IconBadge>
       <span className="flex flex-1 flex-col">
         <span>{t.reminders.label}</span>
-        <span className="text-[13px] text-ink-2">{t.reminders.hint}</span>
+        <span className="text-sm text-ink-2">{t.reminders.hint}</span>
       </span>
       <span
         aria-hidden

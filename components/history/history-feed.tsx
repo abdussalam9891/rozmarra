@@ -60,7 +60,7 @@ export function HistoryFeedView({ days, today, filtered, clearFiltersHref, backH
             {/* Sticks under the app header while its day scrolls by. */}
             <h2
               id={`day-${d.day}`}
-              className="sticky top-[calc(4rem+env(safe-area-inset-top))] z-10 flex items-baseline justify-between gap-3 bg-background/95 px-5 py-2 text-[13px] font-semibold tracking-[0.06em] text-ink-2 uppercase backdrop-blur-md"
+              className="sticky top-[calc(4rem+env(safe-area-inset-top))] z-10 flex items-baseline justify-between gap-3 bg-background/95 px-5 py-2 text-xs font-semibold tracking-[0.06em] text-ink-2 uppercase backdrop-blur-md"
             >
               <span className="tabular-nums">
                 {dayLabel(d.day, today, { today: t.common.today, yesterday: t.common.yesterday }, t.dates)} ·{" "}
@@ -131,8 +131,8 @@ function BillRow({
         {/* The hairline starts after the icon (inset), and not above the first row. */}
         <span className="flex min-h-16 min-w-0 flex-1 items-center gap-3 border-t border-line py-2.5 pr-4 group-first/row:border-t-0">
           <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span className="truncate text-[15px] font-medium">{title}</span>
-            <span className="truncate text-[13px] text-ink-2">
+            <span className="truncate text-base font-medium">{title}</span>
+            <span className="truncate text-sm text-ink-2">
               {!namesCategory && <span className="sr-only">{bill.category_name} · </span>}
               {meta}
             </span>

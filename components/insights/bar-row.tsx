@@ -30,10 +30,10 @@ export function BarRow({
       {lead}
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div className="flex items-baseline justify-between gap-3">
-          <span className="min-w-0 truncate text-[15px] font-medium">{label}</span>
+          <span className="min-w-0 truncate text-base font-medium">{label}</span>
           <span className="flex shrink-0 items-baseline gap-2 tabular-nums">
             {note && <span className="text-xs text-ink-2">{note}</span>}
-            <span className="text-[15px]">{value}</span>
+            <span className="text-base">{value}</span>
           </span>
         </div>
         <div className="h-1.5 w-full rounded-full bg-sunk" aria-hidden>

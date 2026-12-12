@@ -40,7 +40,7 @@ export function ThemePicker({ saved }: { saved: Theme }) {
               aria-checked={selected}
               onClick={() => pick(value)}
               className={cn(
-                "flex min-h-12 items-center justify-center gap-1.5 rounded-full px-2 text-[15px] outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "flex min-h-12 items-center justify-center gap-1.5 rounded-full px-2 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 selected ? "bg-ink font-semibold text-paper" : "font-medium text-ink-2",
               )}
             >
@@ -50,7 +50,7 @@ export function ThemePicker({ saved }: { saved: Theme }) {
           );
         })}
       </div>
-      <p className="text-[13px] text-ink-2">{t.settings.themeHint}</p>
+      <p className="text-sm text-ink-2">{t.settings.themeHint}</p>
     </div>
   );
 }

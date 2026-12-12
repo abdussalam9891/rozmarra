@@ -32,7 +32,7 @@ export function ConfirmAction({ trigger, warning, onConfirm, danger = true, defa
 
   return (
     <div role="alertdialog" aria-live="polite" className="flex flex-col gap-3 px-4 py-3.5">
-      <p className="text-[15px] leading-[1.45] text-ink">{warning}</p>
+      <p className="text-base leading-[1.45] text-ink">{warning}</p>
       <div className="grid grid-cols-2 gap-2">
         <button
           type="button"
@@ -41,7 +41,7 @@ export function ConfirmAction({ trigger, warning, onConfirm, danger = true, defa
             setAsking(false);
             onCancel?.();
           }}
-          className="h-12 rounded-full bg-sunk text-[15px] font-semibold text-ink outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+          className="h-12 rounded-full bg-sunk text-base font-semibold text-ink outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
         >
           {t.settings.confirmNo}
         </button>
@@ -65,7 +65,7 @@ export function ConfirmAction({ trigger, warning, onConfirm, danger = true, defa
             })
           }
           className={cn(
-            "h-12 rounded-full text-[15px] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60",
+            "h-12 rounded-full text-base font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60",
             danger ? "bg-danger text-danger-foreground" : "bg-ink text-paper",
           )}
         >

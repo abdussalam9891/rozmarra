@@ -54,7 +54,7 @@ export function SettingsButtonFallback() {
 
 /** 48px tap area around a quiet 44px pill on --sunk. Keeps its text label (CLAUDE.md). */
 const gearClass =
-  "group -mr-1 inline-flex h-12 items-center rounded-full px-1 text-[13px] font-medium text-ink outline-none";
+  "group -mr-1 inline-flex h-12 items-center rounded-full px-1 text-sm font-medium text-ink outline-none";
 
 /** The gear spins from the tap until Settings opens, so the tap is felt. */
 function GearContent({ label }: { label: string }) {

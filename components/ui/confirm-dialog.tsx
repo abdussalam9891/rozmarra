@@ -29,7 +29,7 @@ export function ConfirmDialog({
   const t = useT();
   const keep = useRef<HTMLButtonElement>(null);
   const button =
-    "min-h-12 rounded-full px-3 text-[15px] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:opacity-60";
+    "min-h-12 rounded-full px-3 text-base font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:opacity-60";
   return (
     <AlertDialog.Root open={open} onOpenChange={(next) => !next && !pending && onCancel()}>
       <AlertDialog.Portal>
@@ -43,7 +43,7 @@ export function ConfirmDialog({
           className="fixed inset-x-0 top-1/2 z-50 mx-auto w-[calc(100%-2.5rem)] max-w-sm -translate-y-1/2 rounded-[24px] bg-surface p-5 text-ink shadow-float outline-none transition duration-200 ease-[var(--ease-out)] data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0"
         >
           <AlertDialog.Title className="font-display text-[28px] leading-tight">{title}</AlertDialog.Title>
-          <AlertDialog.Description className="mt-1.5 text-[15px] break-words text-ink-2 tabular-nums">
+          <AlertDialog.Description className="mt-1.5 text-base break-words text-ink-2 tabular-nums">
             {detail}
           </AlertDialog.Description>
           <div className="mt-5 grid grid-cols-2 gap-2">

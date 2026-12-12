@@ -52,7 +52,7 @@ export function StartForm({
         >
           {t.start.go}
         </button>
-        <p className="text-[13px] text-ink-2">{t.start.hint}</p>
+        <p className="text-sm text-ink-2">{t.start.hint}</p>
       </div>
     </div>
   );

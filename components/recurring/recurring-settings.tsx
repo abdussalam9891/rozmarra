@@ -12,7 +12,7 @@ import type { RecurringBill, RecurringCategory } from "@/lib/recurring-data";
 import { cn } from "@/lib/utils";
 
 const field =
-  "h-12 w-full rounded-[14px] bg-sunk px-3.5 text-[15px] text-ink outline-none placeholder:text-ink-3 focus-visible:ring-2 focus-visible:ring-ring";
+  "h-12 w-full rounded-[14px] bg-sunk px-3.5 text-base text-ink outline-none placeholder:text-ink-3 focus-visible:ring-2 focus-visible:ring-ring";
 
 /** Settings → "Har mahine": rent, EMI, fees that add themselves on their day. */
 export function RecurringSettings({
@@ -66,10 +66,10 @@ export function RecurringSettings({
               <span aria-hidden className="text-[16px] leading-none">{r.categoryEmoji}</span>
             </IconBadge>
             <div className="flex min-w-0 flex-1 flex-col">
-              <span className="truncate text-[15px]">{r.note || r.categoryName}</span>
-              <span className="text-[13px] text-ink-2">{t.recurring.every(r.dayOfMonth)}</span>
+              <span className="truncate text-base">{r.note || r.categoryName}</span>
+              <span className="text-sm text-ink-2">{t.recurring.every(r.dayOfMonth)}</span>
             </div>
-            <span className="shrink-0 text-[15px] tabular-nums">{formatINR(r.totalPaise)}</span>
+            <span className="shrink-0 text-base tabular-nums">{formatINR(r.totalPaise)}</span>
             {r.canEdit && (
               <button
                 type="button"
@@ -78,7 +78,7 @@ export function RecurringSettings({
                   setStopping(r);
                   setAsking(true);
                 }}
-                className="-mr-2 flex min-h-12 shrink-0 items-center rounded-full px-3 text-[13px] font-semibold text-danger outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+                className="-mr-2 flex min-h-12 shrink-0 items-center rounded-full px-3 text-sm font-semibold text-danger outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
               >
                 {t.recurring.stop}
               </button>
@@ -88,7 +88,7 @@ export function RecurringSettings({
 
         {adding ? (
           <div className="flex flex-col gap-3 p-4">
-            <label className="flex flex-col gap-1.5 text-[13px] text-ink-2">
+            <label className="flex flex-col gap-1.5 text-sm text-ink-2">
               {t.recurring.what}
               <input
                 className={field}
@@ -99,7 +99,7 @@ export function RecurringSettings({
               />
             </label>
             <div className="grid grid-cols-2 gap-3">
-              <label className="flex flex-col gap-1.5 text-[13px] text-ink-2">
+              <label className="flex flex-col gap-1.5 text-sm text-ink-2">
                 {t.recurring.amount}
                 <input
                   className={cn(field, "tabular-nums")}
@@ -109,7 +109,7 @@ export function RecurringSettings({
                   onChange={(e) => setAmount(e.target.value)}
                 />
               </label>
-              <label className="flex flex-col gap-1.5 text-[13px] text-ink-2">
+              <label className="flex flex-col gap-1.5 text-sm text-ink-2">
                 {t.recurring.day}
                 <select
                   className={field}
@@ -124,7 +124,7 @@ export function RecurringSettings({
                 </select>
               </label>
             </div>
-            <label className="flex flex-col gap-1.5 text-[13px] text-ink-2">
+            <label className="flex flex-col gap-1.5 text-sm text-ink-2">
               {t.recurring.category}
               <select className={field} value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
                 {categories.map((c) => (
@@ -138,7 +138,7 @@ export function RecurringSettings({
               <button
                 type="button"
                 onClick={() => setAdding(false)}
-                className="h-12 rounded-full bg-sunk text-[15px] font-semibold text-ink outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="h-12 rounded-full bg-sunk text-base font-semibold text-ink outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {t.settings.confirmNo}
               </button>
@@ -146,12 +146,12 @@ export function RecurringSettings({
                 type="button"
                 disabled={pending || amount.trim() === "" || !categoryId}
                 onClick={save}
-                className="h-12 rounded-full bg-ink text-[15px] font-semibold text-paper outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:bg-sunk disabled:text-ink-3"
+                className="h-12 rounded-full bg-ink text-base font-semibold text-paper outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:bg-sunk disabled:text-ink-3"
               >
                 {t.common.save}
               </button>
             </div>
-            <p className="text-[13px] text-ink-3">{t.recurring.hint}</p>
+            <p className="text-sm text-ink-3">{t.recurring.hint}</p>
           </div>
         ) : (
           <button type="button" onClick={() => setAdding(true)} className={rowClass}>

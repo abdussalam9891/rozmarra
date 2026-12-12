@@ -36,7 +36,7 @@ export default async function PrivacyPage({ searchParams }: PageProps<"/privacy"
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-8 px-5 pt-3 pb-[calc(2rem+env(safe-area-inset-bottom))]">
         <div className="flex flex-col gap-2">
           <p className="text-[17px]">{t.intro}</p>
-          <p className="text-[13px] text-ink-2">{t.updated}</p>
+          <p className="text-sm text-ink-2">{t.updated}</p>
           <nav aria-label="Language" className="flex flex-wrap gap-x-5">
             {LANGS.filter((l) => l !== lang).map((l) => (
               <Link
@@ -45,7 +45,7 @@ export default async function PrivacyPage({ searchParams }: PageProps<"/privacy"
                 lang={LANG_TAGS[l]}
                 replace
                 prefetch={false}
-                className="flex h-12 items-center rounded-full text-[15px] font-medium underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="flex h-12 items-center rounded-full text-base font-medium underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {LANG_NAMES[l]}
               </Link>
@@ -56,7 +56,7 @@ export default async function PrivacyPage({ searchParams }: PageProps<"/privacy"
         {t.sections.map((section) => (
           <section key={section.title} className="flex flex-col gap-3">
             <h2 className="text-[17px] font-semibold">{section.title}</h2>
-            <ul className="flex list-disc flex-col gap-2 pl-5 text-[15px] text-ink-2 marker:text-ink-3">
+            <ul className="flex list-disc flex-col gap-2 pl-5 text-base text-ink-2 marker:text-ink-3">
               {section.points.map((point) => (
                 <li key={point}>{point}</li>
               ))}
@@ -66,16 +66,16 @@ export default async function PrivacyPage({ searchParams }: PageProps<"/privacy"
 
         <section className="flex flex-col gap-1">
           <h2 className="text-[17px] font-semibold">{t.contactTitle}</h2>
-          <p className="text-[15px] text-ink-2">{email ? t.contactBefore : t.contactFallback}</p>
+          <p className="text-base text-ink-2">{email ? t.contactBefore : t.contactFallback}</p>
           {email && (
             <a
               href={`mailto:${email}`}
-              className="flex min-h-12 items-center self-start text-[15px] font-medium break-all underline underline-offset-4"
+              className="flex min-h-12 items-center self-start text-base font-medium break-all underline underline-offset-4"
             >
               {email}
             </a>
           )}
-          <p className="pt-2 text-[13px] text-ink-2">{t.changes}</p>
+          <p className="pt-2 text-sm text-ink-2">{t.changes}</p>
         </section>
       </main>
     </div>

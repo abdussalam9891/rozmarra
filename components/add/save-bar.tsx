@@ -26,7 +26,7 @@ export function SaveBar({
         <button
           type="button"
           onClick={onReason}
-          className="flex h-12 w-full items-center justify-center gap-2 rounded-full text-[15px] font-medium text-ink outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="flex h-12 w-full items-center justify-center gap-2 rounded-full text-base font-medium text-ink outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <span className="truncate border-b-2 border-gold">{reason}</span>
           <CornerRightUp className="size-4 shrink-0" aria-hidden />

@@ -18,7 +18,7 @@ export function HeaderTodaySlot() {
   const pathname = usePathname();
   const { paths } = useBackend();
   if (pathname !== paths.add) return null;
-  return <div id={SLOT_ID} className="mt-0.5 h-[21px] text-[13px] leading-[18px] text-ink-2 tabular-nums" />;
+  return <div id={SLOT_ID} className="mt-0.5 h-[21px] text-sm leading-[18px] text-ink-2 tabular-nums" />;
 }
 
 const noSubscribe = () => () => {};

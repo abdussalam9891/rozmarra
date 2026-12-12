@@ -72,7 +72,7 @@ export function SettingsView({
         <Avatar name={space.displayName || email || "?"} size="lg" />
         <div className="flex min-w-0 flex-col gap-0.5">
           <p className="truncate text-[17px] font-semibold">{space.displayName}</p>
-          {email && <p className="truncate text-[13px] text-ink-2">{t.settings.login(email)}</p>}
+          {email && <p className="truncate text-sm text-ink-2">{t.settings.login(email)}</p>}
         </div>
       </div>
 
@@ -116,13 +116,13 @@ export function SettingsView({
             />
           ) : (
             <div className="flex min-h-[52px] items-center justify-between gap-3 px-4 py-2">
-              <p className="text-[15px]">{t.settings.homeName}</p>
-              <p className="truncate text-[15px] text-ink-2">{space.name}</p>
+              <p className="text-base">{t.settings.homeName}</p>
+              <p className="truncate text-base text-ink-2">{space.name}</p>
             </div>
           )}
 
           <div>
-            <p className="px-4 pt-3.5 pb-1 text-[13px] text-ink-2">
+            <p className="px-4 pt-3.5 pb-1 text-sm text-ink-2">
               {t.settings.members(members.length)}
             </p>
             <ul>
@@ -131,18 +131,18 @@ export function SettingsView({
                   <Avatar name={m.displayName} />
                   {/* Hairline starts after the avatar, not above the first row. */}
                   <span className="flex min-h-[52px] min-w-0 flex-1 items-center gap-3 border-t border-line pr-4 group-first/row:border-t-0">
-                    <span className="min-w-0 flex-1 truncate text-[15px]">
+                    <span className="min-w-0 flex-1 truncate text-base">
                       {m.displayName}
                       {m.userId === userId && <span className="text-ink-2"> {t.common.you}</span>}
                     </span>
                     {m.role === "owner" && (
-                      <span className="shrink-0 text-[13px] text-ink-2">{t.common.owner}</span>
+                      <span className="shrink-0 text-sm text-ink-2">{t.common.owner}</span>
                     )}
                     {isOwner && m.userId !== userId && (
                       <button
                         type="button"
                         onClick={() => setRemoving(m)}
-                        className="-mr-2 flex min-h-12 shrink-0 items-center rounded-full px-3 text-[13px] font-semibold text-danger outline-none focus-visible:ring-2 focus-visible:ring-ring active:bg-sunk/60"
+                        className="-mr-2 flex min-h-12 shrink-0 items-center rounded-full px-3 text-sm font-semibold text-danger outline-none focus-visible:ring-2 focus-visible:ring-ring active:bg-sunk/60"
                       >
                         {t.settings.remove}
                       </button>

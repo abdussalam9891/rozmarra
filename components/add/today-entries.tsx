@@ -16,7 +16,7 @@ export function TodayEntries({ entries }: { entries: TodayEntry[] }) {
       </h2>
       <ul className="divide-y divide-line">
         {entries.map((entry) => (
-          <li key={entry.id} className="flex h-11 items-center gap-2.5 text-[15px]">
+          <li key={entry.id} className="flex h-11 items-center gap-2.5 text-base">
             <CategoryIcon emoji={entry.emoji} size={28} />
             <span className="min-w-0 flex-1 truncate">{entry.title}</span>
             <span className="shrink-0 text-ink-2 tabular-nums">

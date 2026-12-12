@@ -10,7 +10,7 @@ import { ConfirmAction } from "./confirm-action";
 import { cn } from "@/lib/utils";
 
 const pill =
-  "flex h-12 items-center justify-center gap-2 rounded-full text-[15px] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface";
+  "flex h-12 items-center justify-center gap-2 rounded-full text-base font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface";
 
 /** The invite code as big letter tiles, with Copy and a WhatsApp share. */
 export function InviteCard({
@@ -43,7 +43,7 @@ export function InviteCard({
 
   return (
     <div className="flex flex-col gap-4 rounded-[20px] bg-surface p-4">
-      <p className="text-[13px] text-ink-2">{t.settings.inviteLabel}</p>
+      <p className="text-sm text-ink-2">{t.settings.inviteLabel}</p>
 
       {/* Big monospace letters in one --sunk well, easy to read out on a call. */}
       <p
@@ -83,7 +83,7 @@ export function InviteCard({
               <button
                 type="button"
                 onClick={open}
-                className="flex min-h-12 w-full items-center justify-center gap-2 text-[15px] font-medium text-ink-2 outline-none focus-visible:bg-brand-soft active:bg-sunk/60"
+                className="flex min-h-12 w-full items-center justify-center gap-2 text-base font-medium text-ink-2 outline-none focus-visible:bg-brand-soft active:bg-sunk/60"
               >
                 <RefreshCw className="size-4" aria-hidden />
                 {t.settings.newCode}

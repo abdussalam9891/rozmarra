@@ -16,7 +16,7 @@ export function Chip({ selected, className, children, ...props }: Props) {
     >
       <span
         className={cn(
-          "flex h-9 min-w-12 items-center justify-center gap-1.5 rounded-full px-3.5 text-[13px] whitespace-nowrap transition-colors duration-[var(--dur-state)] group-focus-visible:ring-2 group-focus-visible:ring-ring",
+          "flex h-9 min-w-12 items-center justify-center gap-1.5 rounded-full px-3.5 text-sm whitespace-nowrap transition-colors duration-[var(--dur-state)] group-focus-visible:ring-2 group-focus-visible:ring-ring",
           selected
             ? "bg-brand font-semibold text-primary-foreground"
             : "bg-sunk font-medium text-ink-2",

@@ -414,7 +414,7 @@ export function AddBillForm({
               onClick={toggleManual}
               aria-expanded={manualOpen}
               aria-controls="manual_form"
-              className="mx-4 mt-2 flex h-12 shrink-0 items-center gap-1.5 self-start rounded-full px-1 text-[15px] font-medium text-ink-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="mx-4 mt-2 flex h-12 shrink-0 items-center gap-1.5 self-start rounded-full px-1 text-base font-medium text-ink-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {t.add.manualToggle}
               <ChevronDown
@@ -433,7 +433,7 @@ export function AddBillForm({
         noValidate
       >
         <div className="rz-enter flex flex-col px-5">
-          <label htmlFor="amount" className="text-[15px] text-ink-2">
+          <label htmlFor="amount" className="text-base text-ink-2">
             {t.add.amountLabel}
           </label>
           <AmountField
@@ -450,7 +450,7 @@ export function AddBillForm({
             aria-describedby={amount.error ? "amount_error" : undefined}
           />
           {showHint && amountText.trim() === "" && (
-            <p className="text-[13px] text-ink-2">{t.add.firstRunHint}</p>
+            <p className="text-sm text-ink-2">{t.add.firstRunHint}</p>
           )}
           {amount.error && amountText.trim() !== "" && (
             <FieldError id="amount_error">{t.err[amount.error]}</FieldError>

@@ -30,7 +30,7 @@ export function IconBadge({ children }: { children: React.ReactNode }) {
 
 /** Classes for a tappable row (link or button) inside a SettingsCard: 52px tall. */
 export const rowClass =
-  "flex min-h-[52px] w-full items-center gap-3 px-4 py-2 text-left text-[15px] outline-none transition-colors duration-[var(--dur-press)] focus-visible:bg-brand-soft active:bg-sunk/60";
+  "flex min-h-[52px] w-full items-center gap-3 px-4 py-2 text-left text-base outline-none transition-colors duration-[var(--dur-press)] focus-visible:bg-brand-soft active:bg-sunk/60";
 
 export function RowChevron() {
   return <ChevronRight className="size-[18px] shrink-0 text-ink-3" aria-hidden />;
@@ -44,7 +44,7 @@ export function Avatar({ name, size = "md" }: { name: string; size?: "md" | "lg"
       aria-hidden
       className={cn(
         "flex shrink-0 items-center justify-center rounded-full bg-sunk font-semibold text-ink-2",
-        size === "lg" ? "font-display size-14 text-[28px] font-normal text-ink" : "size-9 text-[15px]",
+        size === "lg" ? "font-display size-14 text-[28px] font-normal text-ink" : "size-9 text-base",
       )}
     >
       {initial}

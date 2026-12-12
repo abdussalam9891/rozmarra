@@ -25,7 +25,7 @@ export default async function WelcomePage() {
           href="/add"
           className="group -mb-4 inline-flex h-12 w-fit items-center outline-none"
         >
-          <span className="inline-flex h-10 items-center gap-1.5 rounded-full bg-sunk pr-4 pl-3 text-[13px] font-medium text-ink group-focus-visible:ring-2 group-focus-visible:ring-ring">
+          <span className="inline-flex h-10 items-center gap-1.5 rounded-full bg-sunk pr-4 pl-3 text-sm font-medium text-ink group-focus-visible:ring-2 group-focus-visible:ring-ring">
             <ArrowLeft className="size-[18px]" aria-hidden />
             {t.common.back}
           </span>
@@ -37,7 +37,7 @@ export default async function WelcomePage() {
         <h1 className="font-display text-[40px] leading-[1.05]">
           {t.welcome.hello(firstName)}
         </h1>
-        <p className="text-[15px] text-ink-2">
+        <p className="text-base text-ink-2">
           {spaces.length > 0
             ? t.welcome.subtitleMore
             : t.welcome.subtitleFirst}

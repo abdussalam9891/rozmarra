@@ -87,13 +87,13 @@ export function BillDetailSheet({ bill, today, backHref, onClose }: Props) {
                   </>
                 )}
               </SheetTitle>
-              <SheetDescription className="flex items-center gap-2.5 text-[15px] font-medium text-ink">
+              <SheetDescription className="flex items-center gap-2.5 text-base font-medium text-ink">
                 <CategoryIcon emoji={bill.category_emoji} size={32} />
                 {bill.category_name}
               </SheetDescription>
             </SheetHeader>
 
-            <dl className="mx-5 grid grid-cols-[auto_1fr] gap-x-4 rounded-[18px] bg-sunk/60 px-4 py-1 text-[15px] [&>dd]:py-2.5 [&>dt]:py-2.5">
+            <dl className="mx-5 grid grid-cols-[auto_1fr] gap-x-4 rounded-[18px] bg-sunk/60 px-4 py-1 text-base [&>dd]:py-2.5 [&>dt]:py-2.5">
               <dt className="text-ink-2">{t.history.when}</dt>
               <dd>
                 {dayLabel(bill.spent_on, today, { today: t.common.today, yesterday: t.common.yesterday }, t.dates)}
@@ -119,10 +119,10 @@ export function BillDetailSheet({ bill, today, backHref, onClose }: Props) {
                 <h3 className="eyebrow px-1 pb-2.5">{t.history.items}</h3>
                 <ul className="divide-y divide-line rounded-[18px] bg-sunk/60">
                   {bill.items.map((i, idx) => (
-                    <li key={`${i.item_id}-${idx}`} className="flex min-h-12 items-center gap-2.5 px-3.5 py-2 text-[15px]">
+                    <li key={`${i.item_id}-${idx}`} className="flex min-h-12 items-center gap-2.5 px-3.5 py-2 text-base">
                       <ItemVisual emoji={i.emoji} imageUrl={i.image_url} className="w-7 text-center text-xl" />
                       <span className="min-w-0 flex-1 truncate">{i.name}</span>
-                      <span className="text-[13px] text-ink-2 tabular-nums">
+                      <span className="text-sm text-ink-2 tabular-nums">
                         {i.qty} {t.units[i.unit] ?? i.unit}
                       </span>
                       <span className="w-16 text-right tabular-nums">
@@ -132,7 +132,7 @@ export function BillDetailSheet({ bill, today, backHref, onClose }: Props) {
                   ))}
                 </ul>
                 {bill.total_paise !== null && itemsTotal > 0 && itemsTotal !== bill.total_paise && (
-                  <p className="px-1 pt-2 text-[13px] text-ink-2 tabular-nums">
+                  <p className="px-1 pt-2 text-sm text-ink-2 tabular-nums">
                     {t.add.itemsTotal(formatINR(itemsTotal))}
                   </p>
                 )}
@@ -143,7 +143,7 @@ export function BillDetailSheet({ bill, today, backHref, onClose }: Props) {
               <div className="grid grid-cols-2 gap-2 px-5 pt-2">
                 <Link
                   href={editBillHref(bill.id, backHref, bill.total_paise === null, paths.history)}
-                  className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-ink text-[15px] font-semibold text-paper outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+                  className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-ink text-base font-semibold text-paper outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
                 >
                   <Pencil className="size-[18px]" aria-hidden />
                   {bill.total_paise === null ? t.history.addAmount : t.history.edit}
@@ -153,7 +153,7 @@ export function BillDetailSheet({ bill, today, backHref, onClose }: Props) {
                   type="button"
                   disabled={deleting}
                   onClick={() => setAsking(true)}
-                  className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[color-mix(in_srgb,var(--danger)_8%,transparent)] text-[15px] font-semibold text-danger outline-none focus-visible:ring-2 focus-visible:ring-danger disabled:text-ink-3"
+                  className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[color-mix(in_srgb,var(--danger)_8%,transparent)] text-base font-semibold text-danger outline-none focus-visible:ring-2 focus-visible:ring-danger disabled:text-ink-3"
                 >
                   <Trash2 className="size-[18px]" aria-hidden />
                   {t.history.delete}
@@ -169,7 +169,7 @@ export function BillDetailSheet({ bill, today, backHref, onClose }: Props) {
                 />
               </div>
             ) : (
-              <p className="px-5 pt-2 text-[13px] text-ink-2">
+              <p className="px-5 pt-2 text-sm text-ink-2">
                 {t.history.onlyOwner(firstName(bill.added_by_name, t.common.someone))}
               </p>
             )}

@@ -253,7 +253,7 @@ export function QuickEntry({
         onClick={edit}
         disabled={saving}
         aria-label={t.add.quickEdit(text)}
-        className="rz-enter flex h-12 shrink-0 items-center gap-3 rounded-[16px] bg-sunk px-4 text-left text-[15px] text-ink-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="rz-enter flex h-12 shrink-0 items-center gap-3 rounded-[16px] bg-sunk px-4 text-left text-base text-ink-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <span className="min-w-0 flex-1 truncate">{text}</span>
         <PencilLine className="size-[18px] shrink-0" aria-hidden />
@@ -268,7 +268,7 @@ export function QuickEntry({
       {(missed > 0 || failed) && (
         <p
           role="status"
-          className="mb-3 flex items-start gap-2 rounded-[14px] bg-notice px-3.5 py-2.5 text-[13px] font-medium text-notice-ink"
+          className="mb-3 flex items-start gap-2 rounded-[14px] bg-notice px-3.5 py-2.5 text-sm font-medium text-notice-ink"
         >
           <TriangleAlert className="h-[1lh] w-4 shrink-0" aria-hidden />
           {missed > 0 ? t.add.quickMissed(missed) : t.add.quickFailed}

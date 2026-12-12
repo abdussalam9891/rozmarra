@@ -31,8 +31,8 @@ export function LangPicker({
               selected ? "rz-select bg-ink text-paper" : "bg-sunk text-ink",
             )}
           >
-            <span className="text-[15px] font-semibold">{LANG_NAMES[l]}</span>
-            <span className={cn("text-[13px]", selected ? "text-paper/75" : "text-ink-2")}>
+            <span className="text-base font-semibold">{LANG_NAMES[l]}</span>
+            <span className={cn("text-sm", selected ? "text-paper/75" : "text-ink-2")}>
               {getDict(l).start.langSample}
             </span>
           </button>

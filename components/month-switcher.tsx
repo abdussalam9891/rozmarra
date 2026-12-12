@@ -25,7 +25,7 @@ export function MonthSwitcher({
   const next = shiftMonth(month, 1);
   const hasNext = next <= currentMonth;
   const side =
-    "flex h-full items-center gap-0.5 rounded-full px-3 text-[13px] font-medium text-ink-2 outline-none focus-visible:ring-2 focus-visible:ring-ring";
+    "flex h-full items-center gap-0.5 rounded-full px-3 text-sm font-medium text-ink-2 outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
   return (
     <nav
@@ -37,7 +37,7 @@ export function MonthSwitcher({
         {t.month.prev}
       </Link>
       <p
-        className="flex h-full items-center rounded-full bg-raised px-3.5 text-[13px] font-semibold text-ink tabular-nums"
+        className="flex h-full items-center rounded-full bg-raised px-3.5 text-sm font-semibold text-ink tabular-nums"
         aria-live="polite"
       >
         <span aria-hidden>{monthLabelShort(month, t.dates)}</span>

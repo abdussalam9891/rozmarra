@@ -20,9 +20,9 @@ export function OtherCategoryField({
 
   return (
     <div className="rz-enter mx-5 mt-3 flex flex-col gap-2 rounded-[18px] bg-surface p-3">
-      <label htmlFor="other_category" className="text-[15px] font-semibold">
+      <label htmlFor="other_category" className="text-base font-semibold">
         {t.add.otherItem}{" "}
-        <span className="text-[13px] font-normal text-ink-2">({t.add.priceOptional})</span>
+        <span className="text-sm font-normal text-ink-2">({t.add.priceOptional})</span>
       </label>
       <Input
         id="other_category"

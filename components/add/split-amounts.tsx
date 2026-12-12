@@ -34,7 +34,7 @@ export function SplitAmounts({ categories, split, texts, onType, onLeave, tried 
     <fieldset className="rz-enter mx-5 mt-3 min-w-0 rounded-[18px] bg-surface p-3">
       <legend className="sr-only">{t.add.splitLegend}</legend>
       {/* Up here, not under the boxes: with 3+ categories that spot is behind the Save bar. */}
-      <div className="mb-2 text-[15px] font-semibold">
+      <div className="mb-2 text-base font-semibold">
         <div className="flex items-baseline justify-between gap-3">
           <p aria-hidden>{t.add.splitLegend}</p>
           <p id="split_left" aria-live="polite" className={cn("tabular-nums", tried ? "text-danger" : "text-up-ink")}>
@@ -55,13 +55,13 @@ export function SplitAmounts({ categories, split, texts, onType, onLeave, tried 
           return (
             <li key={part.id} className="flex items-center gap-2.5">
               <CategoryIcon emoji={category.emoji} size={32} />
-              <label htmlFor={id} className="line-clamp-2 min-w-0 flex-1 text-[15px] leading-tight">
+              <label htmlFor={id} className="line-clamp-2 min-w-0 flex-1 text-base leading-tight">
                 {category.name}
               </label>
               <div className="relative w-32 shrink-0">
                 <span
                   aria-hidden
-                  className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[15px] text-ink-2"
+                  className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-base text-ink-2"
                 >
                   ₹
                 </span>

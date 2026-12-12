@@ -95,7 +95,7 @@ export function ItemsSection(props: Props) {
         onClick={props.onToggle}
         aria-expanded={open}
         aria-controls="items-panel"
-        className="mx-5 flex h-[52px] items-center gap-3 rounded-[18px] bg-surface pr-4 pl-2.5 text-[15px] font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="mx-5 flex h-[52px] items-center gap-3 rounded-[18px] bg-surface pr-4 pl-2.5 text-base font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <span className="flex size-8 items-center justify-center rounded-full bg-sunk text-ink-2">
           <Plus className="size-4" aria-hidden />
@@ -168,7 +168,7 @@ export function ItemsSection(props: Props) {
                   className="flex h-24 w-full flex-col items-center justify-center gap-1 rounded-[18px] border border-dashed border-ink/25 p-2 text-center text-ink disabled:text-ink-2"
                 >
                   <Plus className="size-6" aria-hidden />
-                  <span className="line-clamp-2 text-[13px] leading-tight font-medium break-words">
+                  <span className="line-clamp-2 text-sm leading-tight font-medium break-words">
                     {creating ? t.add.adding : t.add.addNew(query.trim())}
                   </span>
                 </button>
@@ -192,7 +192,7 @@ export function ItemsSection(props: Props) {
                       )}
                     >
                       <ItemVisual emoji={item.emoji} imageUrl={item.imageUrl} />
-                      <span className="line-clamp-2 text-[13px] leading-tight">{item.name}</span>
+                      <span className="line-clamp-2 text-sm leading-tight">{item.name}</span>
                       {line && (
                         <span className="rz-select absolute top-1.5 right-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-ink px-1.5 text-xs font-semibold text-paper tabular-nums">
                           {line.qty}
@@ -211,7 +211,7 @@ export function ItemsSection(props: Props) {
           </ul>
 
           {visible.length === 0 && q === "" && (
-            <p className="py-6 text-center text-[13px] text-ink-2">
+            <p className="py-6 text-center text-sm text-ink-2">
               {t.add.noItems}
             </p>
           )}

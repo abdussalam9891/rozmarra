@@ -103,7 +103,7 @@ export function InsightsScreen({
               {data.prev_total_paise > 0 && totalChange && (
                 <span
                   className={cn(
-                    "rounded-full px-2.5 py-1 text-[13px] font-semibold tabular-nums",
+                    "rounded-full px-2.5 py-1 text-sm font-semibold tabular-nums",
                     totalPct === null || totalPct === 0
                       ? "bg-sunk text-ink-2"
                       : totalPct > 0
@@ -116,7 +116,7 @@ export function InsightsScreen({
               )}
             </div>
             {data.prev_total_paise > 0 && (
-              <p className="mt-1.5 text-[13px] text-ink-2 tabular-nums">
+              <p className="mt-1.5 text-sm text-ink-2 tabular-nums">
                 {t.insights.prevMonth(formatINR(data.prev_total_paise))}
               </p>
             )}
@@ -126,7 +126,7 @@ export function InsightsScreen({
                 {t.insights.headlineLead}{" "}
                 <em className="font-display text-[1.2em] italic">{headline.name}</em>{" "}
                 {t.insights.headlineTail(headlinePct)}
-                <span className="mt-0.5 block text-[13px] text-ink-2 tabular-nums">
+                <span className="mt-0.5 block text-sm text-ink-2 tabular-nums">
                   {formatINR(headline.total)}
                   {headline.change !== null && (
                     <> · {t.insights.vsLastMonth(change(headline.change) ?? "")}</>
@@ -209,11 +209,11 @@ export function InsightsScreen({
                     </span>
                     <span className="flex min-h-16 min-w-0 flex-1 items-center gap-3 border-t border-line py-2.5 pr-4 group-first/row:border-t-0">
                       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                        <span className="truncate text-[15px] font-medium">{i.name}</span>
-                        <span className="text-[13px] text-ink-2">{t.insights.times(i.times)}</span>
+                        <span className="truncate text-base font-medium">{i.name}</span>
+                        <span className="text-sm text-ink-2">{t.insights.times(i.times)}</span>
                       </span>
                       {i.total_paise > 0 && (
-                        <span className="shrink-0 text-[15px] tabular-nums">
+                        <span className="shrink-0 text-base tabular-nums">
                           {formatINR(i.total_paise)}
                         </span>
                       )}
@@ -261,7 +261,7 @@ export function InsightsScreen({
               {t.insights.honestyAria}
             </h2>
             {data.price_missing_count > 0 && (
-              <div className="flex gap-3 rounded-[18px] bg-[color-mix(in_srgb,var(--up)_10%,transparent)] p-4 text-[13px]">
+              <div className="flex gap-3 rounded-[18px] bg-[color-mix(in_srgb,var(--up)_10%,transparent)] p-4 text-sm">
                 <TriangleAlert className="size-5 shrink-0 text-up-ink" aria-hidden />
                 <p>
                   <span className="font-semibold text-up-ink">

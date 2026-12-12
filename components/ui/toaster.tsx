@@ -31,15 +31,15 @@ export function Toaster() {
         unstyled: true,
         classNames: {
           toast:
-            "flex w-full min-h-[52px] items-center gap-3 rounded-[26px] bg-toast py-1 pr-1.5 pl-4 text-[15px] text-toast-ink shadow-float",
+            "flex w-full min-h-[52px] items-center gap-3 rounded-[26px] bg-toast py-1 pr-1.5 pl-4 text-base text-toast-ink shadow-float",
           content: "flex min-w-0 flex-1 flex-col gap-0.5 py-2.5",
           title: "font-medium leading-snug",
-          description: "text-[13px] text-toast-ink/70",
+          description: "text-sm text-toast-ink/70",
           icon: "flex size-5 shrink-0 items-center justify-center",
           actionButton:
-            "h-12 shrink-0 rounded-full px-4 text-[15px] font-semibold text-gold outline-none transition-colors hover:bg-toast-ink/10 focus-visible:ring-2 focus-visible:ring-gold active:bg-toast-ink/15",
+            "h-12 shrink-0 rounded-full px-4 text-base font-semibold text-gold outline-none transition-colors hover:bg-toast-ink/10 focus-visible:ring-2 focus-visible:ring-gold active:bg-toast-ink/15",
           cancelButton:
-            "h-12 shrink-0 rounded-full px-4 text-[15px] text-toast-ink/70 active:bg-toast-ink/10",
+            "h-12 shrink-0 rounded-full px-4 text-base text-toast-ink/70 active:bg-toast-ink/10",
         },
       }}
     />

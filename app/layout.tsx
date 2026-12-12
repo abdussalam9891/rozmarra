@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Instrument_Sans, Instrument_Serif } from "next/font/google";
+import { Instrument_Sans, Instrument_Serif, Noto_Sans_Devanagari } from "next/font/google";
 import { I18nProvider } from "@/components/i18n/i18n-provider";
 import { ServiceWorkerRegister } from "@/components/pwa/service-worker-register";
 import { Splash, SPLASH_ONCE_SCRIPT } from "@/components/pwa/splash";
@@ -24,6 +24,17 @@ const serif = Instrument_Serif({
   style: ["normal", "italic"],
   display: "swap",
   variable: "--font-instrument-serif",
+});
+
+// Hindi mode: Instrument Sans has no Devanagari, so this is the sans fallback for it.
+// Google Fonts has no "UI" cut of Noto Sans Devanagari; this is the same design.
+// Not preloaded: its unicode-range means only phones showing Hindi download it.
+const devanagari = Noto_Sans_Devanagari({
+  subsets: ["devanagari"],
+  weight: "variable",
+  display: "swap",
+  preload: false,
+  variable: "--font-noto-devanagari",
 });
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
@@ -78,7 +89,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang={LANG_TAGS[lang]}
-      className={`${sans.variable} ${serif.variable} h-full antialiased`}
+      className={`${sans.variable} ${serif.variable} ${devanagari.variable} h-full antialiased`}
       data-theme-pref={theme}
       // The scripts below set data-theme and data-splash before React hydrates.
       suppressHydrationWarning

@@ -21,7 +21,7 @@ export const cardAmountId = (cardId: string) => `quick_amount_${cardId}`;
 const focusRing = "outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring";
 const panel = "flex flex-wrap gap-x-1.5 border-t border-line px-3 py-1.5";
 /** 48px to tap, but the text sits at the top, close under the name. */
-const metaButton = `flex h-12 min-w-12 items-start rounded-[12px] pt-1 text-left text-[13px] leading-5 text-ink-2 ${focusRing}`;
+const metaButton = `flex h-12 min-w-12 items-start rounded-[12px] pt-1 text-left text-sm leading-5 text-ink-2 ${focusRing}`;
 
 type Props = {
   card: Card;
@@ -89,7 +89,7 @@ export function QuickCard({ card, index, categories, askAmount, onChange, onRemo
                 className="flex h-12 min-w-24 shrink-0 items-baseline justify-end pt-[15px] pr-4 pl-2 text-[20px] leading-7 font-semibold tabular-nums"
               >
                 {!empty && (
-                  <span aria-hidden className="mr-0.5 text-[15px] font-medium text-ink-2">
+                  <span aria-hidden className="mr-0.5 text-base font-medium text-ink-2">
                     ₹
                   </span>
                 )}
@@ -118,8 +118,10 @@ export function QuickCard({ card, index, categories, askAmount, onChange, onRemo
                     }}
                     aria-invalid={showError || undefined}
                     aria-describedby={showError ? `${amountId}_error` : undefined}
+                    // The text stays 28px, but the box to tap is 44px tall, centred on it, and at
+                    // least 44px wide (growing to the left), so a short "70" is easy to hit.
                     className={cn(
-                      "absolute inset-0 h-7 w-full bg-transparent text-right outline-none placeholder:text-[17px] placeholder:font-medium placeholder:text-ink-2",
+                      "absolute -top-2 right-0 h-11 w-full min-w-11 bg-transparent text-right outline-none placeholder:text-[17px] placeholder:font-medium placeholder:text-ink-2",
                       showError && "text-danger",
                     )}
                   />
