@@ -126,6 +126,13 @@ export function AddBillForm({
   const [familyCard, setFamilyCard] = useState<Props["family"] | null>(null);
   const familyDue = useRef<Props["family"] | null>(null);
   const lastSaved = useRef("");
+  // Goes up on every change to what the bill says. A save that finishes clears
+  // the form only if nothing was typed while it was on its way (a quick second
+  // entry must never be wiped).
+  const draftVersion = useRef(0);
+  useEffect(() => {
+    draftVersion.current += 1;
+  }, [amountText, picked, date, paymentMode, note, noteOpen, askOther, lines]);
 
   useEffect(() => {
     const tiles = categoryRef.current;
@@ -348,6 +355,7 @@ export function AddBillForm({
 
     const sum = totalPaise === null ? null : formatINR(totalPaise);
     const n = ids.length;
+    const versionAtSave = draftVersion.current;
     void saveBills(inputs, {
       isEdit,
       text: {
@@ -371,7 +379,9 @@ export function AddBillForm({
     }).then((res) => {
       if (!res.ok) setBillIds((all) => all.map((id) => (res.removedIds.includes(id) ? newId() : id)));
       else if (isEdit) router.push(doneHref);
-      else reset();
+      else if (draftVersion.current === versionAtSave) reset();
+      // Typed during "Saving…": keep it, as a new bill (fresh ids, so it can't overwrite the one just saved).
+      else setBillIds((all) => all.map(() => newId()));
     });
   }
 
