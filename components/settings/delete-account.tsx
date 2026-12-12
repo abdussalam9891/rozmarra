@@ -16,7 +16,7 @@ const pill =
  * Last thing on Settings. The one action that can't have an Undo toast, so the
  * row first opens to say what will be deleted; the real button is inside.
  */
-export function DeleteAccount() {
+export function DeleteAccount({ userId }: { userId: string }) {
   const t = useT();
   const [open, setOpen] = useState(false);
   const [pending, startTransition] = useTransition();
@@ -33,7 +33,7 @@ export function DeleteAccount() {
         toast.error(t.err.generic);
         return;
       }
-      await clearAllOfflineData();
+      await clearAllOfflineData(userId);
       toast.success(t.settings.accountDeleted);
       await signOutAction(); // clears the session cookies and goes to /login
     });

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import type { PostgrestError } from "@supabase/supabase-js";
+import { z } from "zod";
 import { errText, type Dict } from "@/lib/i18n";
 import { getT } from "@/lib/i18n/server";
 import { CURRENT_SPACE_COOKIE, currentSpaceCookieOptions } from "@/lib/spaces";
@@ -156,8 +157,17 @@ export async function deleteAccountAction(): Promise<ActionState> {
   return { ok: true };
 }
 
-export async function signOutAction(): Promise<void> {
+/**
+ * `pushEndpoint`: this phone's reminder subscription (already unsubscribed in
+ * the browser). Its row is deleted while still logged in (RLS: own rows), so the
+ * person who left stops getting reminders here.
+ */
+export async function signOutAction(pushEndpoint?: string | null): Promise<void> {
   const supabase = await createClient();
+  const endpoint = z.url().max(1000).safeParse(pushEndpoint);
+  if (endpoint.success) {
+    await supabase.from("push_subscriptions").delete().eq("endpoint", endpoint.data);
+  }
   await supabase.auth.signOut();
   (await cookies()).delete(CURRENT_SPACE_COOKIE);
   revalidatePath("/", "layout");

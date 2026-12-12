@@ -13,7 +13,7 @@ export const english: PrivacyCopy = {
         "Home: the home's name, your name, and who is in that home.",
         "Spending: amount, date, category, items, how you paid, notes, and who logged it.",
         "Technical details: server logs may include your IP address and phone or browser details. These are used for login and security.",
-        "Reminders: if you turn on the daily reminder, your phone's notification address (push subscription) is stored. Turning the reminder off in Settings deletes it.",
+        "Reminders: if you turn on the daily reminder, your phone's notification address (push subscription) is stored. Turning the reminder off in Settings, or logging out, deletes it.",
         "Errors: if a save fails or a screen doesn't load, a short error message and your user ID are stored so the bug can be fixed. It doesn't include your expense details.",
       ],
     },
@@ -38,8 +38,8 @@ export const english: PrivacyCopy = {
       title: "Cookies and your phone",
       points: [
         "Cookies only remember your login, language, theme and chosen home. There are no tracking cookies.",
-        "Some pages are saved on your phone so the app opens without internet. Logging out removes them.",
-        "Entries that haven't synced yet stay on the phone after you log out, so they aren't lost. Clearing the browser or app data removes them too.",
+        "Some pages are saved on your phone so the app opens without internet, with a note of which home last added monthly bills. Logging out removes them.",
+        "Entries that haven't synced yet stay on the phone after you log out, so they aren't lost. They are saved only when the person who wrote them logs in on this phone again. Clearing the browser or app data removes them too.",
       ],
     },
     {

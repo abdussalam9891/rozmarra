@@ -9,18 +9,22 @@ const subSchema = z.object({
   keys: z.object({ p256dh: z.string().min(1).max(200), auth: z.string().min(1).max(100) }),
 });
 
-/** Save this phone's push subscription for the signed-in user (RLS: own rows only). */
+/**
+ * Save this phone's push subscription for the signed-in user. Same phone again
+ * refreshes the keys; a phone someone else used before (shared phone) becomes
+ * this user's, so it never fails on the unique endpoint.
+ */
 export async function savePushSubscriptionAction(input: unknown): Promise<{ ok: boolean }> {
   const parsed = subSchema.safeParse(input);
   if (!parsed.success) return { ok: false };
   const [supabase, { lang }] = await Promise.all([createClient(), getPrefs()]);
   const { endpoint, keys } = parsed.data;
-
-  // Same phone again (e.g. after a reinstall): refresh the keys instead of failing.
-  const { data: existing } = await supabase.from("push_subscriptions").select("id").eq("endpoint", endpoint);
-  const { error } = existing?.length
-    ? await supabase.from("push_subscriptions").update({ p256dh: keys.p256dh, auth: keys.auth, lang }).eq("endpoint", endpoint)
-    : await supabase.from("push_subscriptions").insert({ endpoint, p256dh: keys.p256dh, auth: keys.auth, lang });
+  const { error } = await supabase.rpc("save_push_subscription", {
+    p_endpoint: endpoint,
+    p_p256dh: keys.p256dh,
+    p_auth: keys.auth,
+    p_lang: lang,
+  });
   return { ok: !error };
 }
 

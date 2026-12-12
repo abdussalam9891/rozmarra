@@ -13,7 +13,7 @@ export const hinglish = {
         "Ghar: ghar ka naam, aapka naam, aur kaun us ghar mein hai.",
         "Kharcha: amount, tareekh, category, items, payment ka tareeka, note, aur kisne likha.",
         "Technical jaankari: server ke logs mein IP address aur phone ya browser ki jaankari aa sakti hai. Yeh login aur security ke liye hai.",
-        "Reminder: agar aap roz ka reminder on karte ho, to aapke phone ka notification address (push subscription) save hota hai. Settings mein reminder band karte hi yeh delete ho jata hai.",
+        "Reminder: agar aap roz ka reminder on karte ho, to aapke phone ka notification address (push subscription) save hota hai. Settings mein reminder band karne pe ya logout karne pe yeh delete ho jata hai.",
         "Errors: agar app mein save fail ho ya koi screen na khule, to error ka chhota sa message aur aapka user ID save hota hai, taaki galti theek ki ja sake. Isme aapke kharche ki details nahi hoti.",
       ],
     },
@@ -38,8 +38,8 @@ export const hinglish = {
       title: "Cookies aur aapka phone",
       points: [
         "Cookies sirf login, bhasha, theme aur chune hue ghar ko yaad rakhne ke liye hain. Tracking wali koi cookie nahi.",
-        "App bina internet ke khule, isliye kuch pages phone pe save hote hain. Logout karne pe yeh hat jaate hain.",
-        "Jo entries abhi sync nahi hui, woh logout ke baad bhi phone pe rehti hain, taaki kho na jaayein. Browser ya app ka data clear karne se woh bhi hat jaati hain.",
+        "App bina internet ke khule, isliye kuch pages phone pe save hote hain, aur yeh bhi ki kis ghar ke monthly bill aakhri baar daale gaye. Logout karne pe yeh hat jaate hain.",
+        "Jo entries abhi sync nahi hui, woh logout ke baad bhi phone pe rehti hain, taaki kho na jaayein. Woh tabhi save hoti hain jab likhne wala is phone pe dobara login kare. Browser ya app ka data clear karne se woh bhi hat jaati hain.",
       ],
     },
     {
