@@ -2,7 +2,7 @@
 
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { toast } from "sonner";
+import { notify } from "@/lib/notify";
 import { useLang, useT } from "@/components/i18n/i18n-provider";
 import { LangPicker } from "@/components/prefs/pickers";
 import { savePrefsAction } from "@/lib/actions/prefs";
@@ -22,7 +22,7 @@ export function DisplayPrefs() {
         if (!res.ok) throw new Error("rejected");
         router.refresh(); // re-render everything in the new language
       } catch {
-        toast.error(t.err.generic);
+        notify.error(t.err.generic);
       }
     });
   }

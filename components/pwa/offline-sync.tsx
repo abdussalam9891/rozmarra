@@ -1,10 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { notify } from "@/lib/notify";
 import { logAppErrorAction } from "@/lib/actions/spaces";
 import { useRouter } from "next/navigation";
 import { CloudOff, RefreshCw } from "lucide-react";
-import { toast } from "sonner";
 import { useT } from "@/components/i18n/i18n-provider";
 import { formatINR } from "@/lib/money";
 import { QUEUE_CHANGED_EVENT } from "@/lib/offline/idb-store";
@@ -55,17 +55,17 @@ export function OfflineSync({ userId }: { userId: string }) {
     const res = await runSync(userId);
 
     if (res.synced.length > 0) {
-      toast.success(t.pwa.synced(res.synced.length));
+      notify.success(t.pwa.synced(res.synced.length));
       router.refresh();
     }
     for (const { bill, error } of res.rejected) {
       const amount = bill.input.totalPaise ? formatINR(bill.input.totalPaise) : t.common.priceMissing;
-      toast.error(t.pwa.rejected(amount, error), { duration: 15_000 });
+      notify.error(t.pwa.rejected(amount, error));
       void logAppErrorAction("offline.rejected", error);
     }
     if (res.stopped === "auth" && !authToastShown.current) {
       authToastShown.current = true;
-      toast.error(t.pwa.loginToSync);
+      notify.error(t.pwa.loginToSync);
     }
     refreshCount();
   }, [refreshCount, router, t, userId]);

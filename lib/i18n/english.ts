@@ -5,7 +5,6 @@ export const english: Dict = {
   common: {
     save: "Save",
     saving: "Saving…",
-    saved: "Saved",
     update: "Update",
     back: "Back",
     undo: "Undo",
@@ -16,12 +15,18 @@ export const english: Dict = {
     addExpense: "Add expense",
     today: "Today",
     yesterday: "Yesterday",
-    deleted: "Deleted",
     deleteAsk: "Delete this expense?",
     deleteYes: "Yes, delete",
     keep: "Keep it",
     loading: "Loading",
     entries: (n) => (n === 1 ? "1 entry" : `${n} entries`),
+  },
+
+  toast: {
+    saved: "Saved ✓",
+    deleted: "Deleted",
+    deletedHint: "Find it in Settings → “Recently deleted”",
+    close: "Close",
   },
 
   nav: {
@@ -152,16 +157,11 @@ export const english: Dict = {
     useAsTotal: (amount) => `Use ${amount} as bill total`,
     unaccounted: (amount) => `${amount} isn't covered by items (that's fine)`,
     excess: (amount) => `Items add up to ${amount} more than the bill. Please check.`,
-    added: (amount) => `Added · ${amount}`,
-    addedNoPrice: "Added · Price later",
     todayTotal: (amount) => `Today so far ${amount}`,
     firstRunHint: "Try it: type 70, pick Milk, tap Save.",
     savedOffline: (amount) => `Saved offline · ${amount} · will sync when you're online`,
     savedOfflineNoPrice: "Saved offline · Price later · will sync when you're online",
     updated: "Updated",
-    undoFailed: "Couldn't undo. Delete it from History.",
-    undoFailedOffline: "Couldn't undo. Delete it from History when you're online.",
-    undoFailedNet: "Couldn't undo. Check your internet.",
     editNeedsNet: "No internet. Editing needs a connection.",
     saveFailed: "Couldn't save. Please try again.",
     editTitle: "Edit expense",
@@ -175,7 +175,6 @@ export const english: Dict = {
     splitAsk: "Remove items to split?",
     splitRemoveItems: "Remove items",
     splitKeepItems: "Keep items",
-    addedSplit: (amount, n) => `Added · ${amount} split in ${n}`,
     savedOfflineSplit: (amount, n) =>
       `Saved offline · ${amount} split in ${n} · will sync when you're online`,
     familyCard: "Add your family to see the full picture",

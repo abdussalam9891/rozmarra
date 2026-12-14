@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Mail } from "lucide-react";
-import { toast } from "sonner";
+import { notify } from "@/lib/notify";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useT } from "@/components/i18n/i18n-provider";
@@ -51,7 +51,7 @@ export function LoginForm({ next }: { next: string }) {
     // On success the browser is already navigating to Google.
     if (error) {
       setBusy(null);
-      toast.error(t.login.googleFailed);
+      notify.error(t.login.googleFailed);
     }
   }
 
@@ -59,7 +59,7 @@ export function LoginForm({ next }: { next: string }) {
     e?.preventDefault();
     const parsed = emailSchema.safeParse(email);
     if (!parsed.success) {
-      toast.error(errText(t, parsed.error.issues[0].message));
+      notify.error(errText(t, parsed.error.issues[0].message));
       return;
     }
 
@@ -75,7 +75,7 @@ export function LoginForm({ next }: { next: string }) {
     setBusy(null);
 
     if (error) {
-      toast.error(
+      notify.error(
         error.status === 429
           ? t.login.tooManyTries
           : t.login.emailFailed,
@@ -92,7 +92,7 @@ export function LoginForm({ next }: { next: string }) {
     e.preventDefault();
     const parsed = otpSchema.safeParse(code);
     if (!parsed.success) {
-      toast.error(errText(t, parsed.error.issues[0].message));
+      notify.error(errText(t, parsed.error.issues[0].message));
       return;
     }
 
@@ -105,7 +105,7 @@ export function LoginForm({ next }: { next: string }) {
     });
     if (error) {
       setBusy(null);
-      toast.error(t.login.codeWrong);
+      notify.error(t.login.codeWrong);
       return;
     }
     router.replace(next);

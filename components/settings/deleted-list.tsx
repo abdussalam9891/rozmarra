@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { RotateCcw } from "lucide-react";
-import { toast } from "sonner";
+import { notify } from "@/lib/notify";
 import { CategoryIcon } from "@/components/category-icon";
 import { EmptyState } from "@/components/empty-state";
 import { useT } from "@/components/i18n/i18n-provider";
@@ -34,20 +34,20 @@ export function DeletedList({ bills: initial, today, nowMs, family }: Props) {
 
   async function restore(bill: DeletedBill) {
     if (typeof navigator !== "undefined" && !navigator.onLine) {
-      toast.error(t.history.restoreOffline);
+      notify.error(t.history.restoreOffline);
       return;
     }
     setRestoring(bill.id);
     try {
       const res = await restoreBillAction(bill.id);
       if (!res.ok) {
-        toast.error(res.error);
+        notify.error(res.error);
         return;
       }
       setBills((list) => list.filter((b) => b.id !== bill.id));
-      toast.success(t.history.restored);
+      notify.success(t.history.restored);
     } catch {
-      toast.error(t.err.restoreFailed);
+      notify.error(t.err.restoreFailed);
     } finally {
       setRestoring(null);
     }

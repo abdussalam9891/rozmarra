@@ -55,6 +55,8 @@ export function BottomNav() {
               <Link
                 href={paths[key]}
                 aria-current={active ? "page" : undefined}
+                // Changing tab clears any toast (components/ui/toast-dismisser.tsx).
+                data-tab
                 onClick={() => setTapped({ index: i, from: pathname })}
                 className={cn(
                   "flex h-full flex-col items-center justify-center gap-0.5 rounded-full text-xs font-medium outline-none transition-colors duration-[var(--dur-state)] focus-visible:ring-2 focus-visible:ring-ring",

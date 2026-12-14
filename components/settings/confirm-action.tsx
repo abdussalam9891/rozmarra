@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { toast } from "sonner";
+import { notify } from "@/lib/notify";
 import { useT } from "@/components/i18n/i18n-provider";
 import { cn } from "@/lib/utils";
 
@@ -53,14 +53,14 @@ export function ConfirmAction({ trigger, warning, onConfirm, danger = true, defa
               try {
                 const err = await onConfirm();
                 if (err) {
-                  toast.error(err);
+                  notify.error(err);
                   return;
                 }
                 setAsking(false);
               } catch (e) {
                 // redirect() from a server action throws on purpose; let it through.
                 if (e && typeof e === "object" && "digest" in e) throw e;
-                toast.error(t.err.generic);
+                notify.error(t.err.generic);
               }
             })
           }

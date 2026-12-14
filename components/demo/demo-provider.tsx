@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useMemo, useState, useSyncExternalStore } from "react";
+import { createContext, useContext, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { BackendProvider, type Backend } from "@/components/backend/backend-provider";
 import { useT } from "@/components/i18n/i18n-provider";
 import { generateDemoDb } from "@/lib/demo/generate";
@@ -21,6 +21,9 @@ export function DemoProvider({ now, children }: { now: string; children: React.R
   // `now` comes from the server, so the first browser render matches the server's HTML.
   const [store] = useState(() => createDemoStore(generateDemoDb(new Date(now))));
 
+  // The demo stores nothing on the phone: the "Recently deleted" hint counts for this visit only.
+  const hintsShown = useRef(0);
+
   const backend = useMemo<Backend>(() => {
     type Outcome<T> = { ok: true; data: T } | { ok: false; code: string };
     const reply = async <T,>(res: Outcome<T>) =>
@@ -34,6 +37,12 @@ export function DemoProvider({ now, children }: { now: string; children: React.R
       parseExpenses: null,
       offline: null,
       familyCard: null,
+      deletedHint: {
+        shown: () => hintsShown.current,
+        markShown: () => {
+          hintsShown.current += 1;
+        },
+      },
       logError: (where, message) => console.error(where, message),
     };
   }, [store, t]);

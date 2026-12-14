@@ -93,6 +93,7 @@ export function Composer({ text, onText, onRead, reading, failed, done, examples
           <button
             type="button"
             onClick={onRead}
+            data-primary
             disabled={blank || tooLong || reading}
             className={cn(
               "relative flex h-12 items-center gap-2 overflow-hidden rounded-full px-5 text-base font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface",

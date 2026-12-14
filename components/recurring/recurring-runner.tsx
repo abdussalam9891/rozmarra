@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { toast } from "sonner";
+import { notify } from "@/lib/notify";
 import { useT } from "@/components/i18n/i18n-provider";
 import { postDueRecurringAction } from "@/lib/actions/recurring";
 
@@ -27,7 +27,7 @@ export function RecurringRunner({ spaceId }: { spaceId: string }) {
         localStorage.setItem(key, today);
       } catch {}
       if (n > 0) {
-        toast.success(t.recurring.posted(n));
+        notify.success(t.recurring.posted(n));
         router.refresh();
       }
     });

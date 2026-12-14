@@ -4,6 +4,7 @@ import { createContext, useContext } from "react";
 import type { AddItem } from "@/lib/add-data";
 import type { ParseResult } from "@/lib/parse/types";
 import type { AppPaths } from "@/lib/paths";
+import type { HintCounter } from "@/lib/toast";
 import type { SaveBillInput } from "@/lib/validation/bills";
 
 type Result<T = undefined> = { ok: true; data: T } | { ok: false; error: string };
@@ -39,6 +40,8 @@ export type Backend = {
   } | null;
   /** Remembers on this phone that the one-time family card was shown. Null: never show it. */
   familyCard: { shown(spaceId: string): boolean; markShown(spaceId: string): void } | null;
+  /** Counts the "Find it in Recently deleted" hints this phone has shown (lib/toast.ts). */
+  deletedHint: HintCounter | null;
   logError(where: string, message: string): void;
 };
 

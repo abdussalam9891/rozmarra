@@ -1,7 +1,7 @@
 "use client";
 
 import { Copy, RefreshCw } from "lucide-react";
-import { toast } from "sonner";
+import { notify } from "@/lib/notify";
 import { useLang, useT } from "@/components/i18n/i18n-provider";
 import { WhatsAppIcon } from "@/components/icons/whatsapp-icon";
 import { rotateInviteCodeAction } from "@/lib/actions/spaces";
@@ -30,10 +30,10 @@ export function InviteCard({
   async function copy() {
     try {
       await navigator.clipboard.writeText(code);
-      toast.success(t.settings.copied);
+      notify.success(t.settings.copied);
     } catch {
       // Clipboard can be blocked (e.g. old WebViews); the code is on screen anyway.
-      toast.error(t.settings.copyFailed);
+      notify.error(t.settings.copyFailed);
     }
   }
 
@@ -77,7 +77,7 @@ export function InviteCard({
             onConfirm={async () => {
               const res = await rotateInviteCodeAction(spaceId);
               if (!res.ok) return res.error;
-              toast.success(t.settings.newCodeDone);
+              notify.success(t.settings.newCodeDone);
             }}
             trigger={(open) => (
               <button

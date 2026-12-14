@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore, useTransition } from "react";
 import { BellRing } from "lucide-react";
-import { toast } from "sonner";
+import { notify } from "@/lib/notify";
 import { useT } from "@/components/i18n/i18n-provider";
 import { IconBadge, rowClass } from "@/components/settings/settings-ui";
 import { removePushSubscriptionAction, savePushSubscriptionAction } from "@/lib/actions/reminders";
@@ -59,12 +59,12 @@ export function ReminderToggle() {
             await existing.unsubscribe();
           }
           setOn(false);
-          toast(t.reminders.off);
+          notify.info(t.reminders.off);
           return;
         }
         const permission = await Notification.requestPermission();
         if (permission !== "granted") {
-          toast.error(t.reminders.blocked);
+          notify.error(t.reminders.blocked);
           return;
         }
         const sub =
@@ -75,13 +75,13 @@ export function ReminderToggle() {
           }));
         const res = await savePushSubscriptionAction(sub.toJSON());
         if (!res.ok) {
-          toast.error(t.err.generic);
+          notify.error(t.err.generic);
           return;
         }
         setOn(true);
-        toast.success(t.reminders.on);
+        notify.success(t.reminders.on);
       } catch {
-        toast.error(t.err.generic);
+        notify.error(t.err.generic);
       }
     });
   }

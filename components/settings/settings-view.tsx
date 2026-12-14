@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Check, DoorOpen, House, Plus, ShieldCheck, UserPlus } from "lucide-react";
-import { toast } from "sonner";
+import { notify } from "@/lib/notify";
 import { useT } from "@/components/i18n/i18n-provider";
 import {
   leaveSpaceAction,
@@ -159,7 +159,7 @@ export function SettingsView({
               onConfirm={async () => {
                 const res = await removeMemberAction(space.id, removing.userId);
                 if (!res.ok) return res.error;
-                toast.success(t.settings.removed(removing.displayName));
+                notify.success(t.settings.removed(removing.displayName));
                 setRemoving(null);
               }}
               defaultOpen

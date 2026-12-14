@@ -48,6 +48,8 @@ function Button({
   return (
     <ButtonPrimitive
       data-slot="button"
+      // A primary tap clears any toast (components/ui/toast-dismisser.tsx).
+      data-primary={variant === "default" ? "" : undefined}
       className={cn(buttonVariants({ variant, size, className }))}
       {...props}
     />

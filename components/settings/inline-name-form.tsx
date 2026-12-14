@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { toast } from "sonner";
+import { notify } from "@/lib/notify";
 import { useT } from "@/components/i18n/i18n-provider";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -27,8 +27,8 @@ export function InlineNameForm({ id, label, name, spaceId, initialValue, maxLeng
   const [, formAction, pending] = useActionState(
     async (prev: ActionState, formData: FormData) => {
       const result = await action(prev, formData);
-      if (result?.error) toast.error(result.error);
-      else if (result?.ok) toast.success(t.common.saved);
+      if (result?.error) notify.error(result.error);
+      else if (result?.ok) notify.saved(t.toast.saved);
       return result ?? prev;
     },
     {},

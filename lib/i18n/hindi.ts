@@ -5,7 +5,6 @@ export const hindi: Dict = {
   common: {
     save: "सेव करें",
     saving: "सेव हो रहा है…",
-    saved: "सेव हो गया",
     update: "बदलें",
     back: "वापस",
     undo: "वापस लाएँ",
@@ -16,12 +15,18 @@ export const hindi: Dict = {
     addExpense: "खर्च लिखें",
     today: "आज",
     yesterday: "कल",
-    deleted: "हटा दिया",
     deleteAsk: "यह खर्चा हटाएँ?",
     deleteYes: "हाँ, हटाएँ",
     keep: "रहने दें",
     loading: "खुल रहा है",
     entries: (n) => `${n} एंट्री`,
+  },
+
+  toast: {
+    saved: "सेव हो गया ✓",
+    deleted: "डिलीट हो गया",
+    deletedHint: "सेटिंग → “हाल में डिलीट किए” में मिलेगा",
+    close: "बंद करें",
   },
 
   nav: {
@@ -152,16 +157,11 @@ export const hindi: Dict = {
     useAsTotal: (amount) => `${amount} को बिल का जोड़ बनाएँ`,
     unaccounted: (amount) => `${amount} का हिसाब सामान में नहीं है (कोई बात नहीं)`,
     excess: (amount) => `सामान का जोड़ बिल से ${amount} ज़्यादा है। एक बार देख लें।`,
-    added: (amount) => `लिख लिया · ${amount}`,
-    addedNoPrice: "लिख लिया · दाम बाद में",
     todayTotal: (amount) => `आज का कुल ${amount}`,
     firstRunHint: "जैसे: 70 लिखें, दूध चुनें, सेव दबाएँ।",
     savedOffline: (amount) => `फ़ोन में सेव हो गया · ${amount} · इंटरनेट आते ही भेज देंगे`,
     savedOfflineNoPrice: "फ़ोन में सेव हो गया · दाम बाद में · इंटरनेट आते ही भेज देंगे",
     updated: "बदल दिया",
-    undoFailed: "वापस नहीं हुआ। हिसाब में जाकर हटाएँ।",
-    undoFailedOffline: "वापस नहीं हुआ। इंटरनेट आने पर हिसाब में जाकर हटाएँ।",
-    undoFailedNet: "वापस नहीं हुआ। इंटरनेट देखें।",
     editNeedsNet: "इंटरनेट नहीं है। बदलने के लिए इंटरनेट चाहिए।",
     saveFailed: "सेव नहीं हुआ। फिर से कोशिश करें।",
     editTitle: "खर्च बदलें",
@@ -175,7 +175,6 @@ export const hindi: Dict = {
     splitAsk: "सामान हटाकर बाँटें?",
     splitRemoveItems: "सामान हटाएँ",
     splitKeepItems: "रहने दें",
-    addedSplit: (amount, n) => `लिख लिया · ${amount} (${n} श्रेणियाँ)`,
     savedOfflineSplit: (amount, n) =>
       `फ़ोन में सेव हो गया · ${amount} (${n} श्रेणियाँ) · इंटरनेट आते ही भेज देंगे`,
     familyCard: "घर वालों को जोड़ें — तभी पूरा हिसाब दिखेगा",

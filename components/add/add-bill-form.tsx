@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useRouter } from "next/navigation";
-import { toast } from "sonner";
+import { notify } from "@/lib/notify";
 import { cn } from "@/lib/utils";
 import { Check, ChevronDown } from "lucide-react";
 import { FieldError } from "@/components/field-error";
@@ -288,7 +288,7 @@ export function AddBillForm({
   }
 
   /**
-   * The family card pushes Save up, to where the Undo toast floats. So the card
+   * The family card pushes Save up, to where the "Saved" toast floats. So the card
    * waits until the newest toast is gone and steps aside for the next one.
    */
   function familyCardAfterToast(id: string) {
@@ -314,7 +314,7 @@ export function AddBillForm({
         setCategoryMissing((n) => n + 1);
         return;
       }
-      toast.error(t.err[problem]);
+      notify.error(t.err[problem]);
       if (problem === "amountFormat" || problem === "amountZero" || problem === "amountMissing") {
         amountRef.current?.focus();
       }
@@ -359,13 +359,7 @@ export function AddBillForm({
     void saveBills(inputs, {
       isEdit,
       text: {
-        saved: isEdit
-          ? t.add.updated
-          : sum === null
-            ? t.add.addedNoPrice
-            : isSplit
-              ? t.add.addedSplit(sum, n)
-              : t.add.added(sum),
+        saved: isEdit ? t.add.updated : t.toast.saved,
         savedOffline:
           sum === null
             ? t.add.savedOfflineNoPrice
@@ -545,6 +539,7 @@ export function AddBillForm({
           <SaveBar>
             <button
               type="submit"
+              data-primary
               disabled={saving}
               // Still tappable: the tap says which box to fix.
               aria-disabled={splitBlocked || undefined}

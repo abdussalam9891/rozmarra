@@ -3,8 +3,6 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Pencil, Trash2 } from "lucide-react";
-import { toast } from "sonner";
-import { UNDO_TOAST_MS } from "@/lib/toast";
 import { ItemVisual } from "@/components/add/item-visual";
 import { useBackend } from "@/components/backend/backend-provider";
 import { useT } from "@/components/i18n/i18n-provider";
@@ -17,9 +15,11 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { notify } from "@/lib/notify";
 import { dayLabel, formatTimeIST, type ISODate } from "@/lib/dates";
 import { billTitle, editBillHref, firstName, titledByNote, type HistoryBill } from "@/lib/history";
 import { formatINR } from "@/lib/money";
+import { takeDeletedHint } from "@/lib/toast";
 import { PriceMissingTag } from "./price-missing-tag";
 
 type Props = {
@@ -33,24 +33,25 @@ export function BillDetailSheet({ bill, today, backHref, onClose }: Props) {
   const [deleting, setDeleting] = useState(false);
   const [asking, setAsking] = useState(false);
   const t = useT();
-  const { paths, deleteBill, restoreBill } = useBackend();
+  const { paths, deleteBill, restoreBill, deletedHint } = useBackend();
 
   async function remove(b: HistoryBill) {
     setDeleting(true);
     try {
       const res = await deleteBill(b.id);
       if (!res.ok) {
-        toast.error(res.error);
+        notify.error(res.error);
         return;
       }
       onClose();
       // Changed their mind after all: Undo brings it back.
-      toast(t.common.deleted, {
-        action: { label: t.common.undo, onClick: () => restore(b.id) },
-        duration: UNDO_TOAST_MS,
-      });
+      notify.deleted(
+        t.toast.deleted,
+        { label: t.common.undo, onUndo: () => restore(b.id) },
+        { description: takeDeletedHint(deletedHint, t.toast.deletedHint) },
+      );
     } catch {
-      toast.error(t.history.deleteOffline);
+      notify.error(t.history.deleteOffline);
     } finally {
       setDeleting(false);
       setAsking(false);
@@ -60,10 +61,10 @@ export function BillDetailSheet({ bill, today, backHref, onClose }: Props) {
   function restore(id: string) {
     void restoreBill(id)
       .then((res) => {
-        if (res.ok) toast.success(t.history.restored);
-        else toast.error(res.error);
+        if (res.ok) notify.success(t.history.restored);
+        else notify.error(res.error);
       })
-      .catch(() => toast.error(t.history.restoreOffline));
+      .catch(() => notify.error(t.history.restoreOffline));
   }
 
   const itemsTotal = bill?.items.reduce((sum, i) => sum + (i.price_paise ?? 0), 0) ?? 0;

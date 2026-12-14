@@ -7,7 +7,6 @@ export const hinglish = {
   common: {
     save: "Save",
     saving: "Save ho raha hai…",
-    saved: "Save ho gaya",
     update: "Update karo",
     back: "Wapas",
     undo: "Undo",
@@ -18,12 +17,19 @@ export const hinglish = {
     addExpense: "Kharcha add karo",
     today: "Aaj",
     yesterday: "Kal",
-    deleted: "Hata diya",
     deleteAsk: "Yeh kharcha delete karein?",
     deleteYes: "Haan, delete",
     keep: "Rehne do",
     loading: "Load ho raha hai",
     entries: (n: number): string => (n === 1 ? "1 entry" : `${n} entries`),
+  },
+
+  /** Toasts (timings in lib/toast.ts). */
+  toast: {
+    saved: "Save ho gaya ✓",
+    deleted: "Delete ho gaya",
+    deletedHint: "Settings → “Haal mein delete kiye” mein milega",
+    close: "Band karo",
   },
 
   nav: {
@@ -155,16 +161,11 @@ export const hinglish = {
     useAsTotal: (amount: string) => `${amount} ko bill total banao`,
     unaccounted: (amount: string) => `${amount} ka hisaab items mein nahi hai (chalega)`,
     excess: (amount: string) => `Items ka total bill se ${amount} zyada hai. Check kar lo.`,
-    added: (amount: string) => `Added · ${amount}`,
-    addedNoPrice: "Added · Daam baad mein",
     todayTotal: (amount: string) => `Aaj ka total ${amount}`,
     firstRunHint: "Jaise: 70 likho, Doodh chuno, Save dabao.",
     savedOffline: (amount: string) => `Offline save ho gaya · ${amount} · net aate hi sync hoga`,
     savedOfflineNoPrice: "Offline save ho gaya · Daam baad mein · net aate hi sync hoga",
     updated: "Update ho gaya",
-    undoFailed: "Undo nahi hua. History se delete karo.",
-    undoFailedOffline: "Undo nahi hua. Internet aane par History se delete karo.",
-    undoFailedNet: "Undo nahi hua. Internet check karo.",
     editNeedsNet: "Internet nahi hai. Badlav ke liye net chahiye.",
     saveFailed: "Save nahi hua. Dobara try karo.",
     editTitle: "Kharcha badlo",
@@ -179,7 +180,6 @@ export const hinglish = {
     splitAsk: "Items hata ke split karein?",
     splitRemoveItems: "Items hatao",
     splitKeepItems: "Rehne do",
-    addedSplit: (amount: string, n: number) => `Added · ${amount} (${n} categories)`,
     savedOfflineSplit: (amount: string, n: number) =>
       `Offline save ho gaya · ${amount} (${n} categories) · net aate hi sync hoga`,
     familyCard: "Ghar walon ko jodo — tabhi poora hisaab dikhega",

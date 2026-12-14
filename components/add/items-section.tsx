@@ -2,10 +2,10 @@
 
 import { Fragment, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { ChevronDown, Plus, Search } from "lucide-react";
-import { toast } from "sonner";
 import { useBackend } from "@/components/backend/backend-provider";
 import { useT } from "@/components/i18n/i18n-provider";
 import { Input } from "@/components/ui/input";
+import { notify } from "@/lib/notify";
 import type { AddItem } from "@/lib/add-data";
 import type { DraftLine, Reconciliation } from "@/lib/bill-draft";
 import { cn } from "@/lib/utils";
@@ -77,13 +77,13 @@ export function ItemsSection(props: Props) {
       try {
         const res = await createItem({ name, categoryId });
         if (!res.ok) {
-          toast.error(res.error);
+          notify.error(res.error);
           return;
         }
         props.onItemCreated(res.data);
         done();
       } catch {
-        toast.error(t.add.itemOffline);
+        notify.error(t.add.itemOffline);
       }
     });
   }

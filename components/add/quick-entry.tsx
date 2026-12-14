@@ -2,11 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import { PencilLine, TriangleAlert } from "lucide-react";
-import { toast } from "sonner";
 import { useBackend } from "@/components/backend/backend-provider";
 import { CountTo } from "@/components/count-to";
 import { useT } from "@/components/i18n/i18n-provider";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { notify } from "@/lib/notify";
 import type { AddCategory, AddItem } from "@/lib/add-data";
 import { todayIST } from "@/lib/dates";
 import { formatINR } from "@/lib/money";
@@ -25,7 +25,6 @@ import { groupItems } from "@/lib/parse/group";
 import { rulesOnly } from "@/lib/parse/pipeline";
 import { parseWithRules } from "@/lib/parse/rules";
 import type { ParsedItem, ParseResult } from "@/lib/parse/types";
-import { UNDO_TOAST_MS } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { Composer } from "./composer";
 import { problemInputId, QuickCard } from "./quick-card";
@@ -85,7 +84,7 @@ export function QuickEntry({
   // Cards that come back with Undo don't wait for a turn in the stagger.
   const [stagger, setStagger] = useState(true);
   const [done, setDone] = useState(false);
-  /** "Removed · Undo" toasts still on screen; useless once these cards are gone. */
+  /** "Deleted · Undo" toasts still on screen; useless once these cards are gone. */
   const undoToasts = useRef<string[]>([]);
   // The card × or a swipe wants gone; kept while the dialog closes, so its text doesn't vanish early.
   const [removing, setRemoving] = useState<Card | null>(null);
@@ -104,7 +103,7 @@ export function QuickEntry({
   }, [done]);
 
   function dropUndo() {
-    for (const id of undoToasts.current) toast.dismiss(id);
+    for (const id of undoToasts.current) notify.dismiss(id);
     undoToasts.current = [];
   }
 
@@ -189,18 +188,19 @@ export function QuickEntry({
     }
     const id = `quick-${card.id}`;
     undoToasts.current.push(id);
-    toast(t.common.deleted, {
-      id,
-      duration: UNDO_TOAST_MS,
-      action: {
+    // Not saved yet, so no "Recently deleted" hint: Undo is the only way back.
+    notify.deleted(
+      t.toast.deleted,
+      {
         label: t.common.undo,
-        onClick: () => {
+        onUndo: () => {
           setCards((now) => (now.some((c) => c.id === card.id) ? now : [...now.slice(0, at), card, ...now.slice(at)]));
           setEditing(false);
           onResult(true);
         },
       },
-    });
+      { id },
+    );
   }
 
   function split(card: Card) {
@@ -359,6 +359,7 @@ export function QuickEntry({
         <button
           type="button"
           onClick={() => void saveAll()}
+          data-primary
           disabled={busy}
           // Still tappable: the tap goes to the amount that is missing.
           aria-disabled={!ready || undefined}

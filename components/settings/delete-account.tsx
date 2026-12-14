@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { UserX } from "lucide-react";
-import { toast } from "sonner";
+import { notify } from "@/lib/notify";
 import { useT } from "@/components/i18n/i18n-provider";
 import { clearAllOfflineData } from "@/components/pwa/clear-offline-data";
 import { deleteAccountAction, signOutAction } from "@/lib/actions/spaces";
@@ -26,15 +26,15 @@ export function DeleteAccount({ userId }: { userId: string }) {
       try {
         const res = await deleteAccountAction();
         if (!res.ok) {
-          toast.error(res.error ?? t.err.generic);
+          notify.error(res.error ?? t.err.generic);
           return;
         }
       } catch {
-        toast.error(t.err.generic);
+        notify.error(t.err.generic);
         return;
       }
       await clearAllOfflineData(userId);
-      toast.success(t.settings.accountDeleted);
+      notify.success(t.settings.accountDeleted);
       await signOutAction(); // clears the session cookies and goes to /login
     });
   }

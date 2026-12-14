@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { ChevronDown, Home, KeyRound, User } from "lucide-react";
-import { toast } from "sonner";
+import { notify } from "@/lib/notify";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useT } from "@/components/i18n/i18n-provider";
@@ -17,7 +17,7 @@ type FormAction = (prev: ActionState, formData: FormData) => Promise<ActionState
 function withErrorToast(action: FormAction): FormAction {
   return async (prev, formData) => {
     const result = await action(prev, formData);
-    if (result?.error) toast.error(result.error);
+    if (result?.error) notify.error(result.error);
     return result ?? prev;
   };
 }

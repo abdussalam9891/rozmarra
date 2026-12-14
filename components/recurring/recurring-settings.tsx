@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { CalendarClock, Plus } from "lucide-react";
-import { toast } from "sonner";
+import { notify } from "@/lib/notify";
 import { useT } from "@/components/i18n/i18n-provider";
 import { IconBadge, SectionLabel, SettingsCard, rowClass } from "@/components/settings/settings-ui";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -44,10 +44,10 @@ export function RecurringSettings({
     start(async () => {
       const res = await addRecurringAction({ categoryId, amount, dayOfMonth: day, note, thisMonth });
       if (!res.ok) {
-        toast.error(res.error);
+        notify.error(res.error);
         return;
       }
-      toast.success(t.recurring.added);
+      notify.success(t.recurring.added);
       setAdding(false);
       setAskThisMonth(false);
       setAmount("");
@@ -58,8 +58,8 @@ export function RecurringSettings({
   function remove(id: string) {
     start(async () => {
       const res = await deleteRecurringAction(id);
-      if (!res.ok) toast.error(res.error);
-      else toast(t.recurring.stopped);
+      if (!res.ok) notify.error(res.error);
+      else notify.info(t.recurring.stopped);
       setAsking(false);
     });
   }
