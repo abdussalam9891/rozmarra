@@ -1,4 +1,6 @@
 import type { NextConfig } from "next";
+import { PHASE_PRODUCTION_BUILD } from "next/constants";
+import { cronEnvBuildCheck } from "./lib/server-env";
 
 const isDev = process.env.NODE_ENV !== "production";
 
@@ -55,4 +57,12 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default function config(phase: string): NextConfig {
+  // A production deploy without the daily cron's secrets fails here instead of going live.
+  if (phase === PHASE_PRODUCTION_BUILD) {
+    const check = cronEnvBuildCheck();
+    if (check.level === "fail") throw new Error(`Build stopped: ${check.message}`);
+    if (check.level === "warn") console.warn(`⚠ ${check.message}`);
+  }
+  return nextConfig;
+}

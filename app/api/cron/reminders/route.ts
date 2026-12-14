@@ -5,7 +5,7 @@ import type { Database } from "@/lib/database.types";
 import { purgeInBatches } from "@/lib/deleted-bills";
 import { getDict } from "@/lib/i18n";
 import { parseLang } from "@/lib/prefs";
-import { getCronEnv, getReminderEnv, type ReminderEnv } from "@/lib/server-env";
+import { cronEnvProblems, getCronEnv, getReminderEnv, type ReminderEnv } from "@/lib/server-env";
 
 // The daily cron, at 20:00 IST (vercel.json). Never cached, never prerendered.
 export const dynamic = "force-dynamic";
@@ -29,7 +29,19 @@ function authorized(header: string | null, secret: string): boolean {
  */
 export async function GET(request: Request) {
   const env = getCronEnv();
-  if (!env) return new Response("Cron not configured", { status: 503 });
+  if (!env) {
+    // A stranger calling while CRON_SECRET is set: refuse quietly, it's not the daily run.
+    const secret = process.env.CRON_SECRET;
+    if (secret && secret.length >= 16 && !authorized(request.headers.get("authorization"), secret)) {
+      return new Response("Unauthorized", { status: 401 });
+    }
+    // Loud on purpose: a 500 shows as a failed run in Vercel, and this line says why.
+    console.error(
+      `[cron] not configured: ${cronEnvProblems().join(", ")} missing or invalid. ` +
+        "Bills deleted over 30 days ago are NOT being purged and no reminders are sent.",
+    );
+    return new Response("Cron not configured", { status: 500 });
+  }
   if (!authorized(request.headers.get("authorization"), env.CRON_SECRET)) {
     return new Response("Unauthorized", { status: 401 });
   }
