@@ -2,7 +2,7 @@ import { AI_POINT } from "./ai-point";
 import type { PrivacyCopy } from "./hinglish";
 
 export const english: PrivacyCopy = {
-  updated: "Last updated: 11 December 2026",
+  updated: "Last updated: 14 December 2026",
   intro:
     "Rozmarra is for logging household spending. We only keep the data the app needs to work. There are no ads and no tracking, and we don't sell your data.",
   sections: [
@@ -20,7 +20,7 @@ export const english: PrivacyCopy = {
     {
       title: "Who can see it",
       points: [
-        "Everyone in your home can see all of that home's spending and everyone's names, including older entries.",
+        "Everyone in your home can see all of that home's spending and everyone's names, including older entries and entries deleted in the last 30 days.",
         "Anyone with the invite code can join your home, so only share it with people you trust.",
         "People in other homes can't see your data.",
         "The person who runs the app manages the database, so they can technically see the data. They only do so to fix the app or handle your request.",
@@ -46,7 +46,7 @@ export const english: PrivacyCopy = {
       title: "Exporting and deleting data",
       points: [
         "You can export any month's spending as a CSV file from Settings.",
-        "A deleted entry no longer shows in the app but stays in the database. Contact us to have it removed for good.",
+        "A deleted entry is kept for 30 days, so it can be restored from Settings → Recently deleted. After that it is removed from the database for good, automatically.",
         "To delete your account, tap “Delete account” at the bottom of Settings. Your login, email and name are deleted right away. Homes where you're the only member are deleted with all their spending.",
         "If other people are in your home, entries you logged stay in their records without your name. If you want those removed too, write to us before you delete your account.",
       ],

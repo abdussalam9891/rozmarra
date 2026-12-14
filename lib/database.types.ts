@@ -265,6 +265,7 @@ export type Database = {
           id: string
           note: string | null
           payment_mode: string
+          posted_through: string | null
           space_id: string
           starts_on: string
           total_paise: number
@@ -278,6 +279,7 @@ export type Database = {
           id?: string
           note?: string | null
           payment_mode?: string
+          posted_through?: string | null
           space_id: string
           starts_on?: string
           total_paise: number
@@ -290,6 +292,7 @@ export type Database = {
           id?: string
           note?: string | null
           payment_mode?: string
+          posted_through?: string | null
           space_id?: string
           starts_on?: string
           total_paise?: number
@@ -454,6 +457,7 @@ export type Database = {
         Returns: undefined
       }
       post_due_recurring: { Args: { p_space_id: string }; Returns: number }
+      purge_deleted_bills: { Args: { p_limit?: number }; Returns: number }
       reminder_targets: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -502,6 +506,21 @@ export type Database = {
           name: string
           sort_order: number
           use_count: number
+        }[]
+      }
+      space_deleted_bills: {
+        Args: { p_space_id: string }
+        Returns: {
+          added_by_name: string
+          can_restore: boolean
+          category_emoji: string
+          category_name: string
+          deleted_at: string
+          id: string
+          item_names: string[]
+          note: string
+          spent_on: string
+          total_paise: number
         }[]
       }
       space_history: {

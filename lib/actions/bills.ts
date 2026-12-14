@@ -144,6 +144,7 @@ async function setBillDeleted(billId: string, deleted: boolean, inSpace?: string
   revalidatePath("/add");
   revalidatePath("/history");
   revalidatePath("/insights");
+  revalidatePath("/settings/deleted");
   return true;
 }
 
@@ -168,7 +169,7 @@ export async function discardBillAction(input: SaveBillInput, spaceId: string): 
   return saved;
 }
 
-/** Undo for "Hata diya". */
+/** Undo for "Hata diya", and "Wapas laao" in Settings → Recently deleted. */
 export async function restoreBillAction(billId: string): Promise<Result> {
   return (await setBillDeleted(billId, false))
     ? { ok: true, data: undefined }

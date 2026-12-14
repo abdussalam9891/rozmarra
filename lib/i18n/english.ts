@@ -347,6 +347,19 @@ export const english: Dict = {
     confirmNo: "Cancel",
   },
 
+  deleted: {
+    open: "Recently deleted",
+    title: "Recently deleted",
+    intro: "Deleted entries stay here for 30 days, then they are removed for good.",
+    onlyAdder: "Only the person who logged it, or the home's owner, can restore it.",
+    restore: "Restore",
+    restoring: "Restoring…",
+    restoreAria: (title: string) => `Restore ${title}`,
+    daysLeft: (n: number) => (n === 1 ? "1 day left" : `${n} days left`),
+    empty: "Nothing deleted in the last 30 days.",
+    emptyAction: "Go to History",
+  },
+
   recurring: {
     section: "Every month",
     add: "Add a monthly expense (rent, EMI, fees)",

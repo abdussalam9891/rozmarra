@@ -358,6 +358,19 @@ export const hinglish = {
     confirmNo: "Rehne do",
   },
 
+  deleted: {
+    open: "Haal mein delete kiye",
+    title: "Haal mein delete kiye",
+    intro: "Delete ki hui entries 30 din yahan rehti hain, phir hamesha ke liye hat jaati hain.",
+    onlyAdder: "Wapas sirf likhne wala ya ghar ka owner la sakta hai.",
+    restore: "Wapas laao",
+    restoring: "Wapas la rahe hain…",
+    restoreAria: (title: string) => `${title} wapas laao`,
+    daysLeft: (n: number) => `${n} din baaki`,
+    empty: "Pichhle 30 din mein kuch delete nahi hua.",
+    emptyAction: "History dekho",
+  },
+
   recurring: {
     section: "Har mahine",
     add: "Har mahine ka kharcha jodo (rent, EMI, fees)",

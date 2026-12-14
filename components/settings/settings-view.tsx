@@ -24,6 +24,7 @@ import { DeleteAccount } from "./delete-account";
 import { LogoutButton } from "./logout-button";
 import { DisplayPrefs } from "./display-prefs";
 import { ConfirmAction } from "./confirm-action";
+import { DeletedLink } from "./deleted-link";
 import { ExportCsvLink } from "./export-csv-link";
 import { InlineNameForm } from "./inline-name-form";
 import { InviteCard } from "./invite-card";
@@ -238,6 +239,7 @@ export function SettingsView({
         <SettingsCard>
           <ExportCsvLink month={exportMonth} />
           <ExportCsvLink month="all" />
+          <DeletedLink />
           <Link href="/welcome" className={rowClass}>
             <IconBadge>
               <Plus className="size-5" aria-hidden />

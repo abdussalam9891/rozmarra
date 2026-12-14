@@ -347,6 +347,19 @@ export const hindi: Dict = {
     confirmNo: "रहने दें",
   },
 
+  deleted: {
+    open: "हाल में डिलीट किए",
+    title: "हाल में डिलीट किए",
+    intro: "डिलीट की गई एंट्री 30 दिन यहाँ रहती हैं, फिर हमेशा के लिए हट जाती हैं।",
+    onlyAdder: "वापस सिर्फ़ लिखने वाला या घर का मालिक ला सकता है।",
+    restore: "वापस लाएँ",
+    restoring: "वापस ला रहे हैं…",
+    restoreAria: (title: string) => `${title} वापस लाएँ`,
+    daysLeft: (n: number) => `${n} दिन बाकी`,
+    empty: "पिछले 30 दिनों में कुछ डिलीट नहीं हुआ।",
+    emptyAction: "हिसाब देखें",
+  },
+
   recurring: {
     section: "हर महीने",
     add: "हर महीने का खर्च जोड़ें (किराया, EMI, फ़ीस)",

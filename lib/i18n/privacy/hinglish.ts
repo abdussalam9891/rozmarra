@@ -2,7 +2,7 @@
 import { AI_POINT } from "./ai-point";
 
 export const hinglish = {
-  updated: "Aakhri badlav: 11 December 2026",
+  updated: "Aakhri badlav: 14 December 2026",
   intro:
     "Rozmarra ghar ka kharcha likhne ke liye hai. Hum sirf wahi data rakhte hain jo app chalane ke liye chahiye. Na ads hain, na tracking, aur hum aapka data bechte nahi.",
   sections: [
@@ -20,7 +20,7 @@ export const hinglish = {
     {
       title: "Kaun dekh sakta hai",
       points: [
-        "Aapke ghar ke sab members us ghar ka poora kharcha aur sabke naam dekh sakte hain, purani entries bhi.",
+        "Aapke ghar ke sab members us ghar ka poora kharcha aur sabke naam dekh sakte hain, purani entries bhi, aur pichhle 30 din mein delete ki hui entries bhi.",
         "Invite code se koi bhi aapke ghar mein jud sakta hai, isliye code sirf apnon ko do.",
         "Doosre gharon ke log aapka data nahi dekh sakte.",
         "App chalane wala database sambhalta hai, isliye woh technically data dekh sakta hai. Aisa sirf app theek karne ya aapki request poori karne ke liye hota hai.",
@@ -46,7 +46,7 @@ export const hinglish = {
       title: "Data nikalna aur hatana",
       points: [
         "Settings se kisi bhi mahine ka kharcha CSV file mein nikal sakte ho.",
-        "Delete ki hui entry app mein nahi dikhti, par database mein rehti hai. Hamesha ke liye hatwane ke liye humein batao.",
+        "Delete ki hui entry 30 din tak rehti hai, taaki Settings → Haal mein delete kiye se wapas la sako. Uske baad woh database se apne aap hamesha ke liye hat jaati hai.",
         "Account hatane ke liye Settings mein sabse neeche “Account delete karo” dabao. Aapka login, email aur naam turant hat jaata hai. Jis ghar mein sirf aap ho, uska poora hisaab bhi hat jaata hai.",
         "Ghar mein aur log hain to aapki likhi entries unke hisaab mein bina naam ke rehti hain. Woh bhi hatwani hain to account delete karne se pehle humein likho.",
       ],

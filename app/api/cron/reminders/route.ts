@@ -1,14 +1,17 @@
 import { timingSafeEqual } from "node:crypto";
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import webpush from "web-push";
 import type { Database } from "@/lib/database.types";
+import { purgeInBatches } from "@/lib/deleted-bills";
 import { getDict } from "@/lib/i18n";
 import { parseLang } from "@/lib/prefs";
-import { getReminderEnv } from "@/lib/server-env";
+import { getCronEnv, getReminderEnv, type ReminderEnv } from "@/lib/server-env";
 
-// Runs on Vercel Cron at 20:00 IST (vercel.json). Never cached, never prerendered.
+// The daily cron, at 20:00 IST (vercel.json). Never cached, never prerendered.
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
+
+type Admin = SupabaseClient<Database>;
 
 function authorized(header: string | null, secret: string): boolean {
   const expected = Buffer.from(`Bearer ${secret}`);
@@ -17,24 +20,53 @@ function authorized(header: string | null, secret: string): boolean {
 }
 
 /**
- * Sends "Aaj ka kharcha likha?" to every phone whose user logged nothing
- * today, in their language. Subscriptions the push service says are gone
- * (404/410) are deleted.
+ * The daily jobs:
+ *   1. Bills deleted more than 30 days ago are removed for good, in batches.
+ *   2. "Aaj ka kharcha likha?" goes to every phone whose user logged nothing
+ *      today, in their language (only when push is configured). Subscriptions
+ *      the push service says are gone (404/410) are deleted.
+ * One failing doesn't stop the other.
  */
 export async function GET(request: Request) {
-  const env = getReminderEnv();
-  if (!env) return new Response("Reminders not configured", { status: 503 });
+  const env = getCronEnv();
+  if (!env) return new Response("Cron not configured", { status: 503 });
   if (!authorized(request.headers.get("authorization"), env.CRON_SECRET)) {
     return new Response("Unauthorized", { status: 401 });
   }
 
-  webpush.setVapidDetails(env.VAPID_SUBJECT, env.NEXT_PUBLIC_VAPID_PUBLIC_KEY, env.VAPID_PRIVATE_KEY);
   const admin = createClient<Database>(env.NEXT_PUBLIC_SUPABASE_URL, env.SUPABASE_SECRET_KEY, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
+  const purge = await purgeDeleted(admin);
+  const pushEnv = getReminderEnv();
+  const reminders = pushEnv ? await sendReminders(admin, pushEnv) : { skipped: "push not configured" };
+
+  const failed = "error" in purge || "error" in reminders;
+  return Response.json({ purge, reminders }, { status: failed ? 500 : 200 });
+}
+
+async function purgeDeleted(admin: Admin) {
+  try {
+    return await purgeInBatches(async (limit) => {
+      const { data, error } = await admin.rpc("purge_deleted_bills", { p_limit: limit });
+      if (error) throw error;
+      return data ?? 0;
+    });
+  } catch (e) {
+    console.error("purge_deleted_bills failed", e);
+    return { error: "purge failed" };
+  }
+}
+
+async function sendReminders(admin: Admin, env: ReminderEnv) {
+  webpush.setVapidDetails(env.VAPID_SUBJECT, env.NEXT_PUBLIC_VAPID_PUBLIC_KEY, env.VAPID_PRIVATE_KEY);
+
   const { data: targets, error } = await admin.rpc("reminder_targets");
-  if (error) return new Response("Could not load targets", { status: 500 });
+  if (error) {
+    console.error("reminder_targets failed", error);
+    return { error: "could not load targets" };
+  }
 
   let sent = 0;
   const gone: string[] = [];
@@ -61,5 +93,5 @@ export async function GET(request: Request) {
   }
   if (gone.length) await admin.from("push_subscriptions").delete().in("id", gone);
 
-  return Response.json({ targets: targets?.length ?? 0, sent, removed: gone.length });
+  return { targets: targets?.length ?? 0, sent, removed: gone.length };
 }
