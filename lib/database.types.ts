@@ -131,6 +131,36 @@ export type Database = {
           },
         ]
       }
+      budget_alerts: {
+        Row: {
+          level: string
+          month: string
+          sent_at: string
+          space_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          level: string
+          month: string
+          sent_at?: string
+          space_id: string
+        }
+        Update: {
+          level?: string
+          month?: string
+          sent_at?: string
+          space_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "budget_alerts_space_id_fkey"
+            columns: ["space_id"]
+            isOneToOne: false
+            referencedRelation: "spaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       categories: {
         Row: {
           created_at: string
@@ -314,8 +344,61 @@ export type Database = {
           },
         ]
       }
+      space_budgets: {
+        Row: {
+          amount_paise: number | null
+          category_id: string | null
+          created_at: string
+          created_by: string | null
+          effective_from: string
+          id: string
+          include_fixed: boolean
+          space_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_paise?: number | null
+          category_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          effective_from?: string
+          id?: string
+          include_fixed?: boolean
+          space_id: string
+          updated_at?: string
+        }
+        Update: {
+          amount_paise?: number | null
+          category_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          effective_from?: string
+          id?: string
+          include_fixed?: boolean
+          space_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "space_budgets_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "space_budgets_space_id_fkey"
+            columns: ["space_id"]
+            isOneToOne: false
+            referencedRelation: "spaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       space_members: {
         Row: {
+          budget_alerts: boolean
           display_name: string
           joined_at: string
           role: string
@@ -324,6 +407,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          budget_alerts?: boolean
           display_name: string
           joined_at?: string
           role?: string
@@ -331,6 +415,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          budget_alerts?: boolean
           display_name?: string
           joined_at?: string
           role?: string
@@ -408,6 +493,30 @@ export type Database = {
       }
     }
     Functions: {
+      budget_alert_candidates: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          amount_paise: number
+          month: string
+          sent: string[]
+          space_id: string
+          spent_paise: number
+        }[]
+      }
+      budget_push_targets: {
+        Args: { p_space_id: string }
+        Returns: {
+          auth: string
+          endpoint: string
+          id: string
+          lang: string
+          p256dh: string
+        }[]
+      }
+      claim_budget_alerts: {
+        Args: { p_levels: string[]; p_month: string; p_space_id: string }
+        Returns: string[]
+      }
       consume_ai_parse: { Args: Record<PropertyKey, never>; Returns: number }
       create_space: {
         Args: { p_display_name?: string; p_name: string }
@@ -429,6 +538,10 @@ export type Database = {
       delete_my_account: {
         Args: Record<PropertyKey, never>
         Returns: undefined
+      }
+      get_budget: {
+        Args: { p_month: string; p_space_id: string }
+        Returns: Json
       }
       get_month_insights: {
         Args: { p_month: string; p_space_id: string }
@@ -495,6 +608,30 @@ export type Database = {
           p_p256dh: string
         }
         Returns: undefined
+      }
+      set_space_budget: {
+        Args: {
+          p_amount_paise?: number
+          p_include_fixed: boolean
+          p_space_id: string
+        }
+        Returns: {
+          amount_paise: number | null
+          category_id: string | null
+          created_at: string
+          created_by: string | null
+          effective_from: string
+          id: string
+          include_fixed: boolean
+          space_id: string
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "space_budgets"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
       space_categories: {
         Args: { p_space_id: string }

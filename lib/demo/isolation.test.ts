@@ -20,7 +20,7 @@ describe("proxy", () => {
     return updateSession(new NextRequest(`https://rozmarra.test${path}`));
   }
 
-  it.each([...Object.values(DEMO_PATHS), "/demo/history/x/edit"])("%s is public and never touches Supabase", async (path) => {
+  it.each([...Object.values(DEMO_PATHS), "/demo/history/x/edit", "/demo/settings"])("%s is public and never touches Supabase", async (path) => {
     expect((await visit(path)).headers.get("location")).toBeNull();
     expect(createServerClient).not.toHaveBeenCalled();
   });
@@ -53,9 +53,10 @@ describe("demo code", () => {
   }
 
   it("cannot reach Supabase, server actions or the offline queue's storage", () => {
-    const files = ["app/demo/layout.tsx", "components/demo/demo-screens.tsx"].flatMap((f) => [...reachable(f)]);
+    const files = ["app/demo/layout.tsx", "app/demo/(tabs)/layout.tsx", "components/demo/demo-screens.tsx"].flatMap((f) => [...reachable(f)]);
     expect(files).toContain("components/add/add-bill-form.tsx");
     expect(files).toContain("components/history/bill-detail-sheet.tsx");
+    expect(files).toContain("components/budget/budget-settings.tsx");
     const forbidden = /lib\/supabase\/|lib\/actions\/|offline\/(client|idb-store)|real-backend/;
     expect(files.filter((f) => forbidden.test(f))).toEqual([]);
     for (const f of files) {

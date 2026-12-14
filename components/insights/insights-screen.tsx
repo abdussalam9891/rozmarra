@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ChevronDown, Info, TriangleAlert } from "lucide-react";
 import { CategoryIcon } from "@/components/category-icon";
 import { EmptyState } from "@/components/empty-state";
+import { BudgetBar } from "@/components/budget/budget-bar";
 import { BarRow } from "@/components/insights/bar-row";
 import { CompareLine } from "@/components/insights/compare-line";
 import { CountUp } from "@/components/insights/count-up";
@@ -10,7 +11,8 @@ import { ShareSummaryButton } from "@/components/insights/share-summary-button";
 import { ShowMoreRows } from "@/components/insights/show-more-rows";
 import { MonthNav } from "@/components/month-nav";
 import { Avatar } from "@/components/settings/settings-ui";
-import type { MonthKey } from "@/lib/dates";
+import { statusOf, type BudgetData } from "@/lib/budget";
+import { todayIST, type MonthKey } from "@/lib/dates";
 import { firstName, historyFromInsightsHref } from "@/lib/history";
 import type { Dict } from "@/lib/i18n";
 import {
@@ -42,6 +44,7 @@ export function InsightsScreen({
   t,
   paths,
   data,
+  budget = null,
   month,
   currentMonth,
   spaceName,
@@ -50,12 +53,15 @@ export function InsightsScreen({
   t: Dict;
   paths: AppPaths;
   data: MonthInsights;
+  /** The month's budget, when the home has one for it. */
+  budget?: BudgetData | null;
   month: MonthKey;
   currentMonth: MonthKey;
   spaceName: string;
   myId: string;
 }) {
   const isCurrent = month === currentMonth;
+  const budgetStatus = budget ? statusOf(budget, todayIST()) : null;
   const change = (c: number | null) => changeLabel(c, t.insights.same);
 
   const headline = headlineCategory(data.categories);
@@ -136,6 +142,13 @@ export function InsightsScreen({
           </>
         )}
       </div>
+
+      {/* 1b. The budget: how much is used, and where it should be today */}
+      {budget && budgetStatus && (
+        <div className="rz-enter rz-enter-1 px-5 pt-5">
+          <BudgetBar t={t} status={budgetStatus} includeFixed={budget.includeFixed} />
+        </div>
+      )}
 
       {data.bill_count === 0 ? (
         <EmptyState

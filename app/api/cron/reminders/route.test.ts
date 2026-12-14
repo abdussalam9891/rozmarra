@@ -68,6 +68,7 @@ describe("cron route, configured", () => {
     expect(await res.json()).toEqual({
       purge: { removed: 3, batches: 1, done: true },
       reminders: { skipped: "push not configured" },
+      budget: { skipped: "push not configured" },
     });
     expect(rpc).toHaveBeenCalledWith("purge_deleted_bills", { p_limit: 500 });
   });
@@ -77,6 +78,22 @@ describe("cron route, configured", () => {
     const res = await call();
     expect(res.status).toBe(500);
     expect(errors).toHaveBeenCalledWith("purge_deleted_bills failed", { message: "boom" });
+  });
+
+  it("with push: sends the reminders and the budget alerts", async () => {
+    vi.stubEnv("NEXT_PUBLIC_VAPID_PUBLIC_KEY", "BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U");
+    vi.stubEnv("VAPID_PRIVATE_KEY", "UUxI4O8-FbRouAevSmBQ6o18hgE4nSG3qwvJTfKc-ls");
+    vi.stubEnv("VAPID_SUBJECT", "mailto:test@rozmarra.test");
+    rpc.mockImplementation(async (name: string) => {
+      if (name === "purge_deleted_bills") return { data: 0, error: null };
+      if (name === "reminder_targets") return { data: [], error: null };
+      if (name === "budget_alert_candidates") return { data: [], error: null };
+      return { data: null, error: { message: `unexpected ${name}` } };
+    });
+    const res = await call();
+    expect(res.status).toBe(200);
+    expect((await res.json()).budget).toEqual({ homes: 0, sent: 0, removed: 0 });
+    expect(rpc).toHaveBeenCalledWith("budget_alert_candidates");
   });
 
   it("rejects a wrong secret", async () => {

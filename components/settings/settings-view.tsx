@@ -12,10 +12,14 @@ import {
   switchSpaceAction,
   updateDisplayNameAction,
 } from "@/lib/actions/spaces";
+import { setBudgetAction } from "@/lib/actions/budget";
+import type { BudgetData } from "@/lib/budget";
 import type { MonthKey } from "@/lib/dates";
 import type { Theme } from "@/lib/prefs";
 import type { RecurringBill, RecurringCategory } from "@/lib/recurring-data";
 import type { MySpace, SpaceMember } from "@/lib/spaces";
+import { BudgetAlertsToggle } from "@/components/budget/budget-alerts-toggle";
+import { BudgetSettings } from "@/components/budget/budget-settings";
 import { RecurringSettings } from "@/components/recurring/recurring-settings";
 import { ReminderToggle } from "@/components/reminders/reminder-toggle";
 import { cn } from "@/lib/utils";
@@ -43,6 +47,10 @@ type Props = {
   recurringCategories: RecurringCategory[];
   /** This phone's theme, as its cookie has it. */
   theme: Theme;
+  /** This month's budget; null when it couldn't be read (the section is left out). */
+  budget: BudgetData | null;
+  /** This person gets budget pushes in this home. */
+  budgetAlerts: boolean;
 };
 
 /** Everything on the Settings page, as grouped cards. */
@@ -56,6 +64,8 @@ export function SettingsView({
   recurring,
   recurringCategories,
   theme,
+  budget,
+  budgetAlerts,
 }: Props) {
   const isOwner = space.role === "owner";
   const t = useT();
@@ -170,6 +180,8 @@ export function SettingsView({
         </SettingsCard>
       </section>
 
+      {budget && <BudgetSettings data={budget} canEdit={isOwner} save={setBudgetAction} />}
+
       <RecurringSettings rules={recurring} categories={recurringCategories} />
 
       {/* You */}
@@ -185,7 +197,9 @@ export function SettingsView({
             maxLength={40}
             action={updateDisplayNameAction}
           />
-          <ReminderToggle />
+          <ReminderToggle
+            whenOn={budget?.amountPaise != null && <BudgetAlertsToggle key={space.id} initialOn={budgetAlerts} />}
+          />
         </SettingsCard>
       </section>
 

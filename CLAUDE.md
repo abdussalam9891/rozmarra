@@ -16,6 +16,7 @@ Rozmarra ("roz ka hisaab") is a mobile-first PWA for a family to log household s
 - `npm run test` — Vitest
 - `npm run test:e2e` — Playwright layout checks on `/demo` at 360px (uses installed Chrome; reuses a running dev server)
 - `npx supabase db push` / `npx supabase migration new <name>` — migrations
+- `npx supabase start -x studio,storage-api,imgproxy,realtime,edge-runtime,logflare,vector,mailpit,supavisor,postgres-meta,postgrest` then `npx supabase test db` — pgTAP on the local Docker stack (never production); `npx supabase stop` after
 - `npx supabase db query --remote --yes -f supabase/demo/seed-demo.sql` — ~6 months of demo bills for the "abdus family" home; `supabase/demo/clear-demo.sql` removes them (hard delete)
 - `npm run demo:fixture` — re-record what the real SQL returns for the `/demo` data (throwaway Docker Postgres, never Supabase); run after changing a read SQL function, then update `lib/demo/queries.ts`
 - `npm run eval:parse -- --provider gemini|anthropic` — accuracy of "Likh ke daalo"; calls the real AI, so only run it when I ask
@@ -54,4 +55,4 @@ Rozmarra ("roz ka hisaab") is a mobile-first PWA for a family to log household s
 - When fixing a bug, explain the cause in one or two lines before changing code.
 
 ## Out of scope for now (do not build or scaffold)
-Payments/subscriptions, landing page, WhatsApp/Telegram bot, LLM use beyond "Likh ke daalo" on Add, receipt scanning, SMS reading, budgets, student-mode UI, push notifications, native app. Keep `spaces.type` in the schema so student mode can come later.
+Payments/subscriptions, landing page, WhatsApp/Telegram bot, LLM use beyond "Likh ke daalo" on Add, receipt scanning, SMS reading, per-category budgets (the monthly home budget exists; `space_budgets.category_id` is kept for them), student-mode UI, push notifications, native app. Keep `spaces.type` in the schema so student mode can come later.

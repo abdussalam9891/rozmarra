@@ -283,5 +283,6 @@ export function generateDemoDb(now: Date): DemoDb {
     });
   }
 
-  return { myId: SUNITA, members: DEMO_MEMBERS, categories: DEMO_CATEGORIES, items: DEMO_ITEMS, bills };
+  // No budget: the visitor sets one in the demo's Settings.
+  return { myId: SUNITA, members: DEMO_MEMBERS, categories: DEMO_CATEGORIES, items: DEMO_ITEMS, bills, budgets: [] };
 }

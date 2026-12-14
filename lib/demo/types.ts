@@ -1,5 +1,5 @@
 import type { PaymentMode, Unit } from "@/lib/bill-draft";
-import type { ISODate } from "@/lib/dates";
+import type { ISODate, MonthKey } from "@/lib/dates";
 import type { SpaceMember } from "@/lib/spaces";
 import type { DemoCategory, DemoItem } from "./catalog";
 
@@ -26,6 +26,15 @@ export type DemoBill = {
   items: DemoBillItem[];
 };
 
+/** Same columns as space_budgets (whole-home rows only). */
+export type DemoBudget = {
+  /** The month it starts. */
+  effective_from: MonthKey;
+  /** null = switched off from that month. */
+  amount_paise: number | null;
+  include_fixed: boolean;
+};
+
 /** The demo's whole "database". Never changed in place: every write makes a new one. */
 export type DemoDb = {
   /** Who the visitor is. */
@@ -34,4 +43,5 @@ export type DemoDb = {
   categories: DemoCategory[];
   items: DemoItem[];
   bills: DemoBill[];
+  budgets: DemoBudget[];
 };

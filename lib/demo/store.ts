@@ -4,7 +4,9 @@
  */
 import type { AddItem } from "@/lib/add-data";
 import { errCode, type ErrorCode } from "@/lib/i18n";
+import { currentMonthIST } from "@/lib/dates";
 import { createItemSchema, saveBillSchema, type SaveBillInput } from "@/lib/validation/bills";
+import { setBudgetSchema, type SetBudgetInput } from "@/lib/validation/budget";
 import type { DemoItem } from "./catalog";
 import type { DemoBill, DemoDb } from "./types";
 
@@ -94,6 +96,19 @@ export function createDemoStore(initial: DemoDb) {
       setDeleted(id, false)
         ? { ok: true, data: undefined }
         : { ok: false, code: errCode("restoreFailed") },
+
+    /** Like set_space_budget(): from this month on; a second change this month updates the same row. */
+    setBudget(input: SetBudgetInput, now: Date = new Date()): Result {
+      const parsed = setBudgetSchema.safeParse(input);
+      if (!parsed.success) return { ok: false, code: parsed.error.issues[0].message as ErrorCode };
+      const row = {
+        effective_from: currentMonthIST(now),
+        amount_paise: parsed.data.amount,
+        include_fixed: parsed.data.includeFixed,
+      };
+      update({ budgets: [...db.budgets.filter((b) => b.effective_from !== row.effective_from), row] });
+      return { ok: true, data: undefined };
+    },
 
     /** A new item for this home. Same name as one already added here: returns that one. */
     createItem(input: { name: string; categoryId: string | null }): Result<AddItem> {

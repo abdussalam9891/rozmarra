@@ -2,6 +2,7 @@
 
 import { createContext, useContext } from "react";
 import type { AddItem } from "@/lib/add-data";
+import type { BudgetLevel } from "@/lib/budget";
 import type { ParseResult } from "@/lib/parse/types";
 import type { AppPaths } from "@/lib/paths";
 import type { HintCounter } from "@/lib/toast";
@@ -40,6 +41,11 @@ export type Backend = {
   } | null;
   /** Remembers on this phone that the one-time family card was shown. Null: never show it. */
   familyCard: { shown(spaceId: string): boolean; markShown(spaceId: string): void } | null;
+  /** Remembers which budget banners were closed, per home and month (this phone, or this visit in the demo). */
+  budgetBanner: {
+    closed(spaceId: string, month: string): BudgetLevel[];
+    close(spaceId: string, month: string, level: BudgetLevel): void;
+  };
   /** Counts the "Find it in Recently deleted" hints this phone has shown (lib/toast.ts). */
   deletedHint: HintCounter | null;
   logError(where: string, message: string): void;

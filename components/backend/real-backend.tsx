@@ -3,6 +3,7 @@
 import { createItemAction, deleteBillAction, restoreBillAction, saveBillAction } from "@/lib/actions/bills";
 import { logAppErrorAction } from "@/lib/actions/spaces";
 import { deletedHintShown, markDeletedHintShown } from "@/lib/deleted-hint-storage";
+import { budgetBannersClosed, closeBudgetBanner } from "@/lib/budget-banner-storage";
 import { familyCardShown, markFamilyCardShown } from "@/lib/family-card-storage";
 import { useMemo } from "react";
 import { pendingPaise, queueBills, undoQueuedBill, watchQueue } from "@/lib/offline/client";
@@ -44,6 +45,7 @@ function realBackend(user: QueueOwner): Backend {
       watch: watchQueue,
     },
     familyCard: { shown: familyCardShown, markShown: markFamilyCardShown },
+    budgetBanner: { closed: budgetBannersClosed, close: closeBudgetBanner },
     deletedHint: { shown: deletedHintShown, markShown: markDeletedHintShown },
     logError: (where, message) => void logAppErrorAction(where, message),
   };

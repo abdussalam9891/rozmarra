@@ -1,5 +1,5 @@
 import { BottomNav } from "./bottom-nav";
-import { HeaderTodaySlot } from "./header-today";
+import { HeaderBudgetSlot, HeaderTodaySlot } from "./header-today";
 
 /** Header (home name + one action), the screen, and the tab bar. Used by the app and the demo. */
 export function AppShell({
@@ -29,6 +29,7 @@ export function AppShell({
           </div>
           {action}
         </div>
+        <HeaderBudgetSlot />
         {status}
       </header>
 

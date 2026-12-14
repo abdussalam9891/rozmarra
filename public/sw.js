@@ -162,7 +162,7 @@ self.addEventListener("fetch", (event) => {
 });
 
 // -------------------------------------------------------------- reminders ----
-// The 8 pm "Aaj ka kharcha likha?" push (sent by /api/cron/reminders).
+// The 8 pm pushes (sent by /api/cron/reminders): "Aaj ka kharcha likha?" and budget alerts.
 self.addEventListener("push", (event) => {
   let data = {};
   try {
@@ -176,7 +176,8 @@ self.addEventListener("push", (event) => {
       body: data.body || "",
       icon: "/icons/icon-192.png",
       badge: "/icons/icon-192.png",
-      tag: "rz-daily-reminder", // a newer reminder replaces an unread one
+      // A newer push of the same kind replaces an unread one; the budget alert has its own tag.
+      tag: data.tag || "rz-daily-reminder",
       data: { url: data.url || "/add" },
     }),
   );

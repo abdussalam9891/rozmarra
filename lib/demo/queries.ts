@@ -7,7 +7,8 @@
  */
 import type { CategoryRow, ItemRow, LastPriceRow } from "@/lib/add-screen";
 import type { EditableBill } from "@/lib/bill-data";
-import { addDays, compareWindow, monthRange, todayIST, type ISODate, type MonthKey } from "@/lib/dates";
+import { addDays, compareWindow, monthRange, shiftMonth, todayIST, type ISODate, type MonthKey } from "@/lib/dates";
+import type { RawBudget } from "@/lib/budget";
 import type { HistoryBill, HistoryDay, HistoryFeed, HistoryFilters } from "@/lib/history";
 import type { InsightCategory, InsightItem, InsightMember, MonthInsights } from "@/lib/insights";
 import { sumPaise } from "@/lib/money";
@@ -239,4 +240,34 @@ export function spaceSearch(db: DemoDb, query: string, names: string[]): History
           .slice(0, 100);
 
   return { month_total_paise: total(hits), categories: [], days: groupByDay(db, hits) };
+}
+
+/**
+ * get_budget(): the month's budget (the latest one starting on or before it)
+ * and its spending, plus last month's for the suggestion. The demo home has no
+ * creation date, so "a full last month" goes by its first bill.
+ */
+export function monthBudget(db: DemoDb, month: MonthKey): RawBudget {
+  const budget = (db.budgets ?? [])
+    .filter((b) => b.effective_from <= month)
+    .sort((a, b) => byText(b.effective_from, a.effective_from))[0];
+  const fixed = new Set(db.categories.filter((c) => c.is_fixed).map((c) => c.id));
+  const prev = shiftMonth(month, -1);
+  const bills = live(db);
+  const cur = inMonth(bills, month);
+  const last = inMonth(bills, prev);
+  const variable = (list: DemoBill[]) => total(list.filter((b) => !fixed.has(b.category_id)));
+  const first = bills.reduce<string | null>((min, b) => (min === null || b.spent_on < min ? b.spent_on : min), null);
+
+  return {
+    month,
+    amount_paise: budget?.amount_paise ?? null,
+    include_fixed: budget?.include_fixed ?? false,
+    effective_from: budget?.effective_from ?? null,
+    spent_variable_paise: variable(cur),
+    spent_all_paise: total(cur),
+    prev_variable_paise: variable(last),
+    prev_all_paise: total(last),
+    prev_full: first !== null && first <= `${prev}-01`,
+  };
 }

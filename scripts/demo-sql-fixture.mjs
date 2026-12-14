@@ -7,7 +7,7 @@
  *   npm run demo:fixture     (needs Docker running)
  *
  * Run it after changing space_history, space_search, space_categories,
- * space_items, item_last_price or get_month_insights.
+ * space_items, item_last_price, get_month_insights or get_budget.
  *
  * It never contacts Supabase: it starts a throwaway Postgres container with no
  * open ports, applies supabase/migrations to it, and removes it at the end.
@@ -69,6 +69,11 @@ extra(today, null, "Health", { added_by: RAJESH, items: [line("Shampoo", 1, "pcs
 extra(`${currentMonthIST(now)}-01`, 120_000, "Education", { added_by: RAJESH, note: "School fee" });
 for (let i = 0; i < 40; i++) extra(addDays(today, -91), 100, "Education"); // just outside "last 90 days"
 for (let i = 0; i < 3; i++) extra(addDays(today, -90), 100, "Education"); // just inside
+// A budget from two months ago (applies to last month) and a new one this month.
+db.budgets = [
+  { effective_from: shiftMonth(currentMonthIST(now), -2), amount_paise: 900_000, include_fixed: false },
+  { effective_from: currentMonthIST(now), amount_paise: 2_000_000, include_fixed: true },
+];
 
 // ---------------------------------------------------------------- queries ----
 const month = currentMonthIST(now);
@@ -129,6 +134,8 @@ try {
       ${values(db.items, (i) => [lit(i.id), i.is_global ? "null" : space, lit(i.name), lit(i.emoji), lit(i.default_unit), lit(i.category_id), i.sort_order])};
     insert into public.bills (id, space_id, added_by, spent_on, total_paise, category_id, payment_mode, note, created_at, deleted_at) values
       ${values(db.bills, (b) => [lit(b.id), space, lit(b.added_by), lit(b.spent_on), b.total_paise, lit(b.category_id), lit(b.payment_mode), lit(b.note), lit(b.created_at), b.deleted ? "now()" : "null"].map((v) => v ?? "null"))};
+    insert into public.space_budgets (space_id, amount_paise, include_fixed, effective_from) values
+      ${values(db.budgets, (b) => [space, b.amount_paise ?? "null", b.include_fixed, lit(`${b.effective_from}-01`)])};
     insert into public.bill_items (bill_id, item_id, qty, unit, price_paise, created_at) values
       ${values(
         db.bills.flatMap((b) => b.items.map((l, i) => ({ ...l, bill_id: b.id, i }))),
@@ -144,6 +151,7 @@ try {
     items: rows(`public.space_items(${space})`).map((r) => r.id),
     prices: rows(`public.item_last_price`).map(({ item_id, unit, unit_price_paise }) => ({ item_id, unit, unit_price_paise })),
     insights: [month, last].map((m) => json(`select public.get_month_insights(${space}, '${m}-01')`)),
+    budgets: [month, last, shiftMonth(month, -3)].map((m) => json(`select public.get_budget(${space}, '${m}-01')`)),
     histories: histories.map((f) => ({
       filters: f,
       feed: json(`select public.space_history(${space}, '${f.month}-01', ${lit(f.member)}, ${lit(f.category)})`),

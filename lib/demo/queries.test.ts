@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { HistoryFeed, HistoryFilters } from "@/lib/history";
 import type { InsightItem, MonthInsights } from "@/lib/insights";
 import fixture from "./__fixtures__/sql-results.json";
-import { itemLastPrices, monthInsights, spaceCategories, spaceHistory, spaceItems, spaceSearch } from "./queries";
+import { itemLastPrices, monthBudget, monthInsights, spaceCategories, spaceHistory, spaceItems, spaceSearch } from "./queries";
 import type { DemoDb } from "./types";
 
 // Real output of the SQL functions (npm run demo:fixture). The input data is
@@ -52,6 +52,15 @@ describe("demo queries match the SQL", () => {
       expect(sql.variable_paise).toBeGreaterThan(0);
     },
   );
+
+  it.each(fixture.budgets.map((sql) => [sql.month, sql] as const))("get_budget: %s", (month, sql) => {
+    expect(monthBudget(db, month)).toEqual(sql);
+  });
+
+  it("get_budget fixture covers a budget, an older one, none, and a full last month", () => {
+    expect(fixture.budgets.map((b) => b.amount_paise)).toEqual([2_000_000, 900_000, null]);
+    expect(fixture.budgets[0].prev_full).toBe(true);
+  });
 
   it.each(fixture.histories.map((h) => [JSON.stringify(h.filters), h] as const))("space_history: %s", (_, h) => {
     const ours = spaceHistory(db, h.filters as HistoryFilters);

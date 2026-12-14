@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { BackButton } from "@/components/settings/back-button";
 import { SettingsView } from "@/components/settings/settings-view";
 import { safeNext } from "@/lib/auth/safe-next";
+import { getBudget, getMyBudgetAlerts } from "@/lib/budget-data";
 import { currentMonthIST, isMonthKey, type MonthKey } from "@/lib/dates";
 import { getPrefs, getT } from "@/lib/i18n/server";
 import { getRecurringBills, getRecurringCategories } from "@/lib/recurring-data";
@@ -33,13 +34,15 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
   if (!ctx) redirect("/login");
   if (!ctx.space) redirect("/welcome");
 
-  const [query, members, t, { theme }, recurring, recurringCategories] = await Promise.all([
+  const [query, members, t, { theme }, recurring, recurringCategories, budget, budgetAlerts] = await Promise.all([
     searchParams,
     getSpaceMembers(ctx.space.id),
     getT(),
     getPrefs(),
     getRecurringBills(ctx.space.id, ctx.user.id, ctx.space.role === "owner"),
     getRecurringCategories(ctx.space.id),
+    getBudget(ctx.space.id, currentMonthIST()),
+    getMyBudgetAlerts(ctx.space.id, ctx.user.id),
   ]);
   const back = backTarget(query.back);
 
@@ -63,6 +66,8 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
           recurring={recurring}
           recurringCategories={recurringCategories}
           theme={theme}
+          budget={budget}
+          budgetAlerts={budgetAlerts}
         />
       </main>
     </div>

@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { AddBillForm } from "@/components/add/add-bill-form";
+import { AddBudget } from "@/components/budget/add-budget";
 import { getAddScreenData, getTodayEntries, getTodayTotalPaise, hasAnyBill } from "@/lib/add-data";
+import { getBudget } from "@/lib/budget-data";
+import { currentMonthIST } from "@/lib/dates";
 import { getT } from "@/lib/i18n/server";
 import { getCurrentContext, getSpaceMembers } from "@/lib/spaces";
 
@@ -12,12 +15,13 @@ export default async function AddPage() {
   if (!ctx) redirect("/login");
   if (!ctx.space) redirect("/welcome");
 
-  const [data, t, todayPaise, todayEntries, anyBill] = await Promise.all([
+  const [data, t, todayPaise, todayEntries, anyBill, budget] = await Promise.all([
     getAddScreenData(ctx.space.id),
     getT(),
     getTodayTotalPaise(ctx.space.id),
     getTodayEntries(ctx.space.id),
     hasAnyBill(ctx.space.id),
+    getBudget(ctx.space.id, currentMonthIST()),
   ]);
 
   // Only for a brand-new home, so the usual Add load stays at the queries above.
@@ -32,6 +36,7 @@ export default async function AddPage() {
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col">
       <h1 className="sr-only">{t.add.quickLabel}</h1>
+      <AddBudget key={`budget-${ctx.space.id}`} spaceId={ctx.space.id} data={budget} />
       {/* key: switching space starts a fresh draft */}
       <AddBillForm
         key={ctx.space.id}

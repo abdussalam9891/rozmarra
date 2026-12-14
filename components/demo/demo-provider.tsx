@@ -3,6 +3,7 @@
 import { createContext, useContext, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { BackendProvider, type Backend } from "@/components/backend/backend-provider";
 import { useT } from "@/components/i18n/i18n-provider";
+import type { BudgetLevel } from "@/lib/budget";
 import { generateDemoDb } from "@/lib/demo/generate";
 import { createDemoStore, type DemoStore } from "@/lib/demo/store";
 import type { DemoDb } from "@/lib/demo/types";
@@ -23,6 +24,8 @@ export function DemoProvider({ now, children }: { now: string; children: React.R
 
   // The demo stores nothing on the phone: the "Recently deleted" hint counts for this visit only.
   const hintsShown = useRef(0);
+  // …and closed budget banners stay closed for this visit only.
+  const bannersClosed = useRef(new Map<string, BudgetLevel[]>());
 
   const backend = useMemo<Backend>(() => {
     type Outcome<T> = { ok: true; data: T } | { ok: false; code: string };
@@ -37,6 +40,13 @@ export function DemoProvider({ now, children }: { now: string; children: React.R
       parseExpenses: null,
       offline: null,
       familyCard: null,
+      budgetBanner: {
+        closed: (spaceId, month) => bannersClosed.current.get(`${spaceId}:${month}`) ?? [],
+        close: (spaceId, month, level) => {
+          const key = `${spaceId}:${month}`;
+          bannersClosed.current.set(key, [...(bannersClosed.current.get(key) ?? []), level]);
+        },
+      },
       deletedHint: {
         shown: () => hintsShown.current,
         markShown: () => {
@@ -52,6 +62,13 @@ export function DemoProvider({ now, children }: { now: string; children: React.R
       <BackendProvider value={backend}>{children}</BackendProvider>
     </StoreContext.Provider>
   );
+}
+
+/** The demo's store, for screens that write outside the Backend (Settings → Budget). */
+export function useDemoStore(): DemoStore {
+  const store = useContext(StoreContext);
+  if (!store) throw new Error("useDemoStore: no DemoProvider above this component");
+  return store;
 }
 
 /** The demo's current data; re-renders on every change. */

@@ -9,7 +9,7 @@ import { useT } from "@/components/i18n/i18n-provider";
 /** Set when Settings is opened from the gear, so its ← can safely go back in history. */
 export const OPENED_FROM_APP_KEY = "rz-settings-from-app";
 
-function markOpenedFromApp() {
+export function markOpenedFromApp() {
   try {
     sessionStorage.setItem(OPENED_FROM_APP_KEY, "1");
   } catch {

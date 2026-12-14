@@ -122,3 +122,53 @@ for (const path of ["/demo/history", "/demo/insights"]) {
     await expectSizes(page);
   });
 }
+
+test("Settings with the budget form open", async ({ page }) => {
+  await page.goto("/demo/settings");
+  await expect(async () => {
+    await page.getByRole("switch", { name: /Mahine ka budget/ }).click();
+    await expect(page.locator("#budget_amount")).toBeVisible({ timeout: 500 });
+  }).toPass();
+  await expectSizes(page);
+});
+
+test("Add and Insights with a budget that is used up (header line, banner, bar)", async ({ page }) => {
+  await page.goto("/demo");
+  await expect(page.locator("#quick_text")).toBeVisible();
+  await page.getByRole("link", { name: "Settings" }).click();
+  await expect(async () => {
+    await page.getByRole("switch", { name: /Mahine ka budget/ }).click();
+    await expect(page.locator("#budget_amount")).toBeVisible({ timeout: 500 });
+  }).toPass();
+  await page.locator("#budget_amount").fill("100");
+  await page.getByRole("button", { name: "Budget rakho" }).click();
+  await page.getByRole("button", { name: "Wapas" }).click();
+  await expect(page.getByText("budget poora ho gaya")).toBeVisible();
+  await expectSizes(page);
+  const line = await page.locator("#rz-header-budget a").boundingBox();
+  // The 18px line is a 44px tap area (its ::before), checked here since links aren't in smallTargets.
+  const area = await page.locator("#rz-header-budget a").evaluate((el) => {
+    const s = getComputedStyle(el, "::before");
+    return el.getBoundingClientRect().height - parseFloat(s.top) - parseFloat(s.bottom);
+  });
+  expect(line!.height).toBeGreaterThan(0);
+  expect(area).toBeGreaterThanOrEqual(44);
+
+  await page.locator("#rz-header-budget a").click();
+  await expect(page.locator("#budget")).toBeVisible();
+  await expectSizes(page);
+});
+
+for (const width of [320, 360]) {
+  test(`demo header at ${width}px: the home's full name, the gear and Login fit`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 740 });
+    await page.goto("/demo");
+    const name = page.locator("header p.font-display");
+    await expect(name).toHaveText("Sharma Family");
+    expect(await name.evaluate((el) => el.scrollWidth <= el.clientWidth), "name is not cut").toBe(true);
+    const gear = await page.getByRole("link", { name: "Settings" }).boundingBox();
+    expect(gear!.width).toBeGreaterThanOrEqual(44);
+    expect(gear!.height).toBeGreaterThanOrEqual(44);
+    await expect(page.getByRole("link", { name: width < 340 ? "Login" : "Login karo", exact: true })).toBeVisible();
+  });
+}

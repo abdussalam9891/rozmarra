@@ -6,7 +6,7 @@ import { notify } from "@/lib/notify";
 import { useT } from "@/components/i18n/i18n-provider";
 import { IconBadge, rowClass } from "@/components/settings/settings-ui";
 import { removePushSubscriptionAction, savePushSubscriptionAction } from "@/lib/actions/reminders";
-import { cn } from "@/lib/utils";
+import { SwitchTrack } from "@/components/settings/switch-track";
 
 const PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? "";
 
@@ -32,8 +32,11 @@ function detect(): Support {
   return hasPush ? "yes" : "no";
 }
 
-/** Settings row: "Roz shaam 8 baje yaad dilao" on/off for this phone. */
-export function ReminderToggle() {
+/**
+ * Settings row: "Roz shaam 8 baje yaad dilao" on/off for this phone.
+ * `whenOn`: rows that only matter while this phone gets pushes (Budget alerts).
+ */
+export function ReminderToggle({ whenOn }: { whenOn?: React.ReactNode }) {
   const t = useT();
   // Browser capabilities don't change while the page is open: read once, "checking" on the server.
   const support = useSyncExternalStore<Support>(noopSubscribe, detect, () => "checking");
@@ -100,28 +103,18 @@ export function ReminderToggle() {
   }
 
   return (
-    <button type="button" role="switch" aria-checked={on} disabled={pending} onClick={toggle} className={rowClass}>
-      <IconBadge>
-        <BellRing className="size-5" aria-hidden />
-      </IconBadge>
-      <span className="flex flex-1 flex-col">
-        <span>{t.reminders.label}</span>
-        <span className="text-sm text-ink-2">{t.reminders.hint}</span>
-      </span>
-      <span
-        aria-hidden
-        className={cn(
-          "relative h-7 w-12 shrink-0 rounded-full transition-colors duration-[var(--dur-state)]",
-          on ? "bg-brand" : "bg-sunk",
-        )}
-      >
-        <span
-          className={cn(
-            "absolute top-0.5 left-0.5 size-6 rounded-full bg-primary-foreground shadow-sm transition-transform duration-[var(--dur-state)]",
-            on && "translate-x-5",
-          )}
-        />
-      </span>
-    </button>
+    <>
+      <button type="button" role="switch" aria-checked={on} disabled={pending} onClick={toggle} className={rowClass}>
+        <IconBadge>
+          <BellRing className="size-5" aria-hidden />
+        </IconBadge>
+        <span className="flex flex-1 flex-col">
+          <span>{t.reminders.label}</span>
+          <span className="text-sm text-ink-2">{t.reminders.hint}</span>
+        </span>
+        <SwitchTrack on={on} />
+      </button>
+      {on && whenOn}
+    </>
   );
 }

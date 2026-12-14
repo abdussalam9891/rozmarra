@@ -9,6 +9,8 @@ import { useT } from "@/components/i18n/i18n-provider";
 import { todayIST } from "@/lib/dates";
 
 const SLOT_ID = "rz-header-today";
+/** Where the budget line goes (components/budget/add-budget.tsx). */
+export const BUDGET_SLOT_ID = "rz-header-budget";
 
 /**
  * The line under the home's name, on Add only. The header is drawn before the
@@ -19,6 +21,17 @@ export function HeaderTodaySlot() {
   const { paths } = useBackend();
   if (pathname !== paths.add) return null;
   return <div id={SLOT_ID} className="mt-0.5 h-[21px] text-sm leading-[18px] text-ink-2 tabular-nums" />;
+}
+
+/**
+ * A full-width row under the header, on Add only: the budget line, when the
+ * home has a budget. Empty, it takes no room.
+ */
+export function HeaderBudgetSlot() {
+  const pathname = usePathname();
+  const { paths } = useBackend();
+  if (pathname !== paths.add) return null;
+  return <div id={BUDGET_SLOT_ID} className="mx-auto -mt-1 w-full max-w-md px-5 pb-3 empty:hidden" />;
 }
 
 const noSubscribe = () => () => {};
