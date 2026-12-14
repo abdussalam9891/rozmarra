@@ -46,7 +46,7 @@ export const hinglish = {
       title: "Data nikalna aur hatana",
       points: [
         "Settings se kisi bhi mahine ka kharcha CSV file mein nikal sakte ho.",
-        "Delete ki hui entry 30 din tak rehti hai, taaki Settings → Haal mein delete kiye se wapas la sako. Uske baad woh database se apne aap hamesha ke liye hat jaati hai.",
+        "Delete ki hui entry 30 din tak rehti hai, taaki Settings → Delete kiye hue se wapas la sako. Uske baad woh database se apne aap hamesha ke liye hat jaati hai.",
         "Account hatane ke liye Settings mein sabse neeche “Account delete karo” dabao. Aapka login, email aur naam turant hat jaata hai. Jis ghar mein sirf aap ho, uska poora hisaab bhi hat jaata hai.",
         "Ghar mein aur log hain to aapki likhi entries unke hisaab mein bina naam ke rehti hain. Woh bhi hatwani hain to account delete karne se pehle humein likho.",
       ],

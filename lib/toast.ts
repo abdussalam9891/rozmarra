@@ -4,16 +4,18 @@
  */
 
 /** What a toast says, which decides how long it stays and whether it may offer Undo. */
-export type ToastKind = "saved" | "deleted" | "info" | "error";
+export type ToastKind = "saved" | "savedOffline" | "deleted" | "info" | "error";
 
 /**
  * How long each kind stays up.
  * - saved: a glance, no Undo (the Save button already celebrates).
+ * - savedOffline: longer, it has more to say (it syncs when the net is back). No Undo either.
  * - deleted: long enough to reach Undo.
  * - error: until the user closes it, swipes it, or carries on (see dismissesToasts).
  */
 export const TOAST_MS: Record<ToastKind, number> = {
   saved: 2_000,
+  savedOffline: 4_000,
   deleted: 4_000,
   info: 3_000,
   error: Infinity,

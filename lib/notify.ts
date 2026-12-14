@@ -16,6 +16,12 @@ export const notify = {
     return toast.success(text, { ...extra, duration: TOAST_MS.saved });
   },
 
+  /** After a save that waits for the net: longer, still no Undo. */
+  savedOffline(text: string, extra?: Extra) {
+    toast.dismiss();
+    return toast.success(text, { ...extra, duration: TOAST_MS.savedOffline });
+  },
+
   /** After a delete, with Undo. For "where to find it later", pass takeDeletedHint(…) as the description. */
   deleted(text: string, undo: { label: string; onUndo: () => void }, extra?: Extra) {
     toast.dismiss();

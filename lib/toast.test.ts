@@ -10,8 +10,9 @@ import {
 } from "./toast";
 
 describe("toast timings", () => {
-  it("saved 2 s, deleted 4 s, other info 3 s", () => {
+  it("saved 2 s, saved offline 4 s, deleted 4 s, other info 3 s", () => {
     expect(TOAST_MS.saved).toBe(2_000);
+    expect(TOAST_MS.savedOffline).toBe(4_000);
     expect(TOAST_MS.deleted).toBe(4_000);
     expect(TOAST_MS.info).toBe(3_000);
   });
@@ -23,6 +24,7 @@ describe("toast timings", () => {
   it("only the delete toast has Undo", () => {
     expect(toastHasUndo("deleted")).toBe(true);
     expect(toastHasUndo("saved")).toBe(false);
+    expect(toastHasUndo("savedOffline")).toBe(false);
     expect(toastHasUndo("info")).toBe(false);
     expect(toastHasUndo("error")).toBe(false);
   });

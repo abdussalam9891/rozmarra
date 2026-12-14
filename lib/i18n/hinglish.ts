@@ -28,7 +28,7 @@ export const hinglish = {
   toast: {
     saved: "Save ho gaya ✓",
     deleted: "Delete ho gaya",
-    deletedHint: "Settings → “Haal mein delete kiye” mein milega",
+    deletedHint: "Settings → Delete kiye hue mein milega",
     close: "Band karo",
   },
 
@@ -359,8 +359,8 @@ export const hinglish = {
   },
 
   deleted: {
-    open: "Haal mein delete kiye",
-    title: "Haal mein delete kiye",
+    open: "Delete kiye hue",
+    title: "Delete kiye hue",
     intro: "Delete ki hui entries 30 din yahan rehti hain, phir hamesha ke liye hat jaati hain.",
     onlyAdder: "Wapas sirf likhne wala ya ghar ka owner la sakta hai.",
     restore: "Wapas laao",

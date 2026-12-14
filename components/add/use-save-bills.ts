@@ -78,7 +78,7 @@ export function useSaveBills(spaceId: string, todayPaise: number) {
       maybeSaved: boolean,
     ) {
       await store.queue(unsaved, spaceId, maybeSaved);
-      notify.saved(text.savedOffline, options.toastOptions?.());
+      notify.savedOffline(text.savedOffline, options.toastOptions?.());
       celebrate();
     }
 
